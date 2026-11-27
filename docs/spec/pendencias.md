@@ -48,6 +48,28 @@ Apresentação ao parceiro, respostas oficiais e defesa/aprovação do instrutor
 continuam pendentes no [checklist da retomada](../reports/semana_02_retomada.md).
 SPI/clock/ownership não impedem os testes puros do datapath da Semana 3.
 
+## Atualização funcional — Semana 6 (27/11/2026)
+
+P14–P27 continuam em aberto. A integração usa os contratos provisórios
+[D21–D24](../architecture/spi_semana_05.md) e
+[D25–D29](../architecture/integracao_semana_06.md). A tabela abaixo registra
+o comportamento que foi possível testar enquanto a especificação é revisada.
+
+| Pendência | Comportamento validado no modelo da Semana 6 |
+|---|---|
+| P14/P21/P22 | SPI mantém os 40 bits e as regras provisórias de retorno, preparação após reset, intervalo de CS e slot de comando |
+| P15/P17 | CFB e OFB são rejeitados nesta versão. O CTR usa a primitiva de cifragem nos dois sentidos |
+| P16 | O primeiro bloco usa o contador fornecido. O incremento completo de 64 bits ocorre após a escrita e retorna a zero no overflow |
+| P18 | A saída da RAM atualiza em leitura habilitada e se mantém na escrita. A porta externa desabilitada mostra zero |
+| P19 | O controlador confirma o fechamento do gate anterior antes de abrir o novo. O mestre precisa garantir quiescência e manter clocks para concluir a troca. A solução física depende de revisão |
+| P20 | O PLL mock adquire lock por espera reproduzível e reinicializa o engine no relock. Doc. D27–D29 distingue configuração solicitada e aplicada e mantém as mailboxes sob reset global |
+| P23 | Um snapshot é oferecido após cada bloco. O top espera o ACK terminal chegar a `sys_clk` e a confirmação voltar a `clk` antes de soltar a reserva |
+| P24/P25 | O banco mantém D24. O top retorna ERROR quando falta lock ou posse, rejeita START concorrente e adia reconfiguração de PLL e posse durante a operação |
+| P26 | O corte após a primeira escrita do bloco preservou a palavra já escrita e as três palavras que ainda não tinham sido atualizadas. A retomada completa exige restaurar os dados |
+| P27 | Lint, simulação e síntese genérica passaram no escopo aplicável. Meta de frequência, potência, CDC/RDC físico e aceite ainda exigem evidências próprias |
+
+Resultados e reprodução constam do [relatório da Semana 6](../reports/semana_06.md).
+
 ## Histórico preservado — Semana 1 e proposta v1.0
 
 Atualização: 09/10/2026. A seção inicial preserva o diagnóstico da Semana 1. A tabela de evolução ao final distingue propostas da Semana 2 de requisitos aprovados; não considerar as hipóteses como respostas do instrutor.

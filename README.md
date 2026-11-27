@@ -1,4 +1,4 @@
-# MiniSoC AES — AES-128, periférico SPI e CDC
+# MiniSoC AES — AES-128 com SPI e RAM compartilhada
 
 A Semana 1 validou o ambiente com uma XOR. A Semana 2 recebeu uma
 [arquitetura v1.1](docs/architecture/arquitetura_v1.1.md) revisada após leitura
@@ -6,7 +6,34 @@ do Block Guide v1.0.0; **segue sem apresentação/aceite registrados**.
 A Semana 3 implementa transformações e rodada combinacional AES-128
 forward/inverse, com testes autochecking. A Semana 4 acrescenta expansão de
 chave e núcleo sequencial de bloco único, testados em ambos os sentidos.
-O SoC integrado ainda não existe; aceite do instrutor permanece pendente.
+O aceite do instrutor permanece pendente.
+
+## Semana 6 — integração funcional
+
+O `minisoc_top` conecta SPI, mailboxes CDC, PLL mock, engine multibloco e
+RAM single-port de 4 KiB. ECB, CBC e CTR foram testados nos dois sentidos,
+com até 256 blocos processados in-place. O mestre configura e lê status por
+SPI, e transfere os blocos pelas portas MEMORY DATA.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/validate_week06.ps1 -Synthesis
+```
+
+O comando executa as 12 suítes e as oito sínteses aplicáveis, com logs em
+`build/`. Para rodar apenas as cinco suítes novas, use
+`scripts/run_week06_tests.ps1` ou `sh scripts/run_week06_tests.sh` com as
+ferramentas no PATH. A campanha de verificação com falhas deliberadas usa
+`scripts/test_week06_mutations.ps1`.
+
+O handoff adota um contrato provisório. Termine os acessos externos antes
+de alterar a posse e mantenha os clocks envolvidos ativos até a troca.
+Uma pausa pode adiá-la. SPI indica o `MEM_SEL_AES` solicitado, e START sem
+lock ou posse concedida gera ERROR. Reset preserva as palavras já gravadas,
+portanto pode deixar um bloco parcialmente atualizado. O PLL e a seleção de
+clocks são modelos funcionais para esta integração. P14–P27 permanecem abertas.
+[Relatório e resultados](docs/reports/semana_06.md) ·
+[Contrato D25–D29](docs/architecture/integracao_semana_06.md) ·
+[Defesa com 44 perguntas](docs/reports/semana_06_defesa.md).
 
 A Semana 5 acrescenta o periférico SPI Mode 0, banco always-on e adaptador
 isolado de snapshots clk↔sys_clk. Em 18/11/2026, lint/regressão/síntese
@@ -39,8 +66,8 @@ entre frames. Read usa solicitação e NOP de escrita 0x3F; MISO retorna
 `{8'h00, DATA[31:0]}`. Um slot retém o comando até ack; excesso com clk parado
 é descartado e gera diagnóstico interno. P14/P20–P25 seguem abertas; esses
 detalhes ainda dependem da revisão do instrutor. Os testes do adaptador de
-snapshots cobrem as interfaces em `clk` e `sys_clk`. A integração com AES,
-PLL e RAM fica para uma etapa posterior.
+snapshots cobrem as interfaces em `clk` e `sys_clk`. A Semana 6 usa o mesmo
+protocolo SPI para testar o sistema integrado.
 
 Em **30/10/2026**, o desafio obrigatório acrescenta três módulos
 combinacionais com os nomes `minisoc_aes_sbox`, `minisoc_aes_sub_bytes` e
@@ -113,13 +140,14 @@ e o quadro de acompanhamento estão no
 - [Contrato interno do núcleo sequencial](docs/architecture/aes_core_semana_04.md).
 - [Semana 5: SPI, banco, CDC e resultados](docs/reports/semana_05.md).
 - [Contrato provisório SPI/CDC D21–D24](docs/architecture/spi_semana_05.md).
+- [Semana 6: RAM, PLL, engine e integração](docs/architecture/integracao_semana_06.md).
 - [Backlog](BACKLOG.md).
 
 O contrato revisado prevê AES-128 cipher/inverse, seis modos, 1..256 blocos
 em RAM 1024 x 32 in-place; SPI Mode 0 com frames de 40 bits configura/monitora
-o sistema. MEMORY DATA transfere os blocos. O periférico SPI e adaptador CDC
-estão implementados sob D21–D24; PLL, memória, modos e engine integrado
-`minisoc_aes_top` permanecem para implementação posterior.
+o sistema. MEMORY DATA transfere os blocos. O periférico SPI e o adaptador CDC
+usam D21–D24. A Semana 6 integra o engine `minisoc_aes_top` para ECB, CBC e
+CTR, a memória e o PLL mock sob D25–D29. PCBC, CFB e OFB ficam para a próxima versão.
 `minisoc_aes_core` é o auxiliar sequencial de um bloco, com a interface da
 Semana 4; não altera as portas oficiais do MiniSoC.
 
@@ -131,8 +159,9 @@ e a revisão técnica recebidos não integram o repositório.
 ## Núcleo sequencial e regressão completa
 
 Com o toolchain ativado, `make -j4 regression` executa XOR, transformações,
-datapath, Key Expansion, core e as duas suítes da Semana 5. O alvo
-`regression-aes` mantém somente a composição anterior. Em 30/10 foram observadas **8.655 verificações AES PASS**,
+datapath, Key Expansion, core e as suítes SPI/CDC e da Semana 6. Os alvos
+`regression-aes` e `regression-week05` reproduzem os escopos anteriores.
+Em 30/10 foram observadas **8.655 verificações AES PASS**,
 além dos quatro casos XOR, sem warnings. Key Expansion: 535 checks e
 22 chaves oficiais; core: 5.128 checks, 52 operações e 42 cortes por reset.
 Latências locais medidas: expansão 10 ciclos; core 21 ciclos, nos dois sentidos.
@@ -259,6 +288,7 @@ Essa receita Linux não foi executada nesta sessão Windows. Versões podem dife
 |   |-- architecture/arquitetura_v1.1.md
 |   |-- architecture/aes_core_semana_04.md
 |   |-- architecture/spi_semana_05.md
+|   |-- architecture/integracao_semana_06.md
 |   |-- architecture/decisoes_semana_02.md
 |   |-- reports/
 |       |-- semana_01.md
@@ -274,15 +304,22 @@ Essa receita Linux não foi executada nesta sessão Windows. Versões podem dife
 |       |-- semana_03.md
 |       |-- semana_04.md
 |       |-- semana_05.md / semana_05_defesa.md
+|       |-- semana_06.md / semana_06_defesa.md
 |-- rtl/minisoc_aes/{aes_transforms_pkg.sv,minisoc_aes_dp.sv}
 |-- rtl/minisoc_aes/{minisoc_aes_sbox.sv,minisoc_aes_sub_bytes.sv,minisoc_aes_shift_rows.sv}
 |-- rtl/minisoc_aes/{minisoc_aes_key_exp.sv,minisoc_aes_core.sv}
 |-- rtl/minisoc_spi/{minisoc_spi.sv,minisoc_spi_rx.sv,minisoc_reset_sync.sv}
 |-- rtl/minisoc_spi/{minisoc_cdc_mailbox.sv,minisoc_aes_cdc.sv}
+|-- rtl/minisoc_aes/minisoc_aes_top.sv
+|-- rtl/minisoc_mem/{minisoc_memory.sv,minisoc_mem_owner.sv}
+|-- rtl/minisoc_pll/minisoc_pll_mock.sv
+|-- rtl/minisoc_top.sv
 |-- tb/minisoc_aes_dp_tb.sv
 |-- tb/minisoc_aes_transforms_tb.sv
 |-- tb/{minisoc_aes_key_exp_tb.sv,minisoc_aes_core_tb.sv}
 |-- tb/{minisoc_spi_tb.sv,minisoc_spi_cdc_tb.sv}
+|-- tb/{minisoc_memory_tb.sv,minisoc_mem_owner_tb.sv,minisoc_pll_mock_tb.sv}
+|-- tb/{minisoc_aes_top_tb.sv,minisoc_top_tb.sv}
 |-- tb/vectors/README.md
 |-- rtl/smoke_top.sv
 |-- tb/tb_smoke_top.sv
@@ -298,6 +335,8 @@ Essa receita Linux não foi executada nesta sessão Windows. Versões podem dife
 |   |-- run_aes_tests.ps1 / run_aes_tests.sh
 |   |-- run_spi_tests.ps1 / validate_week05.ps1
 |   |-- synth_spi.ys / synth_spi_cdc.ys
+|   |-- run_week06_tests.ps1 / run_week06_tests.sh / validate_week06.ps1
+|   |-- test_week06_mutations.ps1 / synth_memory.ys / synth_ownership.ys / synth_aes_engine.ys
 |   |-- synth_aes_key.ys / synth_aes_core.ys
 |   |-- activate_tools.ps1
 |   |-- bootstrap_windows.ps1
@@ -326,13 +365,17 @@ Essa receita Linux não foi executada nesta sessão Windows. Versões podem dife
 | `make lint-aes-key` / `make lint-aes-core` | Lint Verilator dos novos módulos e suas dependências |
 | `make test-aes` | Quatro suítes AES: transformações obrigatórias, datapath, chaves e core |
 | `make regression-aes` | Smoke XOR e todas as suítes AES anteriores |
-| `make regression` | Regressão anterior + SPI e CDC, seguro para make -j4 |
+| `make regression-week05` | XOR, AES, SPI e CDC anteriores à integração |
+| `make regression` | As sete suítes anteriores e as cinco da Semana 6, seguro para make -j4 |
+| `make test-week06` | RAM, PLL, ownership, engine e top com lint e simulação |
+| `make test-memory` / `test-pll` / `test-ownership` / `test-aes-engine` / `test-minisoc-top` | Suítes individuais da Semana 6 |
+| `make synth-week06` | Síntese genérica de RAM, lógica de ownership e engine |
 | `make lint-spi` / `make lint-spi-cdc` | Verilator -Wall no periférico e adaptador de snapshots |
 | `make test-spi` / `make test-spi-cdc` | Lint, compilação e TBs autochecking da Semana 5 |
 | `make synth-spi` | Duas sínteses genéricas: periférico SPI e adaptador CDC |
 | `make synth-aes` | Síntese genérica dp/key/core; alvos individuais synth-aes-key e synth-aes-core |
 | `make versions` | Mostra versões reais das ferramentas |
-| `make clean` | Remove somente os sete binários .vvp conhecidos; preserva fontes, ferramentas e logs |
+| `make clean` | Remove os doze binários .vvp das suítes regulares |
 
 As variáveis `VERILATOR`, `IVERILOG`, `VVP` e `YOSYS` permitem escolher executáveis no PATH. Para ferramentas em caminhos com espaços, prefira ativar o diretório no PATH e usar o nome do executável.
 

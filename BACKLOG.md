@@ -154,7 +154,7 @@ esta entrega técnica e não altera as datas confirmadas do cronograma.
 - [x] Acrescentar alvos Make, scripts Windows/logs, relatório e defesa de 40 perguntas.
 - [x] Conferir as referências remotas `main` (`46eb75d`) e `develop` (`5c3a01b`), com dois commits exclusivos de cada lado.
 - [ ] Resolver P14/P21/P22/P24/P25 com instrutor/DV antes de fixar retorno MISO, gaps, reset e políticas oficiais.
-- [ ] Resolver P20/P23 e integrar snapshots ao engine real/PLL; adaptador isolado não encerra integração.
+- [ ] Confirmar P20/P23 com instrutor e DV. A integração funcional dos snapshots está na Semana 6.
 - [ ] Revisar CDC/RDC físico, max delay/skew, reset de framing/IO timing e MTBF com tecnologia/restrições reais.
 - [ ] Apresentar evidências, registrar avaliação e obter aceite do instrutor; **Semana 5 não aprovada**.
 
@@ -163,15 +163,24 @@ Limites provisórios: duas subidas SCLK com CS alto após reset; CS alto por
 excesso; MISO={00,DATA} no NOP de escrita. P14/P20–P25 continuam OPEN. RAM,
 PLL, modos e top-level não foram implementados por esta entrega.
 
-## Pendências herdadas — memória, PLL e integração (antiga Semana 6)
+## Semana 6 — integração funcional de ECB, CBC e CTR
 
-- [ ] Resolver contrato idle/mux de clock da RAM e latência de leitura (P18/P19).
-- [ ] Implementar RAM 1024 x 32 sem reset, ownership exclusivo e acesso externo síncrono.
-- [ ] Implementar PLL mock /1,/2,/4,/8, lock e sequência de reset aprovada.
-- [ ] Implementar seis modos, 1..256 blocos, erros e processamento in-place.
-- [ ] Integrar minisoc_top.sv apenas com portas oficiais e testar ponta a ponta.
-- [ ] Testar limites 0/1/256/257, modos reservados, feedback e troca de owner.
-- [ ] Executar análise CDC/RDC e clock com ferramentas/restrições apropriadas.
+Ver [relatório](docs/reports/semana_06.md),
+[contrato provisório D25–D29](docs/architecture/integracao_semana_06.md) e
+[defesa técnica](docs/reports/semana_06_defesa.md).
+
+- [x] Reproduzir as sete suítes da Semana 5 e as cinco sínteses na base `c4286cf`.
+- [x] Implementar RAM síncrona 1024 × 32 sem reset de conteúdo e ownership exclusivo no modelo funcional.
+- [x] Testar handoff nas duas direções, com bloqueio do lado sem posse e espera por clocks parados.
+- [x] Implementar e verificar PLL mock `/1`, `/2`, `/4`, `/8`, lock, relock e pulsos completos.
+- [x] Integrar engine multibloco com o core iterativo, as mailboxes e o reset local do AES.
+- [x] Testar ECB, CBC e CTR em cifragem e decifragem, operações de 1 a 256 blocos, carry e wrap do CTR.
+- [x] Validar top-level com as portas oficiais, incluindo rejeição de START sem posse/lock, concorrência, mudanças deferidas e reset durante escrita.
+- [x] Executar 12 suítes, oito sínteses aplicáveis e detectar sete falhas deliberadas nos testes.
+- [ ] Revisar com DV/instrutor a temporização SPI/RAM, a quiescência externa, a sequência de clocks e o status (P14 e P18–P25).
+- [ ] Confirmar overflow de CTR (P16), a retomada após reset parcial (P26) e os requisitos físicos (P27).
+- [ ] Implementar PCBC, CFB e OFB na versão seguinte, com P15/P17 em aberto.
+- [ ] Apresentar as evidências e registrar a avaliação do instrutor.
 
 ## Critérios e etapas físicas futuras
 
