@@ -1,0 +1,10 @@
+# Preserve the inferred single-port storage for use by a target-specific RAM map.
+read_slang --top minisoc_memory rtl/minisoc_mem/minisoc_memory.sv
+proc
+opt
+memory -nomap
+opt
+check -assert
+select -assert-count 1 t:$mem_v2
+select -assert-none t:$dlatch t:$_DLATCH_*
+stat

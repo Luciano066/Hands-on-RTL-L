@@ -72,7 +72,8 @@ lint-aes-transforms: check-tools
 
 test-aes: test-aes-transforms test-aes-dp test-aes-key test-aes-core
 regression-aes: smoke test-aes
-regression: regression-aes test-spi test-spi-cdc
+regression-week05: regression-aes test-spi test-spi-cdc
+regression: regression-week05 test-week06
 
 SPI_COMMON := rtl/minisoc_spi/minisoc_reset_sync.sv rtl/minisoc_spi/minisoc_cdc_mailbox.sv
 SPI_RTL := $(SPI_COMMON) rtl/minisoc_spi/minisoc_spi_rx.sv rtl/minisoc_spi/minisoc_spi.sv
@@ -104,8 +105,38 @@ endef
 $(foreach unit,dp key core,$(eval $(call AES_SYNTH,$(unit))))
 synth-aes: synth-aes-dp synth-aes-key synth-aes-core
 
+MEMORY_RTL := rtl/minisoc_mem/minisoc_memory.sv
+OWNERSHIP_RTL := rtl/minisoc_spi/minisoc_reset_sync.sv rtl/minisoc_mem/minisoc_mem_owner.sv
+PLL_RTL := rtl/minisoc_pll/minisoc_pll_mock.sv
+AES_ENGINE_RTL := $(AES_CORE_RTL) rtl/minisoc_aes/minisoc_aes_top.sv
+MINISOC_RTL := $(sort $(SPI_RTL) $(SPI_CDC_RTL) $(OWNERSHIP_RTL) $(MEMORY_RTL) $(PLL_RTL)) $(AES_ENGINE_RTL) rtl/minisoc_top.sv
+
+define WEEK06_TEST
+.PHONY: test-$(1) lint-$(1)
+test-$(1): lint-$(1) | build
+	$(IVERILOG) -g2012 -Wall -s $(2)_tb -o build/$(1).vvp $(3) $(4) tb/$(2)_tb.sv
+	$(VVP) build/$(1).vvp
+lint-$(1): check-tools
+	$(VERILATOR) --lint-only -Wall --top-module $(2) $(3)
+endef
+$(eval $(call WEEK06_TEST,memory,minisoc_memory,$(MEMORY_RTL)))
+$(eval $(call WEEK06_TEST,pll,minisoc_pll_mock,$(PLL_RTL)))
+$(eval $(call WEEK06_TEST,ownership,minisoc_mem_owner,$(OWNERSHIP_RTL),$(MEMORY_RTL)))
+$(eval $(call WEEK06_TEST,aes-engine,minisoc_aes_top,$(AES_ENGINE_RTL)))
+$(eval $(call WEEK06_TEST,minisoc-top,minisoc_top,$(MINISOC_RTL)))
+
+.PHONY: regression-week05 test-week06 synth-week06
+test-week06: test-memory test-pll test-ownership test-aes-engine test-minisoc-top
+
+# The PLL mock and full top are simulation models. Synthesize the digital blocks in isolation.
+synth-week06: check-synth-tools | build
+	$(YOSYS) -m slang -Q -T -l build/memory_synth.log -s scripts/synth_memory.ys
+	$(YOSYS) -m slang -Q -T -l build/ownership_synth.log -s scripts/synth_ownership.ys
+	$(YOSYS) -m slang -Q -T -l build/aes_engine_synth.log -s scripts/synth_aes_engine.ys
+
 # Remove somente artefatos conhecidos; nunca faz exclusao recursiva.
 # Nao execute clean e smoke como alvos concorrentes; use comandos separados.
 clean:
 	rm -f build/smoke.vvp build/aes_transforms.vvp build/aes_dp.vvp build/aes_key.vvp build/aes_core.vvp
 	rm -f build/spi.vvp build/spi_cdc.vvp
+	rm -f build/memory.vvp build/pll.vvp build/ownership.vvp build/aes-engine.vvp build/minisoc-top.vvp

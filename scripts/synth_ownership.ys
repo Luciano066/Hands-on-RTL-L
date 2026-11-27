@@ -1,0 +1,6 @@
+# Generic logic check only. Physical clock gating/mux implementation is P19.
+read_slang --top minisoc_mem_owner rtl/minisoc_spi/minisoc_reset_sync.sv rtl/minisoc_mem/minisoc_mem_owner.sv
+synth -top minisoc_mem_owner -noabc
+check -assert
+select -assert-none t:$dlatch t:$_DLATCH_*
+stat
