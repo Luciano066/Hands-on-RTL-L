@@ -111,7 +111,7 @@ PLL_RTL := rtl/minisoc_pll/minisoc_pll_mock.sv
 AES_ENGINE_RTL := $(AES_CORE_RTL) rtl/minisoc_aes/minisoc_aes_top.sv
 MINISOC_RTL := $(sort $(SPI_RTL) $(SPI_CDC_RTL) $(OWNERSHIP_RTL) $(MEMORY_RTL) $(PLL_RTL)) $(AES_ENGINE_RTL) rtl/minisoc_top.sv
 
-.PHONY: list-minisoc-rtl regression-vcs regression-vcs-all synth-synopsys sta-synopsys equiv-synopsys
+.PHONY: list-minisoc-rtl regression-vcs regression-vcs-all synth-synopsys sta-synopsys equiv-synopsys wave wave-top
 list-minisoc-rtl:
 	@printf '%s\n' $(MINISOC_RTL)
 
@@ -120,6 +120,15 @@ regression-vcs:
 
 regression-vcs-all:
 	bash scripts/run_vcs.sh all
+
+# Forma de onda: make wave SUITE=top [MODO=verdi|dve|fsdb|vcd]
+SUITE ?= top
+MODO ?= verdi
+wave:
+	bash scripts/wave_vcs.sh $(SUITE) $(MODO)
+
+wave-top:
+	bash scripts/wave_vcs.sh top $(MODO)
 
 synth-synopsys:
 	bash scripts/run_synopsys.sh synth
