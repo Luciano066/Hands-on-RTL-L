@@ -4,6 +4,14 @@
 // Pure combinational AES transformations. No state, clocks or initialization.
 // Byte i = state[127-8*i -: 8]; s[row,col] = byte[row+4*col].
 package aes_transforms_pkg;
+    // W08 (D-W08-MCP): sys_clk cycles given to each AES round evaluation and
+    // to each key-schedule step. The FSM holds the inputs for that many
+    // cycles and captures the result on the last one; synthesis and STA
+    // read these values and apply a matching multicycle exception.
+    // 1 = original single cycle. Core latency = 10*KEY + 11*ROUND cycles.
+    localparam int AES_ROUND_CYCLES = 10;
+    localparam int AES_KEY_CYCLES = 6;
+
     function automatic logic [7:0] aes_sbox(input logic [7:0] value);
         case (value)
             8'h00: aes_sbox = 8'h63;

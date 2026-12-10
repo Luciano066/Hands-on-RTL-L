@@ -13,6 +13,8 @@ module minisoc_aes_key_exp_tb;
     logic [127:0] reference_a [0:10];
     logic [127:0] reference_b [0:10];
     int checks = 0;
+    // D-W08-MCP: ten steps of AES_KEY_CYCLES cycles each (10 when 1).
+    localparam int KLAT = 10 * aes_transforms_pkg::AES_KEY_CYCLES;
 
     minisoc_aes_key_exp dut (.*);
 
@@ -43,17 +45,17 @@ module minisoc_aes_key_exp_tb;
 
     task automatic run_schedule(input bit dataset_b);
         launch(dataset_b ? reference_b[0] : reference_a[0]);
-        for (int n = 1; n <= 10; n++) begin
+        for (int n = 1; n <= KLAT; n++) begin
             @(negedge clk);
             key_i = 128'hfeedface00000000123456789abcdef0 ^ 128'(n);
-            start_i = (n == 3 || n == 10); // Including completion while BUSY.
-            round_i = 4'(n);
+            start_i = (n == 3 || n == KLAT); // Including completion while BUSY.
+            round_i = (n == KLAT) ? 4'd10 : 4'(n % 11);
             tick();
-            if (n < 10) begin
-                check({busy_o, done_o, valid_o} === 3'b100, "ten-cycle expansion");
+            if (n < KLAT) begin
+                check({busy_o, done_o, valid_o} === 3'b100, "expansion in progress");
                 check(round_key_o === 0, "partial schedule masked");
             end else begin
-                check({busy_o, done_o, valid_o} === 3'b011, "valid and done after E10");
+                check({busy_o, done_o, valid_o} === 3'b011, "valid and done after E<KLAT>");
                 check(round_key_o === (dataset_b ? reference_b[10] : reference_a[10]), "K10");
             end
         end
@@ -72,8 +74,8 @@ module minisoc_aes_key_exp_tb;
             round_i = 4'(n); #1;
             check(round_key_o === 0, "invalid index has no alias");
         end
-        // A pulse on E10 must not cause a queued expansion later.
-        repeat (12) begin
+        // A pulse on E<KLAT> must not cause a queued expansion later.
+        repeat (KLAT + 2) begin
             tick();
             check({busy_o, done_o, valid_o} === 3'b001, "no queued START");
         end
@@ -89,7 +91,7 @@ module minisoc_aes_key_exp_tb;
         reset_now();
         run_schedule(0);
         run_schedule(1); // New key must replace the previous complete bank.
-        for (int cut = 0; cut < 10; cut++) begin
+        for (int cut = 0; cut < KLAT; cut++) begin
             launch(reference_a[0]);
             for (int n = 1; n <= cut; n++) begin
                 @(negedge clk); start_i = 0;
@@ -97,19 +99,20 @@ module minisoc_aes_key_exp_tb;
                 check(busy_o === 1, "busy before reset");
             end
             reset_now();
-            repeat (12) begin
+            repeat (KLAT + 2) begin // Longer than a full expansion.
                 tick();
                 check({busy_o, done_o, valid_o} === 3'b000, "no completion after abort");
                 check(round_key_o === 0, "aborted bank remains inaccessible");
             end
         end
         run_schedule(1);
-        $display("AES KEY EXPANSION TEST PASS: %0d checks, 22 official keys, forward/reverse, latency=10 cycles", checks);
+        $display("AES KEY EXPANSION TEST PASS: %0d checks, 22 official keys, forward/reverse, latency=%0d cycles (key cycles=%0d)",
+                 checks, KLAT, aes_transforms_pkg::AES_KEY_CYCLES);
         $finish;
     end
 
     initial begin
-        #100000;
+        #5_000_000;
         $fatal(1, "TIMEOUT: key expansion");
     end
 endmodule

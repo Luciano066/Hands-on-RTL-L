@@ -59,7 +59,9 @@ module minisoc_top_tb;
         #3501ps; spi_cs_n = 1;
         do @(posedge clk); while (!(dut.cdc_status_valid && dut.cdc_status[1]));
         check(dut.spi.frame_valid, "START and terminal snapshot reached the SPI bank together");
-        #1ps;
+        // D-W08-CLK: the SPI bank registers frame and status, then acts on
+        // both one clk cycle later.
+        @(posedge clk); #1ps;
         check(dut.unused_command_reject, "terminal status takes priority over concurrent START");
         #8;
         spi_frames++;

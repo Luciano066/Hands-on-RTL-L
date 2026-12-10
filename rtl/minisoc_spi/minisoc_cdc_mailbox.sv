@@ -4,6 +4,17 @@
 // One outstanding transfer. Bundled data stays frozen until destination
 // CONSUMPTION is acknowledged. Both resets must assert together; release may
 // occur independently. Physical max-delay/skew constraints are still required.
+// D-W08-CLK: while the box is empty, hold_q follows src_data_i. Its load
+// enable is the empty flag alone, not valid && ready; the accepting edge
+// captures the offered word and the toggle freezes it until the ACK
+// returns. The destination reads hold_q only between those points.
+// D-W08-GLUE: the empty flag is a flop (empty_q) loaded with the next value
+// of (req_q == ack_sync_q[1]), so src_ready_o and the wide hold_q enable
+// start at a flop. While empty no ACK toggle is in flight, so
+// ack_sync_q[0] == ack_sync_q[1] and an accept always leaves the box full.
+// D-W08-FANOUT: load_q holds copies of empty_q, one per 64 hold_q bits, so
+// no single flop drives the whole data enable (DC keeps the copies: register
+// merging is off).
 module minisoc_cdc_mailbox #(parameter integer WIDTH = 32) (
     input wire src_clk, input wire src_rst_n,
     input wire src_valid_i, output wire src_ready_o,
@@ -13,21 +24,36 @@ module minisoc_cdc_mailbox #(parameter integer WIDTH = 32) (
     output logic [WIDTH-1:0] dst_data_o
 );
     logic [WIDTH-1:0] hold_q;
-    logic req_q, ack_q;
+    localparam integer COPIES = (WIDTH + 63) / 64;
+    logic req_q, ack_q, empty_q;
+    logic [COPIES-1:0] load_q;
     (* ASYNC_REG = "TRUE" *) logic [1:0] ack_sync_q, req_sync_q;
     logic guard_q;
-    assign src_ready_o = src_rst_n && (req_q == ack_sync_q[1]);
+    wire accept = src_valid_i && src_ready_o;
+    assign src_ready_o = src_rst_n && empty_q;
+    // Data flop: no reset (D-W08-RST); never read before a request toggles.
+    always_ff @(posedge src_clk) begin
+        for (integer i = 0; i < WIDTH; i = i + 1)
+            if (load_q[i / 64]) hold_q[i] <= src_data_i[i];
+    end
     always_ff @(posedge src_clk or negedge src_rst_n) begin
         if (!src_rst_n) begin
-            req_q <= 0; hold_q <= 0; ack_sync_q <= 0;
+            req_q <= 0; ack_sync_q <= 0; empty_q <= 1; load_q <= '1;
         end else begin
             ack_sync_q <= {ack_sync_q[0], ack_q};
-            if (src_valid_i && src_ready_o) begin
-                hold_q <= src_data_i;
-                req_q <= ~req_q;
-            end
+            if (accept) req_q <= ~req_q;
+            empty_q <= !accept && (req_q == ack_sync_q[0]);
+            load_q <= {COPIES{!accept && (req_q == ack_sync_q[0])}};
         end
     end
+    // synopsys translate_off
+    a_empty_flop: assert property (@(posedge src_clk) disable iff (!src_rst_n)
+        empty_q == (req_q == ack_sync_q[1]))
+        else $fatal(1, "MAILBOX: empty_q differs from (req_q == ack_sync_q[1])");
+    a_load_copies: assert property (@(posedge src_clk) disable iff (!src_rst_n)
+        load_q == {COPIES{empty_q}})
+        else $fatal(1, "MAILBOX: load_q copies differ from empty_q");
+    // synopsys translate_on
     always_ff @(posedge dst_clk or negedge dst_rst_n) begin
         if (!dst_rst_n) begin
             req_sync_q <= 0; ack_q <= 0; guard_q <= 0;

@@ -5,7 +5,13 @@
 // before requesting AES ownership but continues mem_clk until handoff.
 // A parked clock can stall a handoff. Clock cells and timing constraints
 // still need selection and verification for the implementation technology.
-module minisoc_mem_owner (
+// D-W08-GLUE: with SELECT_FLOP=1, select_aes_i is the D input of the
+// controller's select flop and the owner registers its own copy of it, so
+// the state machine starts from a local flop. The default keeps the direct
+// select input of the unit testbench.
+module minisoc_mem_owner #(
+    parameter bit SELECT_FLOP = 1'b0
+) (
     input  wire        clk,
     input  wire        rst_n,
     input  wire        mem_clk,
@@ -33,10 +39,11 @@ module minisoc_mem_owner (
     output wire        ram_wr_en_o,
     input  wire [31:0] ram_data_i
 );
-    typedef enum logic [2:0] {
-        OPEN_MEM, OWN_MEM, CLOSE_MEM, OPEN_AES, OWN_AES, CLOSE_AES
-    } owner_state_t;
-    owner_state_t state_q;
+    // D-W08-OWNER: one-hot state, one flop per state, so every next-state
+    // bit is a two-level function of flops (2 GHz clk). An all-zero state
+    // (corruption) stays closed until reset: no term sets a state bit or a
+    // request, which is the old behavior of the unused binary codes.
+    logic open_mem_q, own_mem_q, close_mem_q, open_aes_q, own_aes_q, close_aes_q;
     wire ctrl_rst_n, mem_rst_n, aes_rst_n;
     logic mem_request_q, aes_request_q;
     logic mem_gate_q;
@@ -52,9 +59,30 @@ module minisoc_mem_owner (
     minisoc_reset_sync mem_reset (.clk(mem_clk), .arst_n(rst_n), .rst_n(mem_rst_n));
     minisoc_reset_sync aes_reset (.clk(sys_clk), .arst_n(rst_n), .rst_n(aes_rst_n));
 
+    logic select_q;
+    generate
+        if (SELECT_FLOP) begin : g_select_flop
+            always_ff @(posedge clk or negedge ctrl_rst_n) begin
+                if (!ctrl_rst_n) select_q <= 1'b0;
+                else select_q <= select_aes_i;
+            end
+        end else begin : g_select_wire
+            always_comb select_q = select_aes_i;
+        end
+    endgenerate
+
+    wire mem_ack = mem_ack_sync_q[1];
+    wire aes_ack = aes_ack_sync_q[1];
+    // The closing side has seen its gate shut: hand over by select_q.
+    wire hand_over = (close_mem_q && !mem_ack) || (close_aes_q && !aes_ack);
     always_ff @(posedge clk or negedge ctrl_rst_n) begin
         if (!ctrl_rst_n) begin
-            state_q <= OPEN_MEM;
+            open_mem_q <= 1'b1;
+            own_mem_q <= 1'b0;
+            close_mem_q <= 1'b0;
+            open_aes_q <= 1'b0;
+            own_aes_q <= 1'b0;
+            close_aes_q <= 1'b0;
             mem_request_q <= 1'b1;
             aes_request_q <= 1'b0;
             mem_ack_sync_q <= '0;
@@ -62,37 +90,31 @@ module minisoc_mem_owner (
         end else begin
             mem_ack_sync_q <= {mem_ack_sync_q[0], mem_gate_q};
             aes_ack_sync_q <= {aes_ack_sync_q[0], aes_gate_q};
-            case (state_q)
-                OPEN_MEM: if (mem_ack_sync_q[1]) state_q <= OWN_MEM;
-                OWN_MEM: if (select_aes_i) begin
-                    mem_request_q <= 1'b0;
-                    state_q <= CLOSE_MEM;
-                end
-                CLOSE_MEM: if (!mem_ack_sync_q[1]) begin
-                    mem_request_q <= !select_aes_i;
-                    aes_request_q <= select_aes_i;
-                    if (select_aes_i) state_q <= OPEN_AES;
-                    else state_q <= OPEN_MEM;
-                end
-                OPEN_AES: if (aes_ack_sync_q[1]) state_q <= OWN_AES;
-                OWN_AES: if (!select_aes_i) begin
-                    aes_request_q <= 1'b0;
-                    state_q <= CLOSE_AES;
-                end
-                CLOSE_AES: if (!aes_ack_sync_q[1]) begin
-                    mem_request_q <= !select_aes_i;
-                    aes_request_q <= select_aes_i;
-                    if (select_aes_i) state_q <= OPEN_AES;
-                    else state_q <= OPEN_MEM;
-                end
-                default: begin
-                    // Unknown/invalid owner state stays closed until reset.
-                    mem_request_q <= 1'b0;
-                    aes_request_q <= 1'b0;
-                end
-            endcase
+            // OPEN_MEM -> OWN_MEM -> CLOSE_MEM -> OPEN_AES/OPEN_MEM, and the
+            // same for AES: open until the gate ACK, own until select_q
+            // changes, close until the ACK drops.
+            open_mem_q  <= (open_mem_q && !mem_ack) || (hand_over && !select_q);
+            own_mem_q   <= (open_mem_q && mem_ack) || (own_mem_q && !select_q);
+            close_mem_q <= (own_mem_q && select_q) || (close_mem_q && mem_ack);
+            open_aes_q  <= (open_aes_q && !aes_ack) || (hand_over && select_q);
+            own_aes_q   <= (open_aes_q && aes_ack) || (own_aes_q && select_q);
+            close_aes_q <= (own_aes_q && !select_q) || (close_aes_q && aes_ack);
+            // Each request is set exactly in the OPEN and OWN states of its
+            // side (next state), as before.
+            mem_request_q <= open_mem_q || (own_mem_q && !select_q) || (hand_over && !select_q);
+            aes_request_q <= open_aes_q || (own_aes_q && select_q) || (hand_over && select_q);
         end
     end
+
+    // synopsys translate_off
+    a_owner_onehot: assert property (@(posedge clk) disable iff (!ctrl_rst_n)
+        $onehot({open_mem_q, own_mem_q, close_mem_q, open_aes_q, own_aes_q, close_aes_q}))
+        else $fatal(1, "OWNER: state is not one-hot");
+    a_owner_requests: assert property (@(posedge clk) disable iff (!ctrl_rst_n)
+        mem_request_q == (open_mem_q || own_mem_q) &&
+        aes_request_q == (open_aes_q || own_aes_q))
+        else $fatal(1, "OWNER: requests differ from the state");
+    // synopsys translate_on
 
     always_ff @(posedge mem_clk or negedge mem_rst_n) begin
         if (!mem_rst_n) mem_req_sync_q <= '0;
@@ -118,10 +140,9 @@ module minisoc_mem_owner (
         else aes_gate_q <= aes_req_sync_q[1];
     end
 
-    assign mem_granted_o = (state_q == OWN_MEM);
-    assign aes_granted_o = (state_q == OWN_AES);
-    assign aes_parked_o = (state_q == OPEN_MEM) || (state_q == OWN_MEM) ||
-                         (state_q == CLOSE_MEM);
+    assign mem_granted_o = own_mem_q;
+    assign aes_granted_o = own_aes_q;
+    assign aes_parked_o = open_mem_q || own_mem_q || close_mem_q;
 
     assign ram_clk_o = (mem_clk & mem_gate_q) | (sys_clk & aes_gate_q);
     // The data path follows the local gate. The control-domain grants are

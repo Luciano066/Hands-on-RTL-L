@@ -25,6 +25,7 @@ module minisoc_spi #(
     wire [7:0] header;
     logic [31:0] words_q [0:10];
     logic [3:0] aes_control_q, system_control_q;
+    logic count_ok_q; // D-W08-CLK: words_q[10] holds a valid NUM_BLOCKS.
     logic [11:0] status_q;
     logic [31:0] response_q;
     logic response_pending_q;
@@ -34,8 +35,20 @@ module minisoc_spi #(
     wire frame_rst_n = spi_rst_n && !spi_cs_n;
     wire [5:0] addr = frame[38:33];
     wire [31:0] wdata = frame[31:0];
-    logic [31:0] rdata;
     logic addr_valid;
+    // D-W08-CLK stage-1 registers: one-hot actions decoded from the frame and
+    // the status input, acted on one clk cycle later.
+    logic act_reject_q, act_ack_q, act_read_q, act_ctrl_q, act_start_q, act_system_q;
+    logic [5:0] freeze_q;
+    logic [10:0] act_word_q;
+    logic long_reject_q, status_valid_q;
+    logic [11:0] status_in_q;
+    // D-W08-GLUE read path: one-hot register select (stage 1), two partial
+    // read words (stage 2), response (stage 3).
+    logic [15:0] read_sel_q;
+    logic read_wait_q;
+    logic [31:0] read_low_q, read_high_q;
+    logic [31:0] read_low, read_high;
 
     minisoc_reset_sync ctrl_reset (.clk(clk), .arst_n(rst_n), .rst_n(clk_rst_n));
     minisoc_reset_sync serial_reset (.clk(spi_sclk), .arst_n(rst_n), .rst_n(spi_rst_n));
@@ -72,66 +85,134 @@ module minisoc_spi #(
     assign spi_miso = spi_cs_n ? 1'b0 : miso_q;
 
     assign addr_valid = (addr <= 6'h0f || addr == 6'h3f);
-    assign rdata = addr <= 6'h0a ? words_q[addr[3:0]] :
-                   addr == 6'h0b ? {27'b0, aes_control_q, 1'b0} :
-                   addr == 6'h0c ? {20'b0, status_q} :
-                   addr == 6'h0d ? VERSION_VALUE :
-                   addr == 6'h0e ? {28'b0, system_control_q} :
-                   addr == 6'h0f ? {31'b0, pll_locked_i} : 32'b0;
 
+    // D-W08-GLUE: a read takes three clk cycles after the frame instead of
+    // two. Stage 1 decodes the address one-hot, stage 2 forms two partial
+    // words (registers 0..7 and 8..15) and stage 3 ORs them into response_q.
+    // The response is sent in the next frame, at least 40 SCLK periods
+    // later, and registers change only on frames, so the extra cycle is not
+    // visible; status_q and PLL lock are sampled one cycle earlier.
+    // Data flops: no reset, used only under read_wait_q (D-W08-RST).
+    always_comb begin
+        read_low = 32'b0;
+        for (integer i=0; i<8; i=i+1)
+            read_low = read_low | ({32{read_sel_q[i]}} & words_q[i]);
+        read_high = ({32{read_sel_q[8]}} & words_q[8]) |
+                    ({32{read_sel_q[9]}} & words_q[9]) |
+                    ({32{read_sel_q[10]}} & words_q[10]) |
+                    ({32{read_sel_q[11]}} & {27'b0, aes_control_q, 1'b0}) |
+                    ({32{read_sel_q[12]}} & {20'b0, status_q}) |
+                    ({32{read_sel_q[13]}} & VERSION_VALUE) |
+                    ({32{read_sel_q[14]}} & {28'b0, system_control_q}) |
+                    ({32{read_sel_q[15]}} & {31'b0, pll_locked_i});
+    end
+    always_ff @(posedge clk) begin
+        for (integer i=0; i<16; i=i+1) read_sel_q[i] <= addr == i;
+        read_low_q <= read_low;
+        read_high_q <= read_high;
+    end
+
+    // D-W08-CLK: while no request is pending, cfg_o follows the snapshot a
+    // START would take. The accepting edge also sets cfg_valid_o, which
+    // freezes it, so its 333-bit load enable is one flop. Consumers read
+    // cfg_o only under cfg_valid_o. No reset: it follows the reset words.
+    // D-W08-FANOUT: freeze_q holds copies of cfg_valid_o, one per 64 bits
+    // of cfg_o, so no single flop drives the whole snapshot enable.
+    wire [355:0] snapshot = {words_q[0],words_q[1],words_q[2],words_q[3],
+                             words_q[4],words_q[5],words_q[6],words_q[7],
+                             words_q[8],words_q[9],words_q[10],wdata[4:1]};
+    always_ff @(posedge clk) begin
+        for (integer i = 0; i < 356; i = i + 1)
+            if (!freeze_q[i / 64]) cfg_o[i] <= snapshot[i];
+    end
+
+    // D-W08-CLK stage 1. Each frame and each status pulse is registered here
+    // and acted on one clk cycle later, so every load enable in stage 2 is a
+    // flop. Frame and status take the same extra cycle: a START and a
+    // completion that arrive together still meet and completion wins. The
+    // receiver holds frame (wdata, addr) until the next frame, at least 40
+    // SCLK periods later, so stage 2 still reads this frame.
+    wire frame_ok = frame_valid && !frame[32] && addr_valid;
+    wire frame_write = frame_ok && addr != 6'h3f && !frame[39];
+    always_ff @(posedge clk or negedge clk_rst_n) begin
+        if (!clk_rst_n) begin
+            act_reject_q <= 0; act_ack_q <= 0; act_read_q <= 0; act_ctrl_q <= 0;
+            act_start_q <= 0; act_system_q <= 0; act_word_q <= 0;
+            long_reject_q <= 0; status_valid_q <= 0; read_wait_q <= 0;
+        end else begin
+            long_reject_q <= frame_reject;
+            read_wait_q <= act_read_q;
+            status_valid_q <= status_valid_i;
+            // Rejections that do not depend on state: reserved bit or invalid
+            // address, read-form NOP (only write-form NOP is the read ACK),
+            // and writes to read-only registers.
+            act_reject_q <= (frame_valid && (frame[32] || !addr_valid)) ||
+                            (frame_ok && addr == 6'h3f && frame[39]) ||
+                            (frame_write && (addr == 6'h0c || addr == 6'h0d || addr == 6'h0f));
+            act_ack_q <= frame_ok && addr == 6'h3f && !frame[39];
+            act_read_q <= frame_ok && addr != 6'h3f && frame[39];
+            for (integer i=0; i<11; i=i+1) act_word_q[i] <= frame_write && addr == i;
+            act_ctrl_q <= frame_write && addr == 6'h0b;
+            act_start_q <= frame_write && addr == 6'h0b && wdata[0];
+            act_system_q <= frame_write && addr == 6'h0e;
+        end
+    end
+    // Data flop: no reset, read only under status_valid_q (D-W08-RST).
+    always_ff @(posedge clk) status_in_q <= status_i;
+
+    // Stage 2.
     always_ff @(posedge clk or negedge clk_rst_n) begin
         if (!clk_rst_n) begin
             for (integer i=0; i<11; i=i+1) words_q[i] <= 0;
+            count_ok_q <= 0;
             aes_control_q <= 0;
             system_control_q <= 4'b0010; // D24: PLL bootstrap independent of SCLK.
             status_q <= 0; response_q <= 0; response_pending_q <= 0;
-            cfg_o <= 0; cfg_valid_o <= 0; command_reject_o <= 0;
+            cfg_valid_o <= 0; freeze_q <= '0; command_reject_o <= 0;
         end else begin
-            command_reject_o <= frame_reject;
-            if (cfg_valid_o && cfg_ready_i) cfg_valid_o <= 0;
+            command_reject_o <= long_reject_q || act_reject_q;
+            if (cfg_valid_o && cfg_ready_i) begin
+                cfg_valid_o <= 0;
+                freeze_q <= '0;
+            end
             // D24: status published only while an accepted operation is busy.
             // DONE/ERROR sticky; completion wins over a simultaneous START.
-            if (status_valid_i && status_q[0]) begin
-                status_q[11:3] <= status_i[11:3];
-                status_q[0] <= status_i[0] && !status_i[1] && !status_i[2];
-                status_q[1] <= status_q[1] | status_i[1];
-                status_q[2] <= status_q[2] | status_i[2];
+            if (status_valid_q && status_q[0]) begin
+                status_q[11:3] <= status_in_q[11:3];
+                status_q[0] <= status_in_q[0] && !status_in_q[1] && !status_in_q[2];
+                status_q[1] <= status_q[1] | status_in_q[1];
+                status_q[2] <= status_q[2] | status_in_q[2];
             end
-            if (frame_valid) begin
-                if (frame[32] || !addr_valid) command_reject_o <= 1;
-                else if (addr == 6'h3f) begin
-                    // Only write-form NOP is the provisional read ACK.
-                    if (!frame[39]) response_pending_q <= 0;
-                    else command_reject_o <= 1;
-                end else if (frame[39]) begin
-                    if (response_pending_q) command_reject_o <= 1;
-                    else begin response_q <= rdata; response_pending_q <= 1; end
-                end else begin
-                    case (addr)
-                        6'h00,6'h01,6'h02,6'h03,6'h04,6'h05,6'h06,6'h07,6'h08,6'h09,6'h0a:
-                            words_q[addr[3:0]] <= wdata;
-                        6'h0b: begin
-                            aes_control_q <= wdata[4:1];
-                            if (wdata[0]) begin
-                                if (status_q[0] || cfg_valid_o || status_valid_i)
-                                    command_reject_o <= 1;
-                                else if (wdata[4:2] > 3'd5 || words_q[10] == 0 || words_q[10] > 32'd256)
-                                    status_q[2] <= 1;
-                                else begin
-                                    cfg_o <= {words_q[0],words_q[1],words_q[2],words_q[3],
-                                              words_q[4],words_q[5],words_q[6],words_q[7],
-                                              words_q[8],words_q[9],words_q[10],wdata[4:1]};
-                                    cfg_valid_o <= 1;
-                                    status_q <= 12'b001; // BUSY, clear sticky flags/count.
-                                end
-                            end
-                        end
-                        6'h0e: system_control_q <= wdata[3:0];
-                        default: command_reject_o <= 1; // Read-only.
-                    endcase
+            if (act_ack_q) response_pending_q <= 0;
+            if (read_wait_q) begin
+                // A second read while pending is rejected.
+                if (response_pending_q) command_reject_o <= 1;
+                else begin response_q <= read_low_q | read_high_q; response_pending_q <= 1; end
+            end
+            for (integer i=0; i<11; i=i+1)
+                if (act_word_q[i]) words_q[i] <= wdata;
+            // Same edge as words_q[10]: NUM_BLOCKS in 1..256.
+            if (act_word_q[10]) count_ok_q <= wdata != 0 && wdata <= 32'd256;
+            if (act_ctrl_q) aes_control_q <= wdata[4:1];
+            if (act_start_q) begin
+                if (status_q[0] || cfg_valid_o || status_valid_q)
+                    command_reject_o <= 1;
+                else if (wdata[4:2] > 3'd5 || !count_ok_q)
+                    status_q[2] <= 1;
+                else begin
+                    // cfg_o captures the snapshot on this edge.
+                    cfg_valid_o <= 1;
+                    freeze_q <= '1;
+                    status_q <= 12'b001; // BUSY, clear sticky flags/count.
                 end
             end
+            if (act_system_q) system_control_q <= wdata[3:0];
         end
     end
+    // synopsys translate_off
+    a_freeze_copies: assert property (@(posedge clk) disable iff (!clk_rst_n)
+        freeze_q == {6{cfg_valid_o}})
+        else $fatal(1, "SPI: freeze_q copies differ from cfg_valid_o");
+    // synopsys translate_on
 endmodule
 `default_nettype wire

@@ -14,6 +14,9 @@ module minisoc_aes_core_tb;
     logic [127:0] cipher [0:4];
     logic [127:0] key_values [0:4];
     int checks = 0, completed = 0, cycle = 0;
+    // D-W08-MCP: latency follows the cycles per window (21 when both are 1).
+    localparam int KEY_LAT = 10 * aes_transforms_pkg::AES_KEY_CYCLES;
+    localparam int LAT = KEY_LAT + 11 * aes_transforms_pkg::AES_ROUND_CYCLES;
     always @(posedge clk) cycle++;
 
     minisoc_aes_core dut (.*);
@@ -33,7 +36,8 @@ module minisoc_aes_core_tb;
         rst_n = 0; start_i = 0;
         #1;
         check({busy_o, done_o} === 2'b00, "asynchronous reset flags");
-        check(data_o === 0, "reset clears published result");
+        // D-W08-RST: data_o has no reset; it is meaningful only with done_o.
+        // idle_check still proves that no ghost result is published after reset.
         @(negedge clk); rst_n = 1;
     endtask
 
@@ -57,21 +61,22 @@ module minisoc_aes_core_tb;
         expected_result = inverse_mode ? plain[vector_index] : cipher[vector_index];
         launch(vector_index, inverse_mode);
         accepted_cycle = cycle;
-        for (int n = 1; n <= 21; n++) begin
+        for (int n = 1; n <= LAT; n++) begin
             @(negedge clk);
             // Inputs and direction are deliberately changed after capture.
             key_i = ~key_values[vector_index];
             data_i = 128'h0123456789abcdef0123456789abcdef ^ 128'(n);
             decrypt_i = !inverse_mode;
-            start_i = (n == 1 || n == 10 || n == 11 || n == 12 || n == 20 || n == 21);
+            start_i = (n == 1 || n == KEY_LAT || n == KEY_LAT + 1 || n == KEY_LAT + 2 ||
+                       n == LAT - 1 || n == LAT);
             tick();
-            if (n < 21) begin
+            if (n < LAT) begin
                 check({busy_o, done_o} === 2'b10, "BUSY/no early DONE");
                 check(data_o === previous_result, "output stable during operation");
             end else begin
-                check({busy_o, done_o} === 2'b01, "publication at E21");
+                check({busy_o, done_o} === 2'b01, "publication at E<LAT>");
                 check(data_o === expected_result, "official encrypt/decrypt KAT");
-                check(cycle-accepted_cycle == 21, "exact latency in cycles");
+                check(cycle-accepted_cycle == LAT, "exact latency in cycles");
             end
         end
         completed++;
@@ -105,17 +110,17 @@ module minisoc_aes_core_tb;
         cipher[4] = 128'h69c4e0d86a7b0430d8cdb78070b4c55a;
 
         reset_now();
-        // Consecutive operations: next acceptance on the first idle edge E22.
+        // Consecutive operations: next acceptance on the first idle edge E<LAT+1>.
         for (int n = 0; n < 5; n++) begin
             run_case(n, 0);
             run_case(n, 1);
         end
-        idle_check(24);
+        idle_check(LAT + 3);
 
         // Sweep reset after acceptance, every expansion step, initial ARK,
         // and each intermediate round in BOTH directions. No hierarchical peeks.
         for (int direction = 0; direction < 2; direction++)
-            for (int cut = 0; cut < 21; cut++) begin
+            for (int cut = 0; cut < LAT; cut++) begin
                 launch(0, 1'(direction));
                 for (int n = 1; n <= cut; n++) begin
                     @(negedge clk); start_i = 0; key_i = 0; data_i = 0;
@@ -123,18 +128,19 @@ module minisoc_aes_core_tb;
                     check({busy_o, done_o} === 2'b10, "operation pending before abort");
                 end
                 reset_now();
-                idle_check(24); // More than the full latency: no ghost result.
+                idle_check(LAT + 3); // More than the full latency: no ghost result.
                 run_case(4, 1'(direction)); // Recovery with a different key.
                 idle_check(1);
             end
-        reset_now(); // Also clear a previously completed/published result.
-        idle_check(24);
-        $display("AES SEQUENTIAL CORE TEST PASS: %0d checks, %0d completed KATs, 42 reset cuts, latency=21 cycles", checks, completed);
+        reset_now(); // Reset after a completed result: no ghost done or change.
+        idle_check(LAT + 3);
+        $display("AES SEQUENTIAL CORE TEST PASS: %0d checks, %0d completed KATs, %0d reset cuts, latency=%0d cycles (round cycles=%0d, key cycles=%0d)",
+                 checks, completed, 2 * LAT, LAT, aes_transforms_pkg::AES_ROUND_CYCLES, aes_transforms_pkg::AES_KEY_CYCLES);
         $finish;
     end
 
     initial begin
-        #200000;
+        #20_000_000;
         $fatal(1, "TIMEOUT: sequential AES core");
     end
 endmodule

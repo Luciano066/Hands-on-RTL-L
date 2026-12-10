@@ -26,6 +26,10 @@ module minisoc_aes_top_tb;
     logic [127:0] expected [0:255];
     int checks = 0, cycle, consumed = 0, rejected = 0, aborted = 0;
     int reads, writes, cfg_cycle, latency_one, latency_256;
+    // D-W08-MCP: core latency plus 15 cycles of RAM/handshake per block
+    // (36 per block when both stage counts are 1).
+    localparam int BLOCK_LAT = 10 * aes_transforms_pkg::AES_KEY_CYCLES +
+                               11 * aes_transforms_pkg::AES_ROUND_CYCLES + 15;
     bit track_ram = 0;
 
     minisoc_aes_top dut (.*);
@@ -128,7 +132,7 @@ module minisoc_aes_top_tb;
             if (stalled_cycles != 0) status_ready_i = 0;
         end
         check(!status_valid_o && cfg_ready_o, "terminal consumption returns to idle");
-        check(cycle - cfg_cycle == (36 + stalled_cycles) * count,
+        check(cycle - cfg_cycle == (BLOCK_LAT + stalled_cycles) * count,
               "fixed per-block latency and status stall accounting");
         check_result(count);
         if (count == 1) latency_one = cycle - cfg_cycle;
@@ -273,7 +277,7 @@ module minisoc_aes_top_tb;
     end
 
     initial begin
-        #1_000_000;
+        #20_000_000;
         $fatal(1, "TIMEOUT: multiblock engine");
     end
 endmodule
