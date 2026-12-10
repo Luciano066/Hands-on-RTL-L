@@ -585,4 +585,4 @@ Clock enable não desliga necessariamente a árvore de clock. Menos área não g
 9. O contrato de erro, máscaras e START durante BUSY é aceitável para software e verificação?
 10. Qual evidência e quem registrará aprovação do instrutor e concordância do verificador?
 
-O [roteiro de defesa](../reports/semana_02_defesa.md) e o [pacote do verificador](../reports/semana_02_verificador.md) estão preparados. Apresentação efetiva, respostas, eventuais ajustes e aceite devem ser registrados; **a Semana 2 não está marcada como concluída** enquanto esses requisitos essenciais permanecerem abertos.
+O roteiro de defesa e o [pacote do verificador](../reports/semana_02_verificador.md) estão preparados. Apresentação efetiva, respostas, eventuais ajustes e aceite devem ser registrados; **a Semana 2 não está marcada como concluída** enquanto esses requisitos essenciais permanecerem abertos.
