@@ -1,5 +1,32 @@
 # MiniSoC AES — AES-128 com SPI e RAM compartilhada
 
+## Fluxo Synopsys no servidor Linux
+
+No laboratório, carregue `source /Tools/synopsys-scripts/snps.sh` na sessão
+e rode os alvos na raiz. A síntese imprime o caminho a usar em `SYNTH_DIR`.
+
+```sh
+make regression-vcs-all
+make synth-synopsys
+make sta-synopsys SYNTH_DIR=CAMINHO_DA_SINTESE
+make equiv-synopsys SYNTH_DIR=CAMINHO_DA_SINTESE
+```
+
+`make regression-vcs` roda as 12 suítes regulares. `bash scripts/run_vcs.sh 6`
+seleciona apenas a Semana 6 e `bash scripts/run_vcs.sh top` testa o MiniSoC integrado.
+Veja o [escopo, as bibliotecas e os relatórios](syn/README.md#fluxo-synopsys-do-minisoc-integrado).
+
+A Semana 7 acrescenta síntese genérica do top integrado, com PLL em caixa-preta
+e memória inferida, e um template SDC para os quatro divisores. A análise é
+um baseline parcial, aguardando PDK, modelos de timing e STA. Os comandos e
+resultados estão no [relatório da Semana 7](docs/reports/semana_07.md).
+
+A Semana 8 sintetiza o top com Design Compiler e a biblioteca SAED32 RVT,
+com PLL e RAM em caixa-preta, e analisa oito cenários no PrimeTime. A
+síntese terminou sem erros e sem latches; `clk` a 2 GHz e `sys_clk` em /4 e
+/8 fecham, e /1 e /2 têm plano de correção. Veja o
+[relatório da Semana 8](docs/reports/semana_08.md).
+
 A Semana 1 validou o ambiente com uma XOR. A Semana 2 recebeu uma
 [arquitetura v1.1](docs/architecture/arquitetura_v1.1.md) revisada após leitura
 do Block Guide v1.0.0; **segue sem apresentação/aceite registrados**.
