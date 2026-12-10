@@ -122,6 +122,23 @@ avisos LINT-28 (porta sem conexão em hierarquia preservada) e 12 LINT-60
 (bits de status sem uso no `ctrl`), todos classificados no relatório da
 Semana 8.
 
+O lint do VCS (`+lint=all`) sobre o `minisoc_top` gerou 211 avisos e
+nenhum erro:
+
+| Aviso | Qtd. | Origem | Classificação |
+|---|---|---|---|
+| `WMIA-L`: largura diferente na atribuição | 164 | Constantes sem largura em resets e atribuições (`x <= 0`, `x <= 1`), que o Verilog trata como inteiros de 32 bits | Inofensivo: a constante é estendida ou truncada sem perda de valor |
+| `SVA-DIU`: `disable iff` usado | 18 | Asserções desligadas durante o reset | Informativo; asserções ficam fora da síntese |
+| `SVA-CE`: expressão complexa em asserção | 18 | Asserções com expressões compostas | Informativo; mesma origem |
+| `FIAAS`: função em `always @*` | 9 | Funções puras do pacote AES (S-box, xtime, MixColumns) | Intencional; sintetizam como lógica combinacional |
+| `ULCO`: comparação de larguras diferentes | 2 | `addr == i` em `minisoc_spi.sv` (linhas 110 e 154): endereço de 6 bits contra o índice inteiro do laço | Inofensivo: o índice vai de 0 a 15 e cabe em 6 bits |
+
+Os `WMIA-L` foram conferidos nas linhas mais frequentes: mailboxes, SPI,
+receptor SPI, controle, sincronizador de reset e PLL mock. Todos são
+constantes sem largura. A correção seria trocar `0` por `'0` ou por
+constantes com largura; não foi aplicada para não alterar o RTL v1.0, e fica
+como limpeza opcional.
+
 Para gerar o log de lint com o VCS no servidor:
 
 ```bash
@@ -129,7 +146,7 @@ mkdir -p build/lint && cd build/lint
 vcs -full64 -sverilog +lint=all -top minisoc_top \
     $(cd ../.. && make --no-print-directory list-minisoc-rtl | sed 's|^|../../|') \
     > lint_vcs.log 2>&1
-grep -c 'Lint-\[' lint_vcs.log
+grep 'Lint-\[' lint_vcs.log | sort | uniq -c | sort -rn
 ```
 
 ## 6. Como reproduzir
