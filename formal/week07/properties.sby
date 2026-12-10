@@ -1,0 +1,29 @@
+[tasks]
+owner
+mailbox
+
+[options]
+mode prove
+depth 36
+multiclock on
+timeout 90
+
+[engines]
+abc pdr
+
+[script]
+read_verilog -sv minisoc_reset_sync.sv minisoc_mem_owner.sv minisoc_cdc_mailbox.sv
+owner: expose minisoc_mem_owner/w:mem_gate_q minisoc_mem_owner/w:aes_gate_q
+owner: read_verilog -sv -formal properties.sv
+owner: prep -top owner_harness
+mailbox: chparam -set WIDTH 356 minisoc_cdc_mailbox
+mailbox: rename minisoc_cdc_mailbox mailbox_356
+mailbox: expose mailbox_356/w:hold_q mailbox_356/w:req_q mailbox_356/w:ack_q
+mailbox: read_verilog -sv -formal properties.sv
+mailbox: prep -top mailbox_harness
+
+[files]
+rtl/minisoc_spi/minisoc_reset_sync.sv
+rtl/minisoc_spi/minisoc_cdc_mailbox.sv
+rtl/minisoc_mem/minisoc_mem_owner.sv
+formal/week07/properties.sv

@@ -1,0 +1,38 @@
+
+-- Executing script file `C:\Users\Luciano\AppData\Local\Temp\w07_system_2yxojamt\system_miter.ys' --
+
+1. Executing JSON frontend.
+Importing module minisoc_top from JSON tree.
+Importing module minisoc_pll_mock from JSON tree.
+Renaming module \minisoc_top to \gold.
+
+2. Executing JSON frontend.
+Importing module minisoc_top from JSON tree.
+Importing module minisoc_pll_mock from JSON tree.
+Renaming module \minisoc_top to \gate.
+
+3. Executing MITER pass (creating miter circuit).
+Creating miter cell "w07_system_miter" with gold cell "gold" and gate cell "gate".
+
+3.1. Executing FLATTEN pass (flatten design).
+<suppressed ~2 debug messages>
+
+3.2. Executing OPT_EXPR pass (perform const folding).
+Optimizing module w07_system_miter.
+<suppressed ~134 debug messages>
+Removed 0 unused cells and 1 unused wires.
+
+4. Executing HIERARCHY pass (managing design hierarchy).
+
+4.1. Analyzing design hierarchy..
+Top module:  \w07_system_miter
+
+4.2. Analyzing design hierarchy..
+Top module:  \w07_system_miter
+Removing unused module `\gold'.
+Removing unused module `\gate'.
+Removed 2 unused modules.
+
+5. Executing CHECK pass (checking for obvious problems).
+Checking module w07_system_miter...
+Found and reported 0 problems.

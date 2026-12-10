@@ -1,0 +1,26 @@
+Yosys 0.69+154 (git sha1 30d62572e-dirty, Release, GNU /usr/bin/x86_64-w64-mingw32-g++ 15.2.1)
+EQY v0.69-1-g7a92d84
+SBY v0.69
+yosys-smtbmc is bundled with this Yosys; it exposes --help rather than a version banner.
+yosys-smtbmc.exe
+Z3 version 4.15.5 - 64 bit
+Yices 2.7.0
+Copyright SRI International.
+Linked with GMP 6.3.0
+Copyright Free Software Foundation, Inc.
+Build date: 2026-09-19
+Platform: x86_64-pc-mingw64 (release)
+Boolector:
+3.2.4
+Bitwuzla:
+0.9.1
+This is cvc5 version 1.0.1-dev.2.77d0bec48 [git 77d0bec48 on branch main with local modifications]
+compiled with GCC version 15.2.1 20250808 (Fedora MinGW 15.2.1-2.fc43)
+======== ABC command line "version"
+Cannot open file "abc.rc".
+Cannot open file "..\abc.rc".
+Cannot open file "..\..\abc.rc".
+UC Berkeley, ABC 1.01 (compiled Sep 26 2026 06:07:43)
+STA executables on PATH (empty means unavailable):
+WSL distributions:
+Technology library and STA binaries in .tools (empty means unavailable):

@@ -1,0 +1,14 @@
+# Integrated generic synthesis; PLL is opaque, RAM remains an inferred memory.
+read_slang --top minisoc_top scripts/w07_pll_blackbox.sv rtl/minisoc_aes/aes_transforms_pkg.sv rtl/minisoc_aes/minisoc_aes_dp.sv rtl/minisoc_aes/minisoc_aes_key_exp.sv rtl/minisoc_aes/minisoc_aes_core.sv rtl/minisoc_aes/minisoc_aes_top.sv rtl/minisoc_spi/minisoc_reset_sync.sv rtl/minisoc_spi/minisoc_cdc_mailbox.sv rtl/minisoc_spi/minisoc_aes_cdc.sv rtl/minisoc_spi/minisoc_spi_rx.sv rtl/minisoc_spi/minisoc_spi.sv rtl/minisoc_mem/minisoc_memory.sv rtl/minisoc_mem/minisoc_mem_owner.sv rtl/minisoc_top.sv
+hierarchy -check -top minisoc_top
+synth -top minisoc_top -run begin:fine -noabc
+check -assert
+select -assert-none t:$dlatch t:$_DLATCH_*
+stat
+write_rtlil reports/synthesis/semana_07/minisoc_generic.il
+# Lower generic operators for a portable Verilog netlist while retaining RAMs.
+techmap
+opt -fast
+check -assert
+select -assert-none t:$dlatch t:$_DLATCH_*
+write_verilog -noattr reports/synthesis/semana_07/minisoc_generic.v

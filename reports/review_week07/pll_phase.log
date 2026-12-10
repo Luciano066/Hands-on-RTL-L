@@ -1,0 +1,11 @@
+T=500 ps; times relative to the reference falling edge that asserts LOCKED
+/1 rise1=250 fall1=500 rise2=750 period=500 drain_high=250 ps
+/1 reset drops LOCKED asynchronously and drains 250 ps high
+/2 rise1=500 fall1=1000 rise2=1500 period=1000 drain_high=500 ps
+/2 reset drops LOCKED asynchronously and drains 500 ps high
+/4 rise1=500 fall1=1500 rise2=2500 period=2000 drain_high=1000 ps
+/4 reset drops LOCKED asynchronously and drains 1000 ps high
+/8 rise1=500 fall1=2500 rise2=4500 period=4000 drain_high=2000 ps
+/8 reset drops LOCKED asynchronously and drains 2000 ps high
+PASS
+constraints/review_week07/pll_phase_tb.sv:76: $finish called at 92752 (1ps)

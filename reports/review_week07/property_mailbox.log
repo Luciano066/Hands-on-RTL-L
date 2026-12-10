@@ -1,0 +1,477 @@
+SBY 17:46:12 [build/w07_review_properties3_mailbox] Copy 'C:\Users\Luciano\Desktop\aes_spi_rtl\semana_01_aes_spi\rtl\minisoc_spi\minisoc_reset_sync.sv' to 'C:\Users\Luciano\Desktop\aes_spi_rtl\semana_01_aes_spi\build\w07_review_properties3_mailbox\src\minisoc_reset_sync.sv'.
+SBY 17:46:12 [build/w07_review_properties3_mailbox] Copy 'C:\Users\Luciano\Desktop\aes_spi_rtl\semana_01_aes_spi\rtl\minisoc_spi\minisoc_cdc_mailbox.sv' to 'C:\Users\Luciano\Desktop\aes_spi_rtl\semana_01_aes_spi\build\w07_review_properties3_mailbox\src\minisoc_cdc_mailbox.sv'.
+SBY 17:46:12 [build/w07_review_properties3_mailbox] Copy 'C:\Users\Luciano\Desktop\aes_spi_rtl\semana_01_aes_spi\rtl\minisoc_mem\minisoc_mem_owner.sv' to 'C:\Users\Luciano\Desktop\aes_spi_rtl\semana_01_aes_spi\build\w07_review_properties3_mailbox\src\minisoc_mem_owner.sv'.
+SBY 17:46:12 [build/w07_review_properties3_mailbox] Copy 'C:\Users\Luciano\Desktop\aes_spi_rtl\semana_01_aes_spi\formal\week07\properties.sv' to 'C:\Users\Luciano\Desktop\aes_spi_rtl\semana_01_aes_spi\build\w07_review_properties3_mailbox\src\properties.sv'.
+SBY 17:46:12 [build/w07_review_properties3_mailbox] engine_0: abc pdr
+SBY 17:46:12 [build/w07_review_properties3_mailbox] base: starting process "cd build/w07_review_properties3_mailbox/src& yosys -ql ../model/design.log ../model/design.ys"
+SBY 17:46:12 [build/w07_review_properties3_mailbox] base: finished (returncode=0)
+SBY 17:46:12 [build/w07_review_properties3_mailbox] prep: starting process "cd build/w07_review_properties3_mailbox/model& yosys -ql design_prep.log design_prep.ys"
+SBY 17:46:12 [build/w07_review_properties3_mailbox] prep: finished (returncode=0)
+SBY 17:46:12 [build/w07_review_properties3_mailbox] aig: starting process "cd build\w07_review_properties3_mailbox\model& yosys -ql design_aiger.log design_aiger.ys"
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\rst_n like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_valid_i like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [0] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [1] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [2] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [3] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [4] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [5] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [6] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [7] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [8] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [9] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [10] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [11] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [12] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [13] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [14] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [15] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [16] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [17] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [18] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [19] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [20] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [21] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [22] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [23] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [24] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [25] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [26] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [27] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [28] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [29] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [30] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [31] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [32] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [33] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [34] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [35] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [36] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [37] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [38] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [39] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [40] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [41] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [42] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [43] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [44] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [45] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [46] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [47] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [48] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [49] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [50] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [51] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [52] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [53] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [54] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [55] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [56] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [57] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [58] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [59] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [60] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [61] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [62] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [63] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [64] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [65] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [66] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [67] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [68] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [69] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [70] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [71] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [72] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [73] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [74] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [75] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [76] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [77] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [78] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [79] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [80] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [81] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [82] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [83] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [84] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [85] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [86] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [87] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [88] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [89] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [90] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [91] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [92] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [93] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [94] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [95] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [96] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [97] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [98] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [99] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [100] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [101] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [102] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [103] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [104] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [105] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [106] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [107] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [108] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [109] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [110] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [111] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [112] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [113] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [114] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [115] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [116] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [117] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [118] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [119] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [120] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [121] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [122] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [123] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [124] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [125] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [126] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [127] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [128] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [129] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [130] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [131] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [132] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [133] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [134] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [135] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [136] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [137] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [138] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [139] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [140] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [141] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [142] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [143] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [144] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [145] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [146] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [147] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [148] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [149] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [150] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [151] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [152] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [153] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [154] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [155] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [156] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [157] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [158] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [159] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [160] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [161] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [162] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [163] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [164] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [165] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [166] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [167] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [168] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [169] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [170] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [171] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [172] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [173] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [174] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [175] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [176] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [177] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [178] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [179] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [180] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [181] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [182] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [183] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [184] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [185] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [186] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [187] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [188] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [189] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [190] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [191] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [192] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [193] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [194] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [195] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [196] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [197] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [198] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [199] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [200] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [201] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [202] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [203] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [204] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [205] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [206] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [207] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [208] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [209] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [210] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [211] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [212] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [213] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [214] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [215] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [216] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [217] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [218] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [219] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [220] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [221] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [222] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [223] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [224] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [225] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [226] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [227] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [228] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [229] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [230] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [231] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [232] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [233] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [234] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [235] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [236] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [237] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [238] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [239] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [240] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [241] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [242] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [243] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [244] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [245] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [246] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [247] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [248] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [249] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [250] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [251] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [252] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [253] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [254] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [255] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [256] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [257] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [258] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [259] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [260] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [261] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [262] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [263] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [264] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [265] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [266] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [267] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [268] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [269] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [270] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [271] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [272] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [273] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [274] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [275] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [276] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [277] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [278] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [279] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [280] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [281] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [282] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [283] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [284] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [285] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [286] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [287] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [288] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [289] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [290] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [291] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [292] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [293] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [294] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [295] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [296] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [297] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [298] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [299] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [300] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [301] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [302] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [303] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [304] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [305] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [306] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [307] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [308] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [309] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [310] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [311] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [312] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [313] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [314] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [315] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [316] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [317] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [318] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [319] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [320] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [321] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [322] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [323] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [324] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [325] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [326] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [327] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [328] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [329] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [330] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [331] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [332] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [333] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [334] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [335] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [336] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [337] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [338] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [339] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [340] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [341] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [342] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [343] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [344] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [345] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [346] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [347] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [348] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [349] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [350] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [351] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [352] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [353] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [354] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_data_i [355] like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\src_clk like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\dst_ready_i like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating undriven bit mailbox_harness.\dst_clk like $anyseq.
+SBY 17:46:13 [build/w07_review_properties3_mailbox] aig: Warning: Treating a total of 361 undriven bits in mailbox_harness like $anyseq.
+SBY 17:46:14 [build/w07_review_properties3_mailbox] aig: finished (returncode=0)
+SBY 17:46:14 [build/w07_review_properties3_mailbox] engine_0: starting process "cd build/w07_review_properties3_mailbox& yosys-abc -c "read_aiger model/design_aiger.aig; fold; strash; pdr -v -l; write_cex -a engine_0/trace.aiw""
+SBY 17:46:14 [build/w07_review_properties3_mailbox] engine_0: ======== ABC command line "read_aiger model/design_aiger.aig; fold; strash; pdr -v -l; write_cex -a engine_0/trace.aiw"
+SBY 17:46:14 [build/w07_review_properties3_mailbox] engine_0: Cannot open file "abc.rc".
+SBY 17:46:14 [build/w07_review_properties3_mailbox] engine_0: Cannot open file "..\abc.rc".
+SBY 17:46:14 [build/w07_review_properties3_mailbox] engine_0: Cannot open file "..\..\abc.rc".
+SBY 17:46:14 [build/w07_review_properties3_mailbox] engine_0: Warning: The last output is interpreted as a constraint.
+SBY 17:46:14 [build/w07_review_properties3_mailbox] engine_0: VarMax = 300. FrameMax = 10000. QueMax = 0. TimeMax = 159. MonoCNF = no. SkipGen = no. SolveAll = no.
+SBY 17:46:14 [build/w07_review_properties3_mailbox] engine_0: Frame Clauses                                                     Max Queue Flops Time
+SBY 17:46:14 [build/w07_review_properties3_mailbox] engine_0: 1 : 0 2                                                                 1     2      0.01 sec  T/O =  0  PRV =  0
+SBY 17:46:14 [build/w07_review_properties3_mailbox] engine_0: 2 : 0 4 6                                                               3    18      0.01 sec  T/O =  0  PRV =  0
+SBY 17:46:14 [build/w07_review_properties3_mailbox] engine_0: 3 : 0 4 25 42 ~2                                                         3   100      0.04 sec  T/O =  0  PRV =  0
+SBY 17:46:14 [build/w07_review_properties3_mailbox] engine_0: 3 : 0 4 45 82 ~2                                                         3   168      0.07 sec  T/O =  0  PRV =  0
+SBY 17:46:14 [build/w07_review_properties3_mailbox] engine_0: 3 : 0 4 65 122 ~2                                                        3   244      0.10 sec  T/O =  0  PRV =  0
+SBY 17:46:14 [build/w07_review_properties3_mailbox] engine_0: 3 : 0 4 85 162 ~2                                                        3   288      0.12 sec  T/O =  0  PRV =  0
+SBY 17:46:14 [build/w07_review_properties3_mailbox] engine_0: 3 : 0 4 105 202 ~2                                                       3   312      0.15 sec  T/O =  0  PRV =  0
+SBY 17:46:14 [build/w07_review_properties3_mailbox] engine_0: 3 : 0 4 125 242 ~2                                                       3   316      0.19 sec  T/O =  0  PRV =  0
+SBY 17:46:14 [build/w07_review_properties3_mailbox] engine_0: 3 : 0 4 140 273 ~2                                                       3   316      0.21 sec  T/O =  0  PRV =  0
+SBY 17:46:14 [build/w07_review_properties3_mailbox] engine_0: Timing out on output 1 in frame 3 (retrying in next anytime pass).
+SBY 17:46:14 [build/w07_review_properties3_mailbox] engine_0: 3 : 0 4 141 276 ~2                                                       3   317      0.21 sec  T/O =  1  PRV =  0
+SBY 17:46:14 [build/w07_review_properties3_mailbox] engine_0: 4 : 0 4 141 2 4 ~276                                                     2   317      0.23 sec  T/O =  1  PRV =  0
+SBY 17:46:14 [build/w07_review_properties3_mailbox] engine_0: Proved output 0 in frame 4.
+SBY 17:46:14 [build/w07_review_properties3_mailbox] engine_0: Proved output 2 in frame 4.
+SBY 17:46:14 [build/w07_review_properties3_mailbox] engine_0: 5 : 0 4 141 0 0 1 ~280                                                   0   317      0.24 sec  T/O =  1  PRV =  2
+SBY 17:46:14 [build/w07_review_properties3_mailbox] engine_0: Starting new anytime pass, reusing clauses.
+SBY 17:46:14 [build/w07_review_properties3_mailbox] engine_0: Frame Clauses                                                     Max Queue Flops Time
+SBY 17:46:14 [build/w07_review_properties3_mailbox] engine_0: 1 : 0 144 ~281                                                           0     0      0.01 sec  T/O =  0  PRV =  2
+SBY 17:46:14 [build/w07_review_properties3_mailbox] engine_0: 2 : 0 4 140 ~281                                                         0     0      0.01 sec  T/O =  0  PRV =  2
+SBY 17:46:14 [build/w07_review_properties3_mailbox] engine_0: 3 : 0 4 161 38 ~281                                                      3    68      0.05 sec  T/O =  0  PRV =  2
+SBY 17:46:14 [build/w07_review_properties3_mailbox] engine_0: 3 : 0 4 181 78 ~281                                                      3   108      0.09 sec  T/O =  0  PRV =  2
+SBY 17:46:14 [build/w07_review_properties3_mailbox] engine_0: 3 : 0 4 201 118 ~281                                                     3   136      0.12 sec  T/O =  0  PRV =  2
+SBY 17:46:14 [build/w07_review_properties3_mailbox] engine_0: 3 : 0 4 221 158 ~281                                                     3   188      0.17 sec  T/O =  0  PRV =  2
+SBY 17:46:14 [build/w07_review_properties3_mailbox] engine_0: 3 : 0 4 241 198 ~281                                                     3   252      0.21 sec  T/O =  0  PRV =  2
+SBY 17:46:14 [build/w07_review_properties3_mailbox] engine_0: 3 : 0 4 244 205 ~281                                                     3   264      0.21 sec  T/O =  0  PRV =  2
+SBY 17:46:14 [build/w07_review_properties3_mailbox] engine_0: Timing out on output 1 in frame 3 (retrying in next anytime pass).
+SBY 17:46:14 [build/w07_review_properties3_mailbox] engine_0: 3 : 0 4 244 205 ~281                                                     0   264      0.21 sec  T/O =  1  PRV =  2
+SBY 17:46:14 [build/w07_review_properties3_mailbox] engine_0: 4 : 0 4 244 0 -1 ~486                                                      0   264      0.23 sec  T/O =  1  PRV =  2
+SBY 17:46:14 [build/w07_review_properties3_mailbox] engine_0: All outputs solved or timed out in frame 4.
+SBY 17:46:14 [build/w07_review_properties3_mailbox] engine_0: Starting new anytime pass, reusing clauses.
+SBY 17:46:14 [build/w07_review_properties3_mailbox] engine_0: Frame Clauses                                                     Max Queue Flops Time
+SBY 17:46:14 [build/w07_review_properties3_mailbox] engine_0: 1 : 0 247 ~486                                                           0     0      0.01 sec  T/O =  0  PRV =  2
+SBY 17:46:14 [build/w07_review_properties3_mailbox] engine_0: 2 : 0 4 243 ~486                                                         0     0      0.01 sec  T/O =  0  PRV =  2
+SBY 17:46:14 [build/w07_review_properties3_mailbox] engine_0: 3 : 0 4 264 38 ~486                                                      3    84      0.06 sec  T/O =  0  PRV =  2
+SBY 17:46:14 [build/w07_review_properties3_mailbox] engine_0: 3 : 0 4 284 78 ~486                                                      3   152      0.10 sec  T/O =  0  PRV =  2
+SBY 17:46:14 [build/w07_review_properties3_mailbox] engine_0: 3 : 0 4 304 118 ~486                                                     3   204      0.15 sec  T/O =  0  PRV =  2
+SBY 17:46:14 [build/w07_review_properties3_mailbox] engine_0: 3 : 0 4 324 158 ~486                                                     3   224      0.19 sec  T/O =  0  PRV =  2
+SBY 17:46:14 [build/w07_review_properties3_mailbox] engine_0: 3 : 0 4 344 198 ~486                                                     3   264      0.24 sec  T/O =  0  PRV =  2
+SBY 17:46:14 [build/w07_review_properties3_mailbox] engine_0: 3 : 0 4 364 238 ~486                                                     3   312      0.28 sec  T/O =  0  PRV =  2
+SBY 17:46:14 [build/w07_review_properties3_mailbox] engine_0: 3 : 0 4 384 278 ~486                                                     3   336      0.33 sec  T/O =  0  PRV =  2
+SBY 17:46:14 [build/w07_review_properties3_mailbox] engine_0: 3 : 0 4 404 318 ~486                                                     3   388      0.38 sec  T/O =  0  PRV =  2
+SBY 17:46:14 [build/w07_review_properties3_mailbox] engine_0: 3 : 0 4 418 347 ~486                                                     3   420      0.42 sec  T/O =  0  PRV =  2
+SBY 17:46:14 [build/w07_review_properties3_mailbox] engine_0: Timing out on output 1 in frame 3 (retrying in next anytime pass).
+SBY 17:46:14 [build/w07_review_properties3_mailbox] engine_0: 3 : 0 4 418 347 ~486                                                     0   420      0.42 sec  T/O =  1  PRV =  2
+SBY 17:46:15 [build/w07_review_properties3_mailbox] engine_0: 4 : 0 4 418 0 -1 ~834                                                      0   420      0.46 sec  T/O =  1  PRV =  2
+SBY 17:46:15 [build/w07_review_properties3_mailbox] engine_0: All outputs solved or timed out in frame 4.
+SBY 17:46:15 [build/w07_review_properties3_mailbox] engine_0: Starting new anytime pass, reusing clauses.
+SBY 17:46:15 [build/w07_review_properties3_mailbox] engine_0: Frame Clauses                                                     Max Queue Flops Time
+SBY 17:46:15 [build/w07_review_properties3_mailbox] engine_0: 1 : 0 421 ~834                                                           0     0      0.04 sec  T/O =  0  PRV =  2
+SBY 17:46:15 [build/w07_review_properties3_mailbox] engine_0: 2 : 0 4 417 ~834                                                         0     0      0.04 sec  T/O =  0  PRV =  2
+SBY 17:46:15 [build/w07_review_properties3_mailbox] engine_0: 3 : 0 4 438 38 ~834                                                      3    76      0.10 sec  T/O =  0  PRV =  2
+SBY 17:46:15 [build/w07_review_properties3_mailbox] engine_0: 3 : 0 4 458 78 ~834                                                      3   120      0.16 sec  T/O =  0  PRV =  2
+SBY 17:46:15 [build/w07_review_properties3_mailbox] engine_0: 3 : 0 4 478 118 ~834                                                     3   160      0.21 sec  T/O =  0  PRV =  2
+SBY 17:46:15 [build/w07_review_properties3_mailbox] engine_0: 3 : 0 4 498 158 ~834                                                     3   212      0.26 sec  T/O =  0  PRV =  2
+SBY 17:46:15 [build/w07_review_properties3_mailbox] engine_0: 3 : 0 4 518 198 ~834                                                     3   240      0.31 sec  T/O =  0  PRV =  2
+SBY 17:46:15 [build/w07_review_properties3_mailbox] engine_0: 3 : 0 4 538 238 ~834                                                     3   272      0.37 sec  T/O =  0  PRV =  2
+SBY 17:46:15 [build/w07_review_properties3_mailbox] engine_0: 3 : 0 4 558 278 ~834                                                     3   336      0.41 sec  T/O =  0  PRV =  2
+SBY 17:46:15 [build/w07_review_properties3_mailbox] engine_0: 3 : 0 4 578 318 ~834                                                     3   376      0.47 sec  T/O =  0  PRV =  2
+SBY 17:46:15 [build/w07_review_properties3_mailbox] engine_0: 3 : 0 4 598 358 ~834                                                     3   400      0.53 sec  T/O =  0  PRV =  2
+SBY 17:46:15 [build/w07_review_properties3_mailbox] engine_0: 3 : 0 4 618 398 ~834                                                     3   444      0.58 sec  T/O =  0  PRV =  2
+SBY 17:46:15 [build/w07_review_properties3_mailbox] engine_0: 3 : 0 4 638 438 ~834                                                     3   488      0.64 sec  T/O =  0  PRV =  2
+SBY 17:46:15 [build/w07_review_properties3_mailbox] engine_0: 3 : 0 4 658 478 ~834                                                     3   524      0.71 sec  T/O =  0  PRV =  2
+SBY 17:46:15 [build/w07_review_properties3_mailbox] engine_0: 3 : 0 4 678 518 ~834                                                     3   576      0.77 sec  T/O =  0  PRV =  2
+SBY 17:46:15 [build/w07_review_properties3_mailbox] engine_0: 3 : 0 4 698 558 ~834                                                     3   604      0.83 sec  T/O =  0  PRV =  2
+SBY 17:46:15 [build/w07_review_properties3_mailbox] engine_0: 3 : 0 4 708 579 ~834                                                     3   632      0.85 sec  T/O =  0  PRV =  2
+SBY 17:46:15 [build/w07_review_properties3_mailbox] engine_0: Timing out on output 1 in frame 3 (retrying in next anytime pass).
+SBY 17:46:15 [build/w07_review_properties3_mailbox] engine_0: 3 : 0 4 708 579 ~834                                                     0   632      0.85 sec  T/O =  1  PRV =  2
+SBY 17:46:15 [build/w07_review_properties3_mailbox] engine_0: 4 : 0 4 708 0 -1 ~1414                                                     0   632      0.95 sec  T/O =  1  PRV =  2
+SBY 17:46:16 [build/w07_review_properties3_mailbox] engine_0: All outputs solved or timed out in frame 4.
+SBY 17:46:16 [build/w07_review_properties3_mailbox] engine_0: Starting new anytime pass, reusing clauses.
+SBY 17:46:16 [build/w07_review_properties3_mailbox] engine_0: Frame Clauses                                                     Max Queue Flops Time
+SBY 17:46:16 [build/w07_review_properties3_mailbox] engine_0: 1 : 0 711 ~1414                                                          0     0      0.07 sec  T/O =  0  PRV =  2
+SBY 17:46:16 [build/w07_review_properties3_mailbox] engine_0: 2 : 0 4 707 ~1414                                                        0     0      0.07 sec  T/O =  0  PRV =  2
+SBY 17:46:16 [build/w07_review_properties3_mailbox] engine_0: 3 : 0 4 718 20 ~1414                                                     3    46      0.21 sec  T/O =  0  PRV =  2
+SBY 17:46:16 [build/w07_review_properties3_mailbox] engine_0: Proved output 1 in frame 3.
+SBY 17:46:16 [build/w07_review_properties3_mailbox] engine_0: 4 : 0 4 718 0 -1 ~1435                                                     0    46      0.33 sec  T/O =  0  PRV =  3
+SBY 17:46:16 [build/w07_review_properties3_mailbox] engine_0: Block =   13  Oblig =  3603  Clause =  2159  Call = 18723 (sat=73.0%)  Cex =   0  Start =  56
+SBY 17:46:16 [build/w07_review_properties3_mailbox] engine_0: SAT solving =     1.41 sec ( 63.75 %)
+SBY 17:46:16 [build/w07_review_properties3_mailbox] engine_0: unsat     =     0.03 sec (  1.44 %)
+SBY 17:46:16 [build/w07_review_properties3_mailbox] engine_0: sat       =     1.38 sec ( 62.31 %)
+SBY 17:46:16 [build/w07_review_properties3_mailbox] engine_0: Generalize  =     1.25 sec ( 56.22 %)
+SBY 17:46:16 [build/w07_review_properties3_mailbox] engine_0: Push clause =     0.25 sec ( 11.18 %)
+SBY 17:46:16 [build/w07_review_properties3_mailbox] engine_0: Ternary sim =     0.17 sec (  7.71 %)
+SBY 17:46:16 [build/w07_review_properties3_mailbox] engine_0: Containment =     0.01 sec (  0.50 %)
+SBY 17:46:16 [build/w07_review_properties3_mailbox] engine_0: CNF compute =     0.05 sec (  2.21 %)
+SBY 17:46:16 [build/w07_review_properties3_mailbox] engine_0: Refinement  =     0.00 sec (  0.00 %)
+SBY 17:46:16 [build/w07_review_properties3_mailbox] engine_0: TOTAL       =     2.22 sec (100.00 %)
+SBY 17:46:16 [build/w07_review_properties3_mailbox] engine_0: Property proved.  Time =     2.22 sec
+SBY 17:46:16 [build/w07_review_properties3_mailbox] engine_0: Counter-example is not available.
+SBY 17:46:16 [build/w07_review_properties3_mailbox] engine_0: finished (returncode=0)
+SBY 17:46:16 [build/w07_review_properties3_mailbox] engine_0: Status returned by engine: PASS
+SBY 17:46:16 [build/w07_review_properties3_mailbox] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:04 (4)
+SBY 17:46:16 [build/w07_review_properties3_mailbox] summary: Elapsed process time unvailable on Windows
+SBY 17:46:16 [build/w07_review_properties3_mailbox] summary: engine_0 (abc pdr) returned PASS
+SBY 17:46:16 [build/w07_review_properties3_mailbox] summary: engine_0 did not produce any traces
+SBY 17:46:16 [build/w07_review_properties3_mailbox] DONE (PASS, rc=0)

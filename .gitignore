@@ -6,3 +6,7 @@
 # Fontes de trabalho confidenciais recebidas fora do repositorio.
 DV_BlockGuide_MiniSoCAES_*.pdf
 Revisao_Semana_02_MiniSoC_AES_Block_Guide_*.md
+
+# Logs volumosos da revisao da Semana 7, sem referencia nos relatorios.
+reports/review_week07/gate_read.log
+reports/review_week07/system_gate.log

@@ -1,0 +1,34 @@
+branch=feat/w07-synthesis-constraints
+head=6b39d7017543739ff21b722e7351dd318e21ec62
+SHA256  status  caminho
+3816cafc7edf96bb76a19aa66fbaa0e502b64b2547afc3634c0b9627df7f7ffd   M Makefile
+ff7f79b6b21757761f81be843b0c13f000dde5551d89093472d1eb72c6c3ee9a   M README.md
+e6e460d573fa322fb42f7157eab5ad491c93e858f6814a844cacd3d799ef4e5f  ?? constraints/minisoc_week07.sdc
+5319a4e6d435827e29bbc3ad208965d17ba1d3f81f5933bf1ba045c7db572bb7  ?? docs/reports/semana_07.md
+d28c7df9a00bea93511c4d3f04aabd154b4a9246a26ca490de78aae6c051e45c  ?? reports/synthesis/semana_07/area_timing.md
+b63de1b683eba4e7a35de6ff0d7af30d0c926e4a8b4c78c5be102876fefd4271  ?? reports/synthesis/semana_07/minisoc_generic.il
+81bb3e5a335e79b9e0a9eddfd18a362ec045d96d1a659f0df5cc3d7fd87bee01  ?? reports/synthesis/semana_07/minisoc_generic.v
+c94c2591ef6ac7b856b8e7f43dc61bf68b6d933d463f92b423ba00f275607e2a  ?? reports/synthesis/semana_07/synthesis.log
+97dd858e6bea0c08ebf5733a3186823679d53afd031e62dc898c3f22c2d81cc7  ?? scripts/run_week07_synth.ps1
+e38d24b978080e2fd46c8364ef9e46b2d8db58733b3e382b0673ce2a87899405  ?? scripts/synth_week07.ys
+02000d753246a499af6276fb19815e9d10380d569f455291c393d5afb3cf6394  ?? scripts/w07_pll_blackbox.sv
+fb8496d63858db581ce5ae25503d93f687c895d5d22b9e99b986d0f0cf8710ba     build/w07_attempt.log
+5ef5f9a743a53cf0221084bb5462e4466b89d518678b84c9b733f67f8dc9beee     build/w07_audit/component_synthesis.log
+a347675d779b22fe6a2fe9af3774525f747b50ccc93e6beae8bc46c540ef7f4d     build/w07_audit/equiv.log
+36e93cca14a7317e2985154a9da9faf185219b0c74207852540fa31980f682d4     build/w07_audit/equiv_clk.log
+181106d91d5456f2d06e059fd13e6886b4a5c8a189621ad4b4970ec27f231aa6     build/w07_audit/equiv_clk_stdout.log
+e7450be18694c66c13f77b7fa9e8aad78911575837a9d982c91b567d0b6611e3     build/w07_audit/equiv_mapped.log
+55c67bec2609b8638850a71b9ccc5c9695235c993fb79f0a462b8578e953f425     build/w07_audit/equiv_mapped_stdout.log
+23dcb457b5bc023ab8693486f8d3da6f2a570eb70972e66fcd0085c4b7766c77     build/w07_audit/equiv_stdout.log
+b63de1b683eba4e7a35de6ff0d7af30d0c926e4a8b4c78c5be102876fefd4271     build/w07_audit/minisoc_generic.il
+81bb3e5a335e79b9e0a9eddfd18a362ec045d96d1a659f0df5cc3d7fd87bee01     build/w07_audit/minisoc_generic.v
+d4a1ad3e657a4db2d22d19c25d9d17867a5b2b59df3930df175778786926838f     build/w07_audit/netlist.vvp
+8812c9b608abd948dbbf0e16c3f9dc16763165d6a2b46a15f94235e1c6d23e92     build/w07_audit/reproduce.log
+daa508de08b4a311414aa85d6c63b9e4289c8654614bc188fd2a6297b36881c3     build/w07_audit/reproduce.ys
+33cfb980c9430399c951685c0e5cb1e215796444008321843d719ec09cbab69e     build/w07_audit/stdout.log
+596dd8bfe1e742bbd7b6f982892623159e1e1391fb5899281c8d482d89bbea0c     build/w07_audit.py
+bed02710755e86dd5e88027abc62ee1faf70080302c0b86bb03cb51140748948     build/w07_equiv.ys
+f7b3974af21525d4fa516500c2ad90447d4686d8fa1dde7fd082d67404629730     build/w07_equiv_clk.ys
+fba44289500b28ccff3f62323a7a2d5dab4e5f1360bf517d071cbc239252d246     build/w07_equiv_mapped.ys
+df96f5e10026064fbc8012d44bb3a65c15438f5ff820f9aa0e813a6513e3b9a4     build/w07_netlist_elab.vvp
+f8bdb848b2d9857968f1bcc314fd95b8f6b9579f5a674630a8efa29eceeeb601     build/w07_reopen.log

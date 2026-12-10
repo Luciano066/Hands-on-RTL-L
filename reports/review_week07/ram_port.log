@@ -1,0 +1,230 @@
+
+-- Executing script file `C:\Users\Luciano\AppData\Local\Temp\w07_system_2yxojamt\ram_port.ys' --
+
+1. Executing JSON frontend.
+Importing module gold_ram_port from JSON tree.
+
+2. Executing JSON frontend.
+Importing module gate_ram_port from JSON tree.
+
+3. Executing Verilog-2005 frontend: formal/week07/ram_contract.sv
+Parsing SystemVerilog input from `formal/week07/ram_contract.sv' to AST representation.
+Generating RTLIL representation for module `\w07_ram_contract'.
+Successfully finished Verilog frontend.
+
+4. Executing HIERARCHY pass (managing design hierarchy).
+
+4.1. Analyzing design hierarchy..
+Top module:  \w07_ram_contract
+Used module:     \gate_ram_port
+Used module:     \gold_ram_port
+
+4.2. Analyzing design hierarchy..
+Top module:  \w07_ram_contract
+Used module:     \gate_ram_port
+Used module:     \gold_ram_port
+Removed 0 unused modules.
+
+5. Executing PROC pass (convert processes to netlists).
+
+5.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+5.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Removed a total of 0 dead cases.
+
+5.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 0 redundant assignments.
+Promoted 8 assignments to connections.
+
+5.4. Executing PROC_INIT pass (extract init attributes).
+
+5.5. Executing PROC_ARST pass (detect async resets in processes).
+
+5.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+
+5.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\w07_ram_contract.$proc$formal/week07/ram_contract.sv:25$2885'.
+Creating decoders for process `\w07_ram_contract.$proc$formal/week07/ram_contract.sv:24$2884'.
+Creating decoders for process `\w07_ram_contract.$proc$formal/week07/ram_contract.sv:24$2883'.
+Creating decoders for process `\w07_ram_contract.$proc$formal/week07/ram_contract.sv:24$2882'.
+Creating decoders for process `\w07_ram_contract.$proc$formal/week07/ram_contract.sv:20$2881'.
+Creating decoders for process `\w07_ram_contract.$proc$formal/week07/ram_contract.sv:19$2880'.
+Creating decoders for process `\w07_ram_contract.$proc$formal/week07/ram_contract.sv:19$2879'.
+Creating decoders for process `\w07_ram_contract.$proc$formal/week07/ram_contract.sv:19$2878'.
+
+5.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+No latch inferred for signal `\w07_ram_contract.\wr_data[1]' from process `\w07_ram_contract.$proc$formal/week07/ram_contract.sv:25$2885'.
+No latch inferred for signal `\w07_ram_contract.\wr_addr[1]' from process `\w07_ram_contract.$proc$formal/week07/ram_contract.sv:24$2884'.
+No latch inferred for signal `\w07_ram_contract.\wr_en[1]' from process `\w07_ram_contract.$proc$formal/week07/ram_contract.sv:24$2883'.
+No latch inferred for signal `\w07_ram_contract.\rd_addr[1]' from process `\w07_ram_contract.$proc$formal/week07/ram_contract.sv:24$2882'.
+No latch inferred for signal `\w07_ram_contract.\wr_data[0]' from process `\w07_ram_contract.$proc$formal/week07/ram_contract.sv:20$2881'.
+No latch inferred for signal `\w07_ram_contract.\wr_addr[0]' from process `\w07_ram_contract.$proc$formal/week07/ram_contract.sv:19$2880'.
+No latch inferred for signal `\w07_ram_contract.\wr_en[0]' from process `\w07_ram_contract.$proc$formal/week07/ram_contract.sv:19$2879'.
+No latch inferred for signal `\w07_ram_contract.\rd_addr[0]' from process `\w07_ram_contract.$proc$formal/week07/ram_contract.sv:19$2878'.
+
+5.9. Executing PROC_DFF pass (convert process syncs to FFs).
+
+5.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+5.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Removing empty process `w07_ram_contract.$proc$formal/week07/ram_contract.sv:25$2885'.
+Removing empty process `w07_ram_contract.$proc$formal/week07/ram_contract.sv:24$2884'.
+Removing empty process `w07_ram_contract.$proc$formal/week07/ram_contract.sv:24$2883'.
+Removing empty process `w07_ram_contract.$proc$formal/week07/ram_contract.sv:24$2882'.
+Removing empty process `w07_ram_contract.$proc$formal/week07/ram_contract.sv:20$2881'.
+Removing empty process `w07_ram_contract.$proc$formal/week07/ram_contract.sv:19$2880'.
+Removing empty process `w07_ram_contract.$proc$formal/week07/ram_contract.sv:19$2879'.
+Removing empty process `w07_ram_contract.$proc$formal/week07/ram_contract.sv:19$2878'.
+Cleaned up 0 empty switches.
+
+5.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module w07_ram_contract.
+Optimizing module gate_ram_port.
+Optimizing module gold_ram_port.
+
+6. Executing FLATTEN pass (flatten design).
+Deleting now unused module gate_ram_port.
+Deleting now unused module gold_ram_port.
+<suppressed ~2 debug messages>
+
+7. Executing OPT pass (performing simple optimizations).
+
+7.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module w07_ram_contract.
+<suppressed ~4 debug messages>
+
+7.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\w07_ram_contract'.
+Computing hashes of 47 cells of `\w07_ram_contract'.
+Finding duplicate cells in `\w07_ram_contract'.
+Computing hashes of 43 cells of `\w07_ram_contract'.
+Finding duplicate cells in `\w07_ram_contract'.
+Computing hashes of 42 cells of `\w07_ram_contract'.
+Finding duplicate cells in `\w07_ram_contract'.
+<suppressed ~15 debug messages>
+Removed a total of 5 cells.
+
+7.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \w07_ram_contract..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~15 debug messages>
+
+7.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \w07_ram_contract.
+Performed a total of 0 changes.
+
+7.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\w07_ram_contract'.
+Computing hashes of 42 cells of `\w07_ram_contract'.
+Finding duplicate cells in `\w07_ram_contract'.
+Removed a total of 0 cells.
+
+7.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+7.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \w07_ram_contract..
+Removed 0 unused cells and 125 unused wires.
+<suppressed ~1 debug messages>
+
+7.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module w07_ram_contract.
+<suppressed ~10 debug messages>
+
+7.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+7.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \w07_ram_contract..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~15 debug messages>
+
+7.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \w07_ram_contract.
+Performed a total of 0 changes.
+
+7.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\w07_ram_contract'.
+Computing hashes of 32 cells of `\w07_ram_contract'.
+Finding duplicate cells in `\w07_ram_contract'.
+Removed a total of 0 cells.
+
+7.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+7.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \w07_ram_contract..
+Removed 0 unused cells and 10 unused wires.
+<suppressed ~1 debug messages>
+
+7.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module w07_ram_contract.
+
+7.16. Rerunning OPT passes. (Maybe there is more to do..)
+
+7.17. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \w07_ram_contract..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~15 debug messages>
+
+7.18. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \w07_ram_contract.
+Performed a total of 0 changes.
+
+7.19. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\w07_ram_contract'.
+Computing hashes of 32 cells of `\w07_ram_contract'.
+Finding duplicate cells in `\w07_ram_contract'.
+Removed a total of 0 cells.
+
+7.20. Executing OPT_DFF pass (perform DFF optimizations).
+
+7.21. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \w07_ram_contract..
+
+7.22. Executing OPT_EXPR pass (perform const folding).
+Optimizing module w07_ram_contract.
+
+7.23. Finished fast OPT passes. (There is nothing left to do.)
+
+8. Executing SAT pass (solving SAT problems in the circuit).
+Using SAT solver `minisat`.
+
+Setting up SAT problem:
+Final constraint equation: { } = { }
+Import def constraint for this timestep: \en_i
+Import def constraint for this timestep: \wr_en_i
+Import def constraint for this timestep: \addr_i
+Import def constraint for this timestep: \data_i
+Import def constraint for this timestep: \read_word
+Imported 32 cells to SAT database.
+Import proof-constraint: \bad = 1'0
+Final proof equation: \bad = 1'0
+Import show expression: \read_word
+Import show expression: \data_i
+Import show expression: \addr_i
+Import show expression: \wr_en_i
+Import show expression: \en_i
+Import show expression: \bad
+
+Solving problem with 2696 variables and 7127 clauses..
+SAT proof finished - no model found: SUCCESS!
+
+                  /$$$$$$      /$$$$$$$$     /$$$$$$$    
+                 /$$__  $$    | $$_____/    | $$__  $$   
+                | $$  \ $$    | $$          | $$  \ $$   
+                | $$  | $$    | $$$$$       | $$  | $$   
+                | $$  | $$    | $$__/       | $$  | $$   
+                | $$/$$ $$    | $$          | $$  | $$   
+                |  $$$$$$/ /$$| $$$$$$$$ /$$| $$$$$$$//$$
+                 \____ $$$|__/|________/|__/|_______/|__/
+                       \__/                              
+

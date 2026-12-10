@@ -1,0 +1,7 @@
+GATE: SHA256 81bb3e5a335e79b9e0a9eddfd18a362ec045d96d1a659f0df5cc3d7fd87bee01 reports\synthesis\semana_07\minisoc_generic.v
+GATE datapath cut: engine.core.datapath, ports {'state_i': 128, 'round_key_i': 128, 'decrypt_i': 1, 'phase_i': 2, 'state_o': 128}
+GATE datapath cells: {'$mux': 1280, '$or': 2, '$not': 2, '$xor': 1616, '$mem_v2': 32}
+GOLD datapath: original files rtl/minisoc_aes/aes_transforms_pkg.sv rtl/minisoc_aes/minisoc_aes_dp.sv
+round_cipher: PASS (Yosys exit 0)
+round_decipher: PASS (Yosys exit 0)
+core_transition: PASS (Yosys exit 0); matched async reset values {'state_q': '00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000', 'phase_q': '00', 'done_o': '0', 'data_o': '00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000', 'round_q': '0000', 'decrypt_q': '0'}

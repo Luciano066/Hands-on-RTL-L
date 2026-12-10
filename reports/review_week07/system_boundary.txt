@@ -1,0 +1,7 @@
+Prepared boundary only; top equivalence NOT RUN.
+Common inputs: original public inputs, pll.sys_clk and pll.locked_o.
+Compare: spi_miso, mem_o_data, and pll.clk/rst_n/pll_enable_i/pll_div_sel_i.
+GOLD: boundary verified; RAM {'MEMID': '\\ram.words_q', 'INIT bits': {'x': 32768}, 'SIZE': 1024, 'WIDTH': 32, 'ABITS': 10, 'RD_PORTS': 1, 'WR_PORTS': 1, 'RD_CLK_ENABLE': 1, 'WR_CLK_ENABLE': 1, 'RD_CLK_POLARITY': 1, 'WR_CLK_POLARITY': 1, 'RD_TRANSPARENCY_MASK': 0, 'RD_COLLISION_X_MASK': 1, 'RD_INIT_VALUE': {'x': 32}}
+GATE: boundary verified; RAM {'MEMID': '\\ram.words_q', 'INIT bits': {'x': 32768}, 'SIZE': 1024, 'WIDTH': 32, 'ABITS': 10, 'RD_PORTS': 1, 'WR_PORTS': 1, 'RD_CLK_ENABLE': 1, 'WR_CLK_ENABLE': 1, 'RD_CLK_POLARITY': 1, 'WR_CLK_POLARITY': 1, 'RD_TRANSPARENCY_MASK': 0, 'RD_COLLISION_X_MASK': 1, 'RD_INIT_VALUE': {'x': 32}}
+Shared PLL boundary: miter elaborated and check -assert completed.
+ram_port: PASS (Yosys exit 0); identical memory parameters; GATE read mask checked from the first enabled read

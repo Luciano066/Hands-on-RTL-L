@@ -1,0 +1,199 @@
+
+-- Executing script file `C:\Users\Luciano\AppData\Local\Temp\w07_formal_fccsyh3e\core_gold_read.ys' --
+
+1. Executing SLANG frontend.
+Top level design units:
+    minisoc_aes_core
+
+
+Build succeeded: 0 errors, 0 warnings
+
+1.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Found and cleaned up 1 empty switch in `\minisoc_aes_core.$362'.
+Found and cleaned up 3 empty switches in `\minisoc_aes_core.$70'.
+Found and cleaned up 1 empty switch in `\minisoc_aes_core.$30'.
+Found and cleaned up 1 empty switch in `\minisoc_aes_core.$12'.
+Found and cleaned up 1 empty switch in `\minisoc_aes_core.$10'.
+Found and cleaned up 1 empty switch in `\minisoc_aes_core.$8'.
+Found and cleaned up 1 empty switch in `\minisoc_aes_core.$6'.
+Cleaned up 9 empty switches.
+
+1.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Removed 1 dead cases from process $362 in module minisoc_aes_core.
+Marked 4 switch rules as full_case in process $362 in module minisoc_aes_core.
+Removed 32 dead cases from process $70 in module minisoc_aes_core.
+Marked 68 switch rules as full_case in process $70 in module minisoc_aes_core.
+Marked 4 switch rules as full_case in process $30 in module minisoc_aes_core.
+Removed 1 dead cases from process $12 in module minisoc_aes_core.
+Marked 1 switch rules as full_case in process $12 in module minisoc_aes_core.
+Removed 1 dead cases from process $10 in module minisoc_aes_core.
+Marked 1 switch rules as full_case in process $10 in module minisoc_aes_core.
+Removed 1 dead cases from process $8 in module minisoc_aes_core.
+Marked 1 switch rules as full_case in process $8 in module minisoc_aes_core.
+Removed 1 dead cases from process $6 in module minisoc_aes_core.
+Marked 1 switch rules as full_case in process $6 in module minisoc_aes_core.
+Removed a total of 37 dead cases.
+
+1.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 46 redundant assignments.
+Promoted 0 assignments to connections.
+
+1.4. Executing PROC_INIT pass (extract init attributes).
+
+1.5. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 36 switches.
+<suppressed ~49 debug messages>
+
+1.6. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\minisoc_aes_core.$362'.
+     1/14: $phase_q$386
+     2/14: $round_q$376
+     3/14: $state_q$375
+     4/14: $phase_q$374
+     5/14: $state_q$390
+     6/14: $phase_q$389
+     7/14: $decrypt_q$369
+     8/14: $round_q$368
+     9/14: $state_q$367
+    10/14: $phase_q$366
+    11/14: $decrypt_q$392
+    12/14: $round_q$391
+    13/14: $data_o$388
+    14/14: $done_o$387
+Creating decoders for process `\minisoc_aes_core.$70'.
+     1/37: $datapath.transformed$347
+     2/37: $$root.aes_transforms_pkg.aes_sbox.aes_sbox$253
+     3/37: $$root.aes_transforms_pkg.aes_sbox.aes_sbox$252
+     4/37: $$root.aes_transforms_pkg.aes_sbox.aes_sbox$251
+     5/37: $$root.aes_transforms_pkg.aes_sbox.aes_sbox$250
+     6/37: $$root.aes_transforms_pkg.aes_sbox.aes_sbox$249
+     7/37: $$root.aes_transforms_pkg.aes_sbox.aes_sbox$248
+     8/37: $$root.aes_transforms_pkg.aes_sbox.aes_sbox$247
+     9/37: $$root.aes_transforms_pkg.aes_sbox.aes_sbox$246
+    10/37: $$root.aes_transforms_pkg.aes_sbox.aes_sbox$245
+    11/37: $$root.aes_transforms_pkg.aes_sbox.aes_sbox$244
+    12/37: $$root.aes_transforms_pkg.aes_sbox.aes_sbox$243
+    13/37: $$root.aes_transforms_pkg.aes_sbox.aes_sbox$242
+    14/37: $$root.aes_transforms_pkg.aes_sbox.aes_sbox$241
+    15/37: $$root.aes_transforms_pkg.aes_sbox.aes_sbox$240
+    16/37: $$root.aes_transforms_pkg.aes_sbox.aes_sbox$239
+    17/37: $$root.aes_transforms_pkg.aes_sbox.aes_sbox$238
+    18/37: $datapath.transformed$350
+    19/37: $datapath.state_o$349
+    20/37: $$root.aes_transforms_pkg.aes_inv_sbox.aes_inv_sbox$87
+    21/37: $$root.aes_transforms_pkg.aes_inv_sbox.aes_inv_sbox$86
+    22/37: $$root.aes_transforms_pkg.aes_inv_sbox.aes_inv_sbox$85
+    23/37: $$root.aes_transforms_pkg.aes_inv_sbox.aes_inv_sbox$84
+    24/37: $$root.aes_transforms_pkg.aes_inv_sbox.aes_inv_sbox$83
+    25/37: $$root.aes_transforms_pkg.aes_inv_sbox.aes_inv_sbox$82
+    26/37: $$root.aes_transforms_pkg.aes_inv_sbox.aes_inv_sbox$81
+    27/37: $$root.aes_transforms_pkg.aes_inv_sbox.aes_inv_sbox$80
+    28/37: $$root.aes_transforms_pkg.aes_inv_sbox.aes_inv_sbox$79
+    29/37: $$root.aes_transforms_pkg.aes_inv_sbox.aes_inv_sbox$78
+    30/37: $$root.aes_transforms_pkg.aes_inv_sbox.aes_inv_sbox$77
+    31/37: $$root.aes_transforms_pkg.aes_inv_sbox.aes_inv_sbox$76
+    32/37: $$root.aes_transforms_pkg.aes_inv_sbox.aes_inv_sbox$75
+    33/37: $$root.aes_transforms_pkg.aes_inv_sbox.aes_inv_sbox$74
+    34/37: $$root.aes_transforms_pkg.aes_inv_sbox.aes_inv_sbox$73
+    35/37: $$root.aes_transforms_pkg.aes_inv_sbox.aes_inv_sbox$72
+    36/37: $datapath.state_o$351
+    37/37: $datapath.transformed$352
+Creating decoders for process `\minisoc_aes_core.$30'.
+     1/18: $key_exp.rcon_q$54
+     2/18: $key_exp.index_q$53
+     3/18: $key_exp.current_q$52
+     4/18: $key_exp.valid_o$51
+     5/18: $key_exp.busy_o$50
+     6/18: $key_exp.rcon_q$60
+     7/18: $key_exp.index_q$59
+     8/18: $key_exp.current_q$58
+     9/18: $key_exp.valid_o$57
+    10/18: $key_exp.busy_o$55
+    11/18: $key_exp.rcon_q$45
+    12/18: $key_exp.index_q$44
+    13/18: $key_exp.valid_o$43
+    14/18: $key_exp.done_o$42
+    15/18: $key_exp.busy_o$41
+    16/18: $key_exp.done_o$56
+    17/18: $47
+    18/18: $34
+Creating decoders for process `\minisoc_aes_core.$12'.
+     1/1: $$root.aes_transforms_pkg.aes_sbox.aes_sbox$11
+Creating decoders for process `\minisoc_aes_core.$10'.
+     1/1: $$root.aes_transforms_pkg.aes_sbox.aes_sbox$9
+Creating decoders for process `\minisoc_aes_core.$8'.
+     1/1: $$root.aes_transforms_pkg.aes_sbox.aes_sbox$7
+Creating decoders for process `\minisoc_aes_core.$6'.
+     1/1: $$root.aes_transforms_pkg.aes_sbox.aes_sbox$5
+
+1.7. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Found and cleaned up 7 empty switches in `\minisoc_aes_core.$362'.
+Removing empty process `minisoc_aes_core.$362'.
+Found and cleaned up 69 empty switches in `\minisoc_aes_core.$70'.
+Removing empty process `minisoc_aes_core.$70'.
+Found and cleaned up 5 empty switches in `\minisoc_aes_core.$30'.
+Removing empty process `minisoc_aes_core.$30'.
+Found and cleaned up 1 empty switch in `\minisoc_aes_core.$12'.
+Removing empty process `minisoc_aes_core.$12'.
+Found and cleaned up 1 empty switch in `\minisoc_aes_core.$10'.
+Removing empty process `minisoc_aes_core.$10'.
+Found and cleaned up 1 empty switch in `\minisoc_aes_core.$8'.
+Removing empty process `minisoc_aes_core.$8'.
+Found and cleaned up 1 empty switch in `\minisoc_aes_core.$6'.
+Removing empty process `minisoc_aes_core.$6'.
+Cleaned up 85 empty switches.
+
+1.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module minisoc_aes_core.
+<suppressed ~61 debug messages>
+
+2. Executing HIERARCHY pass (managing design hierarchy).
+
+2.1. Analyzing design hierarchy..
+Top module:  \minisoc_aes_core
+
+2.2. Analyzing design hierarchy..
+Top module:  \minisoc_aes_core
+Removed 0 unused modules.
+
+3. Executing PROC pass (convert processes to netlists).
+
+3.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+3.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Removed a total of 0 dead cases.
+
+3.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 0 redundant assignments.
+Promoted 0 assignments to connections.
+
+3.4. Executing PROC_INIT pass (extract init attributes).
+
+3.5. Executing PROC_ARST pass (detect async resets in processes).
+
+3.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+
+3.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+
+3.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+
+3.9. Executing PROC_DFF pass (convert process syncs to FFs).
+
+3.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+3.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+3.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module minisoc_aes_core.
+
+4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \minisoc_aes_core..
+Removed 6 unused cells and 265 unused wires.
+<suppressed ~33 debug messages>
+
+5. Executing MEMORY_COLLECT pass (generating $mem cells).
+
+6. Executing JSON backend.

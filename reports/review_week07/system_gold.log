@@ -1,0 +1,1259 @@
+
+-- Executing script file `C:\Users\Luciano\AppData\Local\Temp\w07_system_2yxojamt\system_gold.ys' --
+
+1. Executing SLANG frontend.
+Top level design units:
+    minisoc_top
+
+
+Build succeeded: 0 errors, 0 warnings
+
+1.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Found and cleaned up 1 empty switch in `\minisoc_top.$1058'.
+Removing empty process `minisoc_top.$1004'.
+Removing empty process `minisoc_top.$1001'.
+Removing empty process `minisoc_top.$998'.
+Removing empty process `minisoc_top.$995'.
+Found and cleaned up 1 empty switch in `\minisoc_top.$970'.
+Removing empty process `minisoc_top.$963'.
+Removing empty process `minisoc_top.$956'.
+Removing empty process `minisoc_top.$949'.
+Found and cleaned up 1 empty switch in `\minisoc_top.$878'.
+Found and cleaned up 1 empty switch in `\minisoc_top.$838'.
+Found and cleaned up 3 empty switches in `\minisoc_top.$546'.
+Found and cleaned up 1 empty switch in `\minisoc_top.$506'.
+Found and cleaned up 1 empty switch in `\minisoc_top.$488'.
+Found and cleaned up 1 empty switch in `\minisoc_top.$486'.
+Found and cleaned up 1 empty switch in `\minisoc_top.$484'.
+Found and cleaned up 1 empty switch in `\minisoc_top.$482'.
+Found and cleaned up 1 empty switch in `\minisoc_top.$459'.
+Found and cleaned up 1 empty switch in `\minisoc_top.$382'.
+Found and cleaned up 1 empty switch in `\minisoc_top.$375'.
+Found and cleaned up 1 empty switch in `\minisoc_top.$346'.
+Found and cleaned up 1 empty switch in `\minisoc_top.$339'.
+Removing empty process `minisoc_top.$329'.
+Removing empty process `minisoc_top.$322'.
+Found and cleaned up 1 empty switch in `\minisoc_top.$213'.
+Found and cleaned up 1 empty switch in `\minisoc_top.$174'.
+Removing empty process `minisoc_top.$171'.
+Found and cleaned up 1 empty switch in `\minisoc_top.$129'.
+Found and cleaned up 1 empty switch in `\minisoc_top.$108'.
+Found and cleaned up 1 empty switch in `\minisoc_top.$99'.
+Removing empty process `minisoc_top.$86'.
+Removing empty process `minisoc_top.$79'.
+Found and cleaned up 1 empty switch in `\minisoc_top.$63'.
+Found and cleaned up 1 empty switch in `\minisoc_top.$50'.
+Removing empty process `minisoc_top.$14'.
+Removing empty process `minisoc_top.$7'.
+Removing empty process `minisoc_top.$0'.
+Cleaned up 24 empty switches.
+
+1.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Removed 1 dead cases from process $484 in module minisoc_top.
+Marked 1 switch rules as full_case in process $484 in module minisoc_top.
+Removed 1 dead cases from process $482 in module minisoc_top.
+Marked 1 switch rules as full_case in process $482 in module minisoc_top.
+Marked 5 switch rules as full_case in process $459 in module minisoc_top.
+Marked 6 switch rules as full_case in process $382 in module minisoc_top.
+Marked 6 switch rules as full_case in process $346 in module minisoc_top.
+Marked 11 switch rules as full_case in process $970 in module minisoc_top.
+Marked 2 switch rules as full_case in process $1058 in module minisoc_top.
+Marked 19 switch rules as full_case in process $213 in module minisoc_top.
+Marked 5 switch rules as full_case in process $174 in module minisoc_top.
+Marked 14 switch rules as full_case in process $878 in module minisoc_top.
+Marked 6 switch rules as full_case in process $129 in module minisoc_top.
+Marked 3 switch rules as full_case in process $108 in module minisoc_top.
+Marked 1 switch rules as full_case in process $99 in module minisoc_top.
+Removed 1 dead cases from process $838 in module minisoc_top.
+Marked 4 switch rules as full_case in process $838 in module minisoc_top.
+Removed 32 dead cases from process $546 in module minisoc_top.
+Marked 68 switch rules as full_case in process $546 in module minisoc_top.
+Marked 2 switch rules as full_case in process $63 in module minisoc_top.
+Marked 2 switch rules as full_case in process $50 in module minisoc_top.
+Marked 4 switch rules as full_case in process $506 in module minisoc_top.
+Removed 1 dead cases from process $488 in module minisoc_top.
+Marked 1 switch rules as full_case in process $488 in module minisoc_top.
+Removed 1 dead cases from process $486 in module minisoc_top.
+Marked 1 switch rules as full_case in process $486 in module minisoc_top.
+Removed a total of 37 dead cases.
+
+1.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 72 redundant assignments.
+Promoted 0 assignments to connections.
+
+1.4. Executing PROC_INIT pass (extract init attributes).
+
+1.5. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 36 switches.
+<suppressed ~164 debug messages>
+
+1.6. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\minisoc_top.$484'.
+     1/1: $$root.aes_transforms_pkg.aes_sbox.aes_sbox$483
+Creating decoders for process `\minisoc_top.$482'.
+     1/1: $$root.aes_transforms_pkg.aes_sbox.aes_sbox$481
+Creating decoders for process `\minisoc_top.$459'.
+     1/4: $engine.output_block$473
+     2/4: $engine.output_block$474
+     3/4: $engine.core_data_i$466
+     4/4: $engine.core_data_i$467
+Creating decoders for process `\minisoc_top.$382'.
+     1/12: $cdc.status_box.guard_q$393
+     2/12: $cdc.status_box.guard_q$390
+     3/12: $cdc.status_box.dst_data_o$389
+     4/12: $cdc.status_box.dst_valid_o$388
+     5/12: $cdc.status_box.dst_data_o$392
+     6/12: $cdc.status_box.dst_valid_o$391
+     7/12: $cdc.status_box.dst_valid_o$394
+     8/12: $cdc.status_box.ack_q$386
+     9/12: $cdc.status_box.dst_valid_o$385
+    10/12: $cdc.status_box.guard_q$397
+    11/12: $cdc.status_box.ack_q$396
+    12/12: $cdc.status_box.dst_data_o$395
+Creating decoders for process `\minisoc_top.$375'.
+     1/2: $cdc.status_box.req_q$381
+     2/2: $cdc.status_box.hold_q$380
+Creating decoders for process `\minisoc_top.$346'.
+     1/12: $cdc.config_box.guard_q$357
+     2/12: $cdc.config_box.guard_q$354
+     3/12: $cdc.config_box.dst_data_o$353
+     4/12: $cdc.config_box.dst_valid_o$352
+     5/12: $cdc.config_box.dst_data_o$356
+     6/12: $cdc.config_box.dst_valid_o$355
+     7/12: $cdc.config_box.dst_valid_o$358
+     8/12: $cdc.config_box.ack_q$350
+     9/12: $cdc.config_box.dst_valid_o$349
+    10/12: $cdc.config_box.guard_q$361
+    11/12: $cdc.config_box.ack_q$360
+    12/12: $cdc.config_box.dst_data_o$359
+Creating decoders for process `\minisoc_top.$339'.
+     1/2: $cdc.config_box.req_q$345
+     2/2: $cdc.config_box.hold_q$344
+Creating decoders for process `\minisoc_top.$970'.
+     1/17: $owner.state_q$988
+     2/17: $owner.aes_request_q$991
+     3/17: $owner.mem_request_q$990
+     4/17: $owner.state_q$989
+     5/17: $owner.aes_request_q$985
+     6/17: $owner.state_q$984
+     7/17: $owner.state_q$982
+     8/17: $owner.state_q$978
+     9/17: $owner.aes_request_q$981
+    10/17: $owner.mem_request_q$980
+    11/17: $owner.state_q$979
+    12/17: $owner.mem_request_q$975
+    13/17: $owner.state_q$974
+    14/17: $owner.state_q$973
+    15/17: $owner.aes_request_q$994
+    16/17: $owner.mem_request_q$993
+    17/17: $owner.state_q$992
+Creating decoders for process `\minisoc_top.$1058'.
+     1/3: $ram.data_o$1064
+     2/3: $ram.data_o$1065
+     3/3: $1060
+Creating decoders for process `\minisoc_top.$213'.
+     1/63: $spi.status_q$251 [11:3]
+     2/63: $spi.status_q$251 [1:0]
+     3/63: $spi.status_q$251 [2]
+     4/63: $spi.cfg_o$250
+     5/63: $spi.cfg_valid_o$249
+     6/63: $spi.status_q$255
+     7/63: $spi.command_reject_o$254
+     8/63: $spi.cfg_o$253
+     9/63: $spi.cfg_valid_o$252
+    10/63: $spi.status_q$259
+    11/63: $spi.command_reject_o$258
+    12/63: $spi.cfg_o$257
+    13/63: $spi.cfg_valid_o$256
+    14/63: $spi.status_q$266
+    15/63: $spi.system_control_q$265
+    16/63: $spi.aes_control_q$264
+    17/63: $spi.words_q$263
+    18/63: $spi.command_reject_o$262
+    19/63: $spi.cfg_o$261
+    20/63: $spi.cfg_valid_o$260
+    21/63: $spi.command_reject_o$269
+    22/63: $spi.response_pending_q$234
+    23/63: $spi.response_q$233
+    24/63: $spi.command_reject_o$232
+    25/63: $spi.response_pending_q$275
+    26/63: $spi.response_q$274
+    27/63: $spi.status_q$273
+    28/63: $spi.system_control_q$272
+    29/63: $spi.aes_control_q$271
+    30/63: $spi.words_q$270
+    31/63: $spi.cfg_o$268
+    32/63: $spi.cfg_valid_o$267
+    33/63: $spi.response_pending_q$284
+    34/63: $spi.command_reject_o$278
+    35/63: $spi.response_pending_q$231
+    36/63: $spi.command_reject_o$230
+    37/63: $spi.response_q$283
+    38/63: $spi.status_q$282
+    39/63: $spi.system_control_q$281
+    40/63: $spi.aes_control_q$280
+    41/63: $spi.words_q$279
+    42/63: $spi.cfg_o$277
+    43/63: $spi.cfg_valid_o$276
+    44/63: $spi.command_reject_o$287
+    45/63: $spi.response_pending_q$293
+    46/63: $spi.response_q$292
+    47/63: $spi.status_q$291
+    48/63: $spi.system_control_q$290
+    49/63: $spi.aes_control_q$289
+    50/63: $spi.words_q$288
+    51/63: $spi.cfg_o$286
+    52/63: $spi.cfg_valid_o$285
+    53/63: $spi.response_pending_q$302
+    54/63: $spi.response_q$301
+    55/63: $spi.status_q$300
+    56/63: $spi.system_control_q$299
+    57/63: $spi.aes_control_q$298
+    58/63: $spi.words_q$297
+    59/63: $spi.command_reject_o$296
+    60/63: $spi.cfg_o$295
+    61/63: $spi.cfg_valid_o$294
+    62/63: $spi.status_q$225
+    63/63: $spi.cfg_valid_o$217
+Creating decoders for process `\minisoc_top.$174'.
+     1/6: $spi.miso_q$186
+     2/6: $spi.tx_q$185
+     3/6: $spi.miso_q$188
+     4/6: $spi.tx_q$187
+     5/6: $spi.miso_q$181
+     6/6: $spi.tx_q$180
+Creating decoders for process `\minisoc_top.$878'.
+     1/43: $engine.phase_q$922
+     2/43: $engine.phase_q$923
+     3/43: $engine.counter_q$915
+     4/43: $engine.completed_q$921
+     5/43: $engine.counter_q$920
+     6/43: $engine.phase_q$919
+     7/43: $engine.status_o$918
+     8/43: $engine.chaining_q$907
+     9/43: $engine.write_block_q$910
+    10/43: $engine.chaining_q$909
+    11/43: $engine.phase_q$908
+    12/43: $engine.phase_q$904
+    13/43: $engine.phase_q$902
+    14/43: $engine.phase_q$925
+    15/43: $engine.phase_q$883
+    16/43: $engine.decrypt_q$889
+    17/43: $engine.mode_q$888
+    18/43: $engine.num_blocks_q$887
+    19/43: $engine.counter_q$886
+    20/43: $engine.chaining_q$885
+    21/43: $engine.key_q$884
+    22/43: $engine.status_o$882
+    23/43: $engine.word_q$899
+    24/43: $engine.decrypt_q$898
+    25/43: $engine.mode_q$897
+    26/43: $engine.completed_q$896
+    27/43: $engine.num_blocks_q$895
+    28/43: $engine.counter_q$894
+    29/43: $engine.chaining_q$893
+    30/43: $engine.key_q$892
+    31/43: $engine.phase_q$891
+    32/43: $engine.status_o$890
+    33/43: $engine.word_q$935
+    34/43: $engine.decrypt_q$934
+    35/43: $engine.mode_q$933
+    36/43: $engine.completed_q$932
+    37/43: $engine.num_blocks_q$931
+    38/43: $engine.counter_q$930
+    39/43: $engine.write_block_q$929
+    40/43: $engine.input_block_q$928
+    41/43: $engine.chaining_q$927
+    42/43: $engine.key_q$926
+    43/43: $engine.status_o$924
+Creating decoders for process `\minisoc_top.$129'.
+     1/19: $spi.rx.high_q$143
+     2/19: $spi.rx.phase_q$142
+     3/19: $spi.rx.ack_q$141
+     4/19: $spi.rx.frame_reject_o$140
+     5/19: $spi.rx.frame_valid_o$139
+     6/19: $spi.rx.frame_o$138
+     7/19: $spi.rx.high_q$149
+     8/19: $spi.rx.phase_q$148
+     9/19: $spi.rx.ack_q$147
+    10/19: $spi.rx.frame_reject_o$146
+    11/19: $spi.rx.frame_valid_o$145
+    12/19: $spi.rx.frame_o$144
+    13/19: $spi.rx.phase_q$154
+    14/19: $spi.rx.phase_q$133
+    15/19: $spi.rx.high_q$155
+    16/19: $spi.rx.ack_q$153
+    17/19: $spi.rx.frame_reject_o$152
+    18/19: $spi.rx.frame_valid_o$151
+    19/19: $spi.rx.frame_o$150
+Creating decoders for process `\minisoc_top.$108'.
+     1/9: $spi.rx.long_q$128
+     2/9: $spi.rx.overrun_q$119
+     3/9: $spi.rx.long_q$118
+     4/9: $spi.rx.req_q$117
+     5/9: $spi.rx.hold_q$116
+     6/9: $spi.rx.overrun_q$123
+     7/9: $spi.rx.long_q$122
+     8/9: $spi.rx.req_q$121
+     9/9: $spi.rx.hold_q$120
+Creating decoders for process `\minisoc_top.$99'.
+     1/2: $spi.rx.accepted_q$107
+     2/2: $spi.rx.count_q$104
+Creating decoders for process `\minisoc_top.$838'.
+     1/14: $engine.core.phase_q$862
+     2/14: $engine.core.round_q$852
+     3/14: $engine.core.state_q$851
+     4/14: $engine.core.phase_q$850
+     5/14: $engine.core.state_q$866
+     6/14: $engine.core.phase_q$865
+     7/14: $engine.core.decrypt_q$845
+     8/14: $engine.core.round_q$844
+     9/14: $engine.core.state_q$843
+    10/14: $engine.core.phase_q$842
+    11/14: $engine.core.decrypt_q$868
+    12/14: $engine.core.round_q$867
+    13/14: $engine.core.data_o$864
+    14/14: $engine.core.done_o$863
+Creating decoders for process `\minisoc_top.$546'.
+     1/37: $engine.core.datapath.transformed$823
+     2/37: $$root.aes_transforms_pkg.aes_sbox.aes_sbox$729
+     3/37: $$root.aes_transforms_pkg.aes_sbox.aes_sbox$728
+     4/37: $$root.aes_transforms_pkg.aes_sbox.aes_sbox$727
+     5/37: $$root.aes_transforms_pkg.aes_sbox.aes_sbox$726
+     6/37: $$root.aes_transforms_pkg.aes_sbox.aes_sbox$725
+     7/37: $$root.aes_transforms_pkg.aes_sbox.aes_sbox$724
+     8/37: $$root.aes_transforms_pkg.aes_sbox.aes_sbox$723
+     9/37: $$root.aes_transforms_pkg.aes_sbox.aes_sbox$722
+    10/37: $$root.aes_transforms_pkg.aes_sbox.aes_sbox$721
+    11/37: $$root.aes_transforms_pkg.aes_sbox.aes_sbox$720
+    12/37: $$root.aes_transforms_pkg.aes_sbox.aes_sbox$719
+    13/37: $$root.aes_transforms_pkg.aes_sbox.aes_sbox$718
+    14/37: $$root.aes_transforms_pkg.aes_sbox.aes_sbox$717
+    15/37: $$root.aes_transforms_pkg.aes_sbox.aes_sbox$716
+    16/37: $$root.aes_transforms_pkg.aes_sbox.aes_sbox$715
+    17/37: $$root.aes_transforms_pkg.aes_sbox.aes_sbox$714
+    18/37: $engine.core.datapath.transformed$826
+    19/37: $engine.core.datapath.state_o$825
+    20/37: $$root.aes_transforms_pkg.aes_inv_sbox.aes_inv_sbox$563
+    21/37: $$root.aes_transforms_pkg.aes_inv_sbox.aes_inv_sbox$562
+    22/37: $$root.aes_transforms_pkg.aes_inv_sbox.aes_inv_sbox$561
+    23/37: $$root.aes_transforms_pkg.aes_inv_sbox.aes_inv_sbox$560
+    24/37: $$root.aes_transforms_pkg.aes_inv_sbox.aes_inv_sbox$559
+    25/37: $$root.aes_transforms_pkg.aes_inv_sbox.aes_inv_sbox$558
+    26/37: $$root.aes_transforms_pkg.aes_inv_sbox.aes_inv_sbox$557
+    27/37: $$root.aes_transforms_pkg.aes_inv_sbox.aes_inv_sbox$556
+    28/37: $$root.aes_transforms_pkg.aes_inv_sbox.aes_inv_sbox$555
+    29/37: $$root.aes_transforms_pkg.aes_inv_sbox.aes_inv_sbox$554
+    30/37: $$root.aes_transforms_pkg.aes_inv_sbox.aes_inv_sbox$553
+    31/37: $$root.aes_transforms_pkg.aes_inv_sbox.aes_inv_sbox$552
+    32/37: $$root.aes_transforms_pkg.aes_inv_sbox.aes_inv_sbox$551
+    33/37: $$root.aes_transforms_pkg.aes_inv_sbox.aes_inv_sbox$550
+    34/37: $$root.aes_transforms_pkg.aes_inv_sbox.aes_inv_sbox$549
+    35/37: $$root.aes_transforms_pkg.aes_inv_sbox.aes_inv_sbox$548
+    36/37: $engine.core.datapath.state_o$827
+    37/37: $engine.core.datapath.transformed$828
+Creating decoders for process `\minisoc_top.$63'.
+     1/3: $terminal_pending_q$71
+     2/3: $terminal_pending_q$72
+     3/3: $terminal_ack_q$73
+Creating decoders for process `\minisoc_top.$50'.
+     1/5: $pll_div_applied_q$62
+     2/5: $pll_enable_applied_q$61
+     3/5: $operation_q$57
+     4/5: $terminal_seen_q$55
+     5/5: $operation_q$54
+Creating decoders for process `\minisoc_top.$506'.
+     1/18: $engine.core.key_exp.rcon_q$530
+     2/18: $engine.core.key_exp.index_q$529
+     3/18: $engine.core.key_exp.current_q$528
+     4/18: $engine.core.key_exp.valid_o$527
+     5/18: $engine.core.key_exp.busy_o$526
+     6/18: $engine.core.key_exp.rcon_q$536
+     7/18: $engine.core.key_exp.index_q$535
+     8/18: $engine.core.key_exp.current_q$534
+     9/18: $engine.core.key_exp.valid_o$533
+    10/18: $engine.core.key_exp.busy_o$531
+    11/18: $engine.core.key_exp.rcon_q$521
+    12/18: $engine.core.key_exp.index_q$520
+    13/18: $engine.core.key_exp.valid_o$519
+    14/18: $engine.core.key_exp.done_o$518
+    15/18: $engine.core.key_exp.busy_o$517
+    16/18: $engine.core.key_exp.done_o$532
+    17/18: $523
+    18/18: $510
+Creating decoders for process `\minisoc_top.$488'.
+     1/1: $$root.aes_transforms_pkg.aes_sbox.aes_sbox$487
+Creating decoders for process `\minisoc_top.$486'.
+     1/1: $$root.aes_transforms_pkg.aes_sbox.aes_sbox$485
+
+1.7. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Found and cleaned up 1 empty switch in `\minisoc_top.$484'.
+Removing empty process `minisoc_top.$484'.
+Found and cleaned up 1 empty switch in `\minisoc_top.$482'.
+Removing empty process `minisoc_top.$482'.
+Found and cleaned up 7 empty switches in `\minisoc_top.$459'.
+Removing empty process `minisoc_top.$459'.
+Found and cleaned up 7 empty switches in `\minisoc_top.$382'.
+Removing empty process `minisoc_top.$382'.
+Found and cleaned up 1 empty switch in `\minisoc_top.$375'.
+Removing empty process `minisoc_top.$375'.
+Found and cleaned up 7 empty switches in `\minisoc_top.$346'.
+Removing empty process `minisoc_top.$346'.
+Found and cleaned up 1 empty switch in `\minisoc_top.$339'.
+Removing empty process `minisoc_top.$339'.
+Found and cleaned up 17 empty switches in `\minisoc_top.$970'.
+Removing empty process `minisoc_top.$970'.
+Found and cleaned up 3 empty switches in `\minisoc_top.$1058'.
+Removing empty process `minisoc_top.$1058'.
+Found and cleaned up 23 empty switches in `\minisoc_top.$213'.
+Removing empty process `minisoc_top.$213'.
+Found and cleaned up 5 empty switches in `\minisoc_top.$174'.
+Removing empty process `minisoc_top.$174'.
+Found and cleaned up 21 empty switches in `\minisoc_top.$878'.
+Removing empty process `minisoc_top.$878'.
+Found and cleaned up 7 empty switches in `\minisoc_top.$129'.
+Removing empty process `minisoc_top.$129'.
+Found and cleaned up 5 empty switches in `\minisoc_top.$108'.
+Removing empty process `minisoc_top.$108'.
+Found and cleaned up 3 empty switches in `\minisoc_top.$99'.
+Removing empty process `minisoc_top.$99'.
+Found and cleaned up 7 empty switches in `\minisoc_top.$838'.
+Removing empty process `minisoc_top.$838'.
+Found and cleaned up 69 empty switches in `\minisoc_top.$546'.
+Removing empty process `minisoc_top.$546'.
+Found and cleaned up 3 empty switches in `\minisoc_top.$63'.
+Removing empty process `minisoc_top.$63'.
+Found and cleaned up 5 empty switches in `\minisoc_top.$50'.
+Removing empty process `minisoc_top.$50'.
+Found and cleaned up 5 empty switches in `\minisoc_top.$506'.
+Removing empty process `minisoc_top.$506'.
+Found and cleaned up 1 empty switch in `\minisoc_top.$488'.
+Removing empty process `minisoc_top.$488'.
+Found and cleaned up 1 empty switch in `\minisoc_top.$486'.
+Removing empty process `minisoc_top.$486'.
+Cleaned up 200 empty switches.
+
+1.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module minisoc_top.
+<suppressed ~154 debug messages>
+
+2. Executing HIERARCHY pass (managing design hierarchy).
+
+2.1. Analyzing design hierarchy..
+Top module:  \minisoc_top
+
+2.2. Analyzing design hierarchy..
+Top module:  \minisoc_top
+Removed 0 unused modules.
+
+3. Executing EXPOSE pass (exposing internal signals as outputs).
+New module port: minisoc_top/pll.locked_o (minisoc_pll_mock)
+New module port: minisoc_top/pll.sys_clk (minisoc_pll_mock)
+New module port: minisoc_top/pll.pll_div_sel_i (minisoc_pll_mock)
+New module port: minisoc_top/pll.pll_enable_i (minisoc_pll_mock)
+New module port: minisoc_top/pll.rst_n (minisoc_pll_mock)
+New module port: minisoc_top/pll.clk (minisoc_pll_mock)
+Removing cell: minisoc_top/pll (minisoc_pll_mock)
+
+4. Executing PROC pass (convert processes to netlists).
+
+4.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+4.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Removed a total of 0 dead cases.
+
+4.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 0 redundant assignments.
+Promoted 0 assignments to connections.
+
+4.4. Executing PROC_INIT pass (extract init attributes).
+
+4.5. Executing PROC_ARST pass (detect async resets in processes).
+
+4.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+
+4.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+
+4.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+
+4.9. Executing PROC_DFF pass (convert process syncs to FFs).
+
+4.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+4.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+4.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module minisoc_top.
+
+5. Executing OPT pass (performing simple optimizations).
+
+5.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module minisoc_top.
+
+5.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\minisoc_top'.
+Computing hashes of 1662 cells of `\minisoc_top'.
+Finding duplicate cells in `\minisoc_top'.
+Computing hashes of 1453 cells of `\minisoc_top'.
+Finding duplicate cells in `\minisoc_top'.
+Computing hashes of 1437 cells of `\minisoc_top'.
+Finding duplicate cells in `\minisoc_top'.
+Computing hashes of 1435 cells of `\minisoc_top'.
+Finding duplicate cells in `\minisoc_top'.
+<suppressed ~681 debug messages>
+Removed a total of 227 cells.
+
+5.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \minisoc_top..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+      Replacing known input bits on port B of cell $procmux$879: \spi.response_pending_q -> 1'1
+      Replacing known input bits on port A of cell $procmux$303: \cdc.config_box.dst_valid_o -> 1'1
+      Replacing known input bits on port A of cell $procmux$287: \cdc.config_box.dst_valid_o -> 1'0
+      Replacing known input bits on port A of cell $procmux$271: \cdc.config_box.dst_valid_o -> 1'0
+      Replacing known input bits on port A of cell $procmux$224: \cdc.status_box.dst_valid_o -> 1'1
+      Replacing known input bits on port A of cell $procmux$208: \cdc.status_box.dst_valid_o -> 1'0
+      Replacing known input bits on port A of cell $procmux$192: \cdc.status_box.dst_valid_o -> 1'0
+      Replacing known input bits on port A of cell $procmux$2304: \engine.core.key_exp.busy_o -> 1'1
+      Replacing known input bits on port A of cell $procmux$2248: \engine.core.key_exp.busy_o -> 1'0
+  Analyzing evaluation results.
+    dead port 2/2 on $mux $procmux$1417.
+    dead port 2/2 on $mux $procmux$1405.
+    dead port 2/2 on $mux $procmux$1876.
+    dead port 2/2 on $mux $procmux$1403.
+    dead port 2/2 on $mux $procmux$1391.
+    dead port 2/2 on $mux $procmux$1389.
+    dead port 2/2 on $mux $procmux$1377.
+    dead port 2/2 on $mux $procmux$1375.
+    dead port 2/2 on $mux $procmux$1870.
+    dead port 2/2 on $mux $procmux$1864.
+    dead port 2/2 on $mux $procmux$1348.
+    dead port 2/2 on $mux $procmux$1338.
+    dead port 2/2 on $mux $procmux$1330.
+    dead port 2/2 on $mux $procmux$1322.
+    dead port 2/2 on $mux $procmux$1314.
+    dead port 2/2 on $mux $procmux$1306.
+    dead port 2/2 on $mux $procmux$1304.
+    dead port 2/2 on $mux $procmux$1297.
+    dead port 2/2 on $mux $procmux$1290.
+    dead port 2/2 on $mux $procmux$1283.
+    dead port 2/2 on $mux $procmux$1842.
+    dead port 2/2 on $mux $procmux$1276.
+    dead port 2/2 on $mux $procmux$1269.
+    dead port 2/2 on $mux $procmux$1837.
+    dead port 2/2 on $mux $procmux$1267.
+    dead port 2/2 on $mux $procmux$1261.
+    dead port 2/2 on $mux $procmux$1255.
+    dead port 2/2 on $mux $procmux$1832.
+    dead port 2/2 on $mux $procmux$1253.
+    dead port 2/2 on $mux $procmux$1247.
+    dead port 2/2 on $mux $procmux$1241.
+    dead port 1/2 on $mux $procmux$1225.
+    dead port 1/2 on $mux $procmux$1219.
+    dead port 2/2 on $mux $procmux$1172.
+    dead port 2/2 on $mux $procmux$1166.
+    dead port 2/2 on $mux $procmux$1160.
+    dead port 2/2 on $mux $procmux$1154.
+    dead port 2/2 on $mux $procmux$1148.
+    dead port 2/2 on $mux $procmux$1142.
+    dead port 2/2 on $mux $procmux$1136.
+    dead port 2/2 on $mux $procmux$1130.
+    dead port 2/2 on $mux $procmux$1124.
+    dead port 2/2 on $mux $procmux$1118.
+    dead port 1/2 on $mux $procmux$1116.
+    dead port 2/2 on $mux $procmux$1109.
+    dead port 1/2 on $mux $procmux$1107.
+    dead port 2/2 on $mux $procmux$1100.
+    dead port 1/2 on $mux $procmux$1098.
+    dead port 2/2 on $mux $procmux$1091.
+    dead port 1/2 on $mux $procmux$1089.
+    dead port 2/2 on $mux $procmux$1082.
+    dead port 1/2 on $mux $procmux$1080.
+    dead port 2/2 on $mux $procmux$1073.
+    dead port 1/2 on $mux $procmux$1071.
+    dead port 2/2 on $mux $procmux$1064.
+    dead port 1/2 on $mux $procmux$1062.
+    dead port 2/2 on $mux $procmux$1055.
+    dead port 1/2 on $mux $procmux$1053.
+    dead port 2/2 on $mux $procmux$1050.
+    dead port 2/2 on $mux $procmux$1044.
+    dead port 1/2 on $mux $procmux$1042.
+    dead port 2/2 on $mux $procmux$1039.
+    dead port 2/2 on $mux $procmux$1033.
+    dead port 1/2 on $mux $procmux$1031.
+    dead port 2/2 on $mux $procmux$1023.
+    dead port 1/2 on $mux $procmux$1021.
+    dead port 2/2 on $mux $procmux$1013.
+    dead port 1/2 on $mux $procmux$1011.
+    dead port 1/2 on $mux $procmux$1008.
+    dead port 2/2 on $mux $procmux$1001.
+    dead port 1/2 on $mux $procmux$999.
+    dead port 1/2 on $mux $procmux$996.
+    dead port 2/2 on $mux $procmux$989.
+    dead port 1/2 on $mux $procmux$987.
+    dead port 1/2 on $mux $procmux$984.
+    dead port 2/2 on $mux $procmux$977.
+    dead port 1/2 on $mux $procmux$975.
+    dead port 1/2 on $mux $procmux$972.
+    dead port 2/2 on $mux $procmux$965.
+    dead port 1/2 on $mux $procmux$963.
+    dead port 1/2 on $mux $procmux$960.
+    dead port 2/2 on $mux $procmux$953.
+    dead port 1/2 on $mux $procmux$951.
+    dead port 1/2 on $mux $procmux$948.
+    dead port 2/2 on $mux $procmux$941.
+    dead port 1/2 on $mux $procmux$939.
+    dead port 1/2 on $mux $procmux$936.
+    dead port 2/2 on $mux $procmux$929.
+    dead port 1/2 on $mux $procmux$927.
+    dead port 1/2 on $mux $procmux$924.
+    dead port 2/2 on $mux $procmux$917.
+    dead port 1/2 on $mux $procmux$915.
+    dead port 1/2 on $mux $procmux$912.
+    dead port 2/2 on $mux $procmux$909.
+    dead port 2/2 on $mux $procmux$903.
+    dead port 1/2 on $mux $procmux$901.
+    dead port 1/2 on $mux $procmux$898.
+    dead port 2/2 on $mux $procmux$895.
+    dead port 2/2 on $mux $procmux$889.
+    dead port 1/2 on $mux $procmux$887.
+    dead port 1/2 on $mux $procmux$884.
+    dead port 2/2 on $mux $procmux$881.
+    dead port 2/2 on $mux $procmux$875.
+    dead port 1/2 on $mux $procmux$873.
+    dead port 1/2 on $mux $procmux$870.
+    dead port 2/2 on $mux $procmux$862.
+    dead port 1/2 on $mux $procmux$860.
+    dead port 1/2 on $mux $procmux$857.
+    dead port 1/2 on $mux $procmux$854.
+    dead port 2/2 on $mux $procmux$846.
+    dead port 1/2 on $mux $procmux$844.
+    dead port 1/2 on $mux $procmux$841.
+    dead port 1/2 on $mux $procmux$838.
+    dead port 2/2 on $mux $procmux$830.
+    dead port 1/2 on $mux $procmux$828.
+    dead port 1/2 on $mux $procmux$825.
+    dead port 1/2 on $mux $procmux$822.
+    dead port 2/2 on $mux $procmux$1827.
+    dead port 2/2 on $mux $procmux$813.
+    dead port 1/2 on $mux $procmux$811.
+    dead port 1/2 on $mux $procmux$808.
+    dead port 1/2 on $mux $procmux$805.
+    dead port 2/2 on $mux $procmux$1475.
+    dead port 2/2 on $mux $procmux$797.
+    dead port 1/2 on $mux $procmux$795.
+    dead port 1/2 on $mux $procmux$792.
+    dead port 1/2 on $mux $procmux$789.
+    dead port 2/2 on $mux $procmux$781.
+    dead port 1/2 on $mux $procmux$779.
+    dead port 1/2 on $mux $procmux$776.
+    dead port 1/2 on $mux $procmux$773.
+    dead port 2/2 on $mux $procmux$767.
+    dead port 1/2 on $mux $procmux$765.
+    dead port 1/2 on $mux $procmux$762.
+    dead port 1/2 on $mux $procmux$759.
+    dead port 2/2 on $mux $procmux$1798.
+    dead port 2/2 on $mux $procmux$751.
+    dead port 1/2 on $mux $procmux$749.
+    dead port 1/2 on $mux $procmux$746.
+    dead port 1/2 on $mux $procmux$743.
+    dead port 2/2 on $mux $procmux$740.
+    dead port 2/2 on $mux $procmux$733.
+    dead port 1/2 on $mux $procmux$731.
+    dead port 1/2 on $mux $procmux$728.
+    dead port 1/2 on $mux $procmux$725.
+    dead port 2/2 on $mux $procmux$722.
+    dead port 2/2 on $mux $procmux$715.
+    dead port 1/2 on $mux $procmux$713.
+    dead port 1/2 on $mux $procmux$710.
+    dead port 1/2 on $mux $procmux$707.
+    dead port 2/2 on $mux $procmux$704.
+    dead port 2/2 on $mux $procmux$697.
+    dead port 1/2 on $mux $procmux$695.
+    dead port 1/2 on $mux $procmux$692.
+    dead port 1/2 on $mux $procmux$689.
+    dead port 2/2 on $mux $procmux$686.
+    dead port 2/2 on $mux $procmux$679.
+    dead port 1/2 on $mux $procmux$677.
+    dead port 1/2 on $mux $procmux$674.
+    dead port 1/2 on $mux $procmux$671.
+    dead port 2/2 on $mux $procmux$668.
+    dead port 2/2 on $mux $procmux$666.
+    dead port 2/2 on $mux $procmux$658.
+    dead port 1/2 on $mux $procmux$656.
+    dead port 1/2 on $mux $procmux$653.
+    dead port 1/2 on $mux $procmux$650.
+    dead port 2/2 on $mux $procmux$647.
+    dead port 2/2 on $mux $procmux$645.
+    dead port 2/2 on $mux $procmux$637.
+    dead port 1/2 on $mux $procmux$635.
+    dead port 1/2 on $mux $procmux$632.
+    dead port 1/2 on $mux $procmux$629.
+    dead port 2/2 on $mux $procmux$626.
+    dead port 2/2 on $mux $procmux$1784.
+    dead port 2/2 on $mux $procmux$624.
+    dead port 2/2 on $mux $procmux$617.
+    dead port 1/2 on $mux $procmux$615.
+    dead port 1/2 on $mux $procmux$612.
+    dead port 1/2 on $mux $procmux$609.
+    dead port 2/2 on $mux $procmux$606.
+    dead port 2/2 on $mux $procmux$604.
+    dead port 2/2 on $mux $procmux$596.
+    dead port 1/2 on $mux $procmux$594.
+    dead port 1/2 on $mux $procmux$591.
+    dead port 1/2 on $mux $procmux$588.
+    dead port 2/2 on $mux $procmux$585.
+    dead port 2/2 on $mux $procmux$583.
+    dead port 1/2 on $mux $procmux$581.
+    dead port 2/2 on $mux $procmux$573.
+    dead port 1/2 on $mux $procmux$571.
+    dead port 1/2 on $mux $procmux$568.
+    dead port 1/2 on $mux $procmux$565.
+    dead port 2/2 on $mux $procmux$562.
+    dead port 2/2 on $mux $procmux$1777.
+    dead port 2/2 on $mux $procmux$560.
+    dead port 1/2 on $mux $procmux$558.
+    dead port 2/2 on $mux $procmux$550.
+    dead port 1/2 on $mux $procmux$548.
+    dead port 1/2 on $mux $procmux$545.
+    dead port 1/2 on $mux $procmux$542.
+    dead port 2/2 on $mux $procmux$539.
+    dead port 2/2 on $mux $procmux$537.
+    dead port 1/2 on $mux $procmux$535.
+    dead port 2/2 on $mux $procmux$527.
+    dead port 1/2 on $mux $procmux$525.
+    dead port 1/2 on $mux $procmux$522.
+    dead port 1/2 on $mux $procmux$519.
+    dead port 2/2 on $mux $procmux$516.
+    dead port 2/2 on $mux $procmux$514.
+    dead port 1/2 on $mux $procmux$512.
+    dead port 2/2 on $mux $procmux$504.
+    dead port 1/2 on $mux $procmux$502.
+    dead port 1/2 on $mux $procmux$499.
+    dead port 1/2 on $mux $procmux$496.
+    dead port 2/2 on $mux $procmux$493.
+    dead port 2/2 on $mux $procmux$1770.
+    dead port 2/2 on $mux $procmux$491.
+    dead port 1/2 on $mux $procmux$489.
+    dead port 2/2 on $mux $procmux$473.
+    dead port 2/2 on $mux $procmux$1763.
+    dead port 2/2 on $mux $procmux$1756.
+    dead port 2/2 on $mux $procmux$1749.
+    dead port 2/2 on $mux $procmux$1742.
+    dead port 2/2 on $mux $procmux$432.
+    dead port 2/2 on $mux $procmux$422.
+    dead port 2/2 on $mux $procmux$1740.
+    dead port 2/2 on $mux $procmux$413.
+    dead port 2/2 on $mux $procmux$404.
+    dead port 2/2 on $mux $procmux$1733.
+    dead port 2/2 on $mux $procmux$395.
+    dead port 2/2 on $mux $procmux$386.
+    dead port 2/2 on $mux $procmux$1731.
+    dead port 2/2 on $mux $procmux$377.
+    dead port 1/2 on $mux $procmux$375.
+    dead port 2/2 on $mux $procmux$366.
+    dead port 2/2 on $mux $procmux$1724.
+    dead port 2/2 on $mux $procmux$359.
+    dead port 2/2 on $mux $procmux$353.
+    dead port 2/2 on $mux $procmux$1722.
+    dead port 2/2 on $mux $procmux$347.
+    dead port 2/2 on $mux $procmux$341.
+    dead port 2/2 on $mux $procmux$1715.
+    dead port 2/2 on $mux $procmux$335.
+    dead port 2/2 on $mux $procmux$329.
+    dead port 2/2 on $mux $procmux$1713.
+    dead port 1/2 on $mux $procmux$327.
+    dead port 2/2 on $mux $procmux$305.
+    dead port 2/2 on $mux $procmux$300.
+    dead port 1/2 on $mux $procmux$290.
+    dead port 1/2 on $mux $procmux$283.
+    dead port 1/2 on $mux $procmux$276.
+    dead port 2/2 on $mux $procmux$273.
+    dead port 1/2 on $mux $procmux$267.
+    dead port 2/2 on $mux $procmux$264.
+    dead port 1/2 on $mux $procmux$258.
+    dead port 2/2 on $mux $procmux$255.
+    dead port 1/2 on $mux $procmux$249.
+    dead port 2/2 on $mux $procmux$226.
+    dead port 2/2 on $mux $procmux$221.
+    dead port 1/2 on $mux $procmux$211.
+    dead port 1/2 on $mux $procmux$204.
+    dead port 1/2 on $mux $procmux$197.
+    dead port 2/2 on $mux $procmux$194.
+    dead port 1/2 on $mux $procmux$188.
+    dead port 2/2 on $mux $procmux$185.
+    dead port 1/2 on $mux $procmux$179.
+    dead port 2/2 on $mux $procmux$176.
+    dead port 1/2 on $mux $procmux$170.
+    dead port 1/2 on $mux $procmux$159.
+    dead port 1/2 on $mux $procmux$150.
+    dead port 2/2 on $mux $procmux$1706.
+    dead port 2/2 on $mux $procmux$1704.
+    dead port 2/2 on $mux $procmux$1697.
+    dead port 2/2 on $mux $procmux$1695.
+    dead port 1/2 on $mux $procmux$2073.
+    dead port 1/2 on $mux $procmux$2081.
+    dead port 2/2 on $mux $procmux$1473.
+    dead port 1/2 on $mux $procmux$2206.
+    dead port 2/2 on $mux $procmux$1926.
+    dead port 1/2 on $mux $procmux$2231.
+    dead port 1/2 on $mux $procmux$2236.
+    dead port 1/2 on $mux $procmux$2241.
+    dead port 1/2 on $mux $procmux$2246.
+    dead port 1/2 on $mux $procmux$2251.
+    dead port 2/2 on $mux $procmux$1919.
+    dead port 2/2 on $mux $procmux$1912.
+    dead port 2/2 on $mux $procmux$1905.
+    dead port 2/2 on $mux $procmux$1461.
+    dead port 2/2 on $mux $procmux$1595.
+    dead port 2/2 on $mux $procmux$1583.
+    dead port 2/2 on $mux $procmux$1459.
+    dead port 2/2 on $mux $procmux$1447.
+    dead port 2/2 on $mux $procmux$1419.
+    dead port 2/2 on $mux $procmux$1571.
+    dead port 2/2 on $mux $procmux$1882.
+    dead port 2/2 on $mux $procmux$2282.
+    dead port 2/2 on $mux $procmux$1559.
+    dead port 2/2 on $mux $procmux$1445.
+    dead port 2/2 on $mux $procmux$1547.
+    dead port 2/2 on $mux $procmux$2288.
+    dead port 2/2 on $mux $procmux$2294.
+    dead port 2/2 on $mux $procmux$1535.
+    dead port 2/2 on $mux $procmux$1433.
+    dead port 2/2 on $mux $procmux$2300.
+    dead port 2/2 on $mux $procmux$1523.
+    dead port 2/2 on $mux $procmux$2306.
+    dead port 2/2 on $mux $procmux$1511.
+    dead port 2/2 on $mux $procmux$1431.
+    dead port 2/2 on $mux $procmux$1499.
+    dead port 2/2 on $mux $procmux$1487.
+Removed 310 multiplexer ports.
+<suppressed ~788 debug messages>
+
+5.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \minisoc_top.
+    New ctrl vector for $pmux cell $procmux$816: { $auto$opt_reduce.cc:137:opt_pmux$2323 $procmux$852_CMP }
+    New ctrl vector for $pmux cell $procmux$447: { $procmux$459_CMP $auto$opt_reduce.cc:137:opt_pmux$2325 $procmux$465_CMP $procmux$467_CMP }
+    New ctrl vector for $pmux cell $procmux$436: { $procmux$459_CMP $procmux$461_CMP $auto$opt_reduce.cc:137:opt_pmux$2327 $procmux$465_CMP }
+    Consolidated identical input bits for $mux cell $1061:
+      Old ports: A=0, B=32'11111111111111111111111111111111, Y=$1061y
+      New ports: A=1'0, B=1'1, Y=$1061y [0]
+      New connections: $1061y [31:1] = { $1061y [0] $1061y [0] $1061y [0] $1061y [0] $1061y [0] $1061y [0] $1061y [0] $1061y [0] $1061y [0] $1061y [0] $1061y [0] $1061y [0] $1061y [0] $1061y [0] $1061y [0] $1061y [0] $1061y [0] $1061y [0] $1061y [0] $1061y [0] $1061y [0] $1061y [0] $1061y [0] $1061y [0] $1061y [0] $1061y [0] $1061y [0] $1061y [0] $1061y [0] $1061y [0] $1061y [0] }
+    New ctrl vector for $pmux cell $procmux$1884: { $auto$opt_reduce.cc:137:opt_pmux$2329 $procmux$1939_CMP $procmux$1941_CMP }
+    Consolidated identical input bits for $mux cell $525:
+      Old ports: A=128'00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000, B=128'11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111, Y=$525y
+      New ports: A=1'0, B=1'1, Y=$525y [0]
+      New connections: $525y [127:1] = { $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] $525y [0] }
+    Consolidated identical input bits for $mux cell $512:
+      Old ports: A=128'00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000, B=128'11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111, Y=$512y
+      New ports: A=1'0, B=1'1, Y=$512y [0]
+      New connections: $512y [127:1] = { $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] $512y [0] }
+    New ctrl vector for $pmux cell $procmux$1600: { $auto$opt_reduce.cc:137:opt_pmux$2331 $procmux$1689_CMP }
+    New input vector for $reduce_or cell $auto$opt_reduce.cc:131:opt_pmux$2322: { $procmux$820_CMP $procmux$817_CMP }
+  Optimizing cells in module \minisoc_top.
+Performed a total of 10 changes.
+
+5.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\minisoc_top'.
+Computing hashes of 1129 cells of `\minisoc_top'.
+Finding duplicate cells in `\minisoc_top'.
+Computing hashes of 1127 cells of `\minisoc_top'.
+Finding duplicate cells in `\minisoc_top'.
+<suppressed ~6 debug messages>
+Removed a total of 2 cells.
+
+5.6. Executing OPT_DFF pass (perform DFF optimizations).
+Changing const-value async load to async reset on $driver$ctrl_reset.meta_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$ctrl_reset.release_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$transport_reset.meta_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$transport_reset.release_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$engine_reset.meta_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$engine_reset.release_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$pll_enable_applied_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$pll_div_applied_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$operation_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$terminal_seen_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$terminal_ack_sync_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$terminal_pending_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$terminal_ack_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$spi.ctrl_reset.meta_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$spi.ctrl_reset.release_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$spi.serial_reset.meta_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$spi.serial_reset.release_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$spi.rx.shift_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$spi.rx.count_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$spi.rx.accepted_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$spi.rx.hold_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$spi.rx.req_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$spi.rx.long_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$spi.rx.overrun_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$spi.rx.ack_sync_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$spi.rx.frame_o ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$spi.rx.frame_valid_o ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$spi.rx.frame_reject_o ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$spi.rx.ack_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$spi.rx.req_sync_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$spi.rx.cs_sync_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$spi.rx.overrun_sync_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$spi.rx.phase_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$spi.rx.high_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$spi.response_sync_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$spi.tx_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$spi.miso_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$spi.cfg_valid_o ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$spi.cfg_o ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$spi.command_reject_o ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$spi.words_q[0] ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$spi.words_q[1] ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$spi.words_q[2] ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$spi.words_q[3] ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$spi.words_q[4] ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$spi.words_q[5] ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$spi.words_q[6] ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$spi.words_q[7] ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$spi.words_q[8] ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$spi.words_q[9] ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$spi.words_q[10] ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$spi.aes_control_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$spi.system_control_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$spi.status_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$spi.response_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$spi.response_pending_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$cdc.ctrl_reset.meta_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$cdc.ctrl_reset.release_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$cdc.aes_reset.meta_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$cdc.aes_reset.release_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$cdc.config_box.hold_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$cdc.config_box.req_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$cdc.config_box.ack_sync_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$cdc.config_box.dst_valid_o ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$cdc.config_box.dst_data_o ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$cdc.config_box.ack_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$cdc.config_box.req_sync_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$cdc.config_box.guard_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$cdc.status_box.hold_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$cdc.status_box.req_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$cdc.status_box.ack_sync_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$cdc.status_box.dst_valid_o ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$cdc.status_box.dst_data_o ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$cdc.status_box.ack_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$cdc.status_box.req_sync_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$cdc.status_box.guard_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$engine.core.key_exp.busy_o ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$engine.core.key_exp.done_o ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$engine.core.key_exp.valid_o ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$engine.core.key_exp.current_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$engine.core.key_exp.index_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$engine.core.key_exp.rcon_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$engine.core.done_o ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$engine.core.data_o ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$engine.core.phase_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$engine.core.state_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$engine.core.round_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$engine.core.decrypt_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$engine.status_o ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$engine.phase_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$engine.key_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$engine.chaining_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$engine.input_block_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$engine.write_block_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$engine.counter_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$engine.num_blocks_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$engine.completed_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$engine.mode_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$engine.decrypt_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$engine.word_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$owner.ctrl_reset.meta_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$owner.ctrl_reset.release_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$owner.mem_reset.meta_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$owner.mem_reset.release_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$owner.aes_reset.meta_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$owner.aes_reset.release_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$owner.state_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$owner.mem_request_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$owner.aes_request_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$owner.mem_ack_sync_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$owner.aes_ack_sync_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$owner.mem_req_sync_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$owner.aes_req_sync_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$owner.mem_gate_q ($aldff) from module minisoc_top.
+Changing const-value async load to async reset on $driver$owner.aes_gate_q ($aldff) from module minisoc_top.
+
+5.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \minisoc_top..
+Removed 45 unused cells and 1471 unused wires.
+<suppressed ~252 debug messages>
+
+5.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module minisoc_top.
+<suppressed ~2 debug messages>
+
+5.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+5.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \minisoc_top..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~460 debug messages>
+
+5.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \minisoc_top.
+Performed a total of 0 changes.
+
+5.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\minisoc_top'.
+Computing hashes of 884 cells of `\minisoc_top'.
+Finding duplicate cells in `\minisoc_top'.
+Computing hashes of 880 cells of `\minisoc_top'.
+Finding duplicate cells in `\minisoc_top'.
+Computing hashes of 879 cells of `\minisoc_top'.
+Finding duplicate cells in `\minisoc_top'.
+<suppressed ~15 debug messages>
+Removed a total of 5 cells.
+
+5.13. Executing OPT_DFF pass (perform DFF optimizations).
+Adding EN signal on $driver$pll_enable_applied_q ($adff) from module minisoc_top (D = \spi.system_control_q [1], Q = \pll_enable_applied_q).
+Adding EN signal on $driver$pll_div_applied_q ($adff) from module minisoc_top (D = \spi.system_control_q [3:2], Q = \pll_div_applied_q).
+Adding EN signal on $driver$operation_q ($adff) from module minisoc_top (D = $operation_q$57, Q = \operation_q).
+Adding EN signal on $driver$terminal_seen_q ($adff) from module minisoc_top (D = \terminal_ack_sync_q [1], Q = \terminal_seen_q).
+Adding EN signal on $driver$terminal_pending_q ($adff) from module minisoc_top (D = $procmux$2210_Y, Q = \terminal_pending_q).
+Adding EN signal on $driver$terminal_ack_q ($adff) from module minisoc_top (D = $67y, Q = \terminal_ack_q).
+Adding EN signal on $driver$spi.rx.count_q ($adff) from module minisoc_top (D = $103y, Q = \spi.rx.count_q).
+Adding EN signal on $driver$spi.rx.accepted_q ($adff) from module minisoc_top (D = $106y, Q = \spi.rx.accepted_q).
+Adding EN signal on $driver$spi.rx.hold_q ($adff) from module minisoc_top (D = { \spi.rx.shift_q \spi_mosi }, Q = \spi.rx.hold_q).
+Adding EN signal on $driver$spi.rx.req_q ($adff) from module minisoc_top (D = $115y, Q = \spi.rx.req_q).
+Adding EN signal on $driver$spi.rx.long_q ($adff) from module minisoc_top (D = $procmux$1822_Y, Q = \spi.rx.long_q).
+Adding EN signal on $driver$spi.rx.frame_o ($adff) from module minisoc_top (D = \spi.rx.hold_q, Q = \spi.rx.frame_o).
+Adding EN signal on $driver$spi.rx.ack_q ($adff) from module minisoc_top (D = \spi.rx.req_sync_q [1], Q = \spi.rx.ack_q).
+Adding EN signal on $driver$spi.rx.phase_q ($adff) from module minisoc_top (D = $procmux$1788_Y, Q = \spi.rx.phase_q).
+Adding EN signal on $driver$spi.rx.high_q ($adff) from module minisoc_top (D = $procmux$1802_Y, Q = \spi.rx.high_q).
+Adding EN signal on $driver$spi.tx_q ($adff) from module minisoc_top (D = $procmux$1235_Y, Q = \spi.tx_q).
+Adding EN signal on $driver$spi.cfg_o ($adff) from module minisoc_top (D = { \spi.words_q \spi.rx.frame_o [4:1] }, Q = \spi.cfg_o).
+Adding EN signal on $driver$spi.words_q[0] ($adff) from module minisoc_top (D = $241y [351:320], Q = \spi.words_q [351:320]).
+Adding EN signal on $driver$spi.words_q[1] ($adff) from module minisoc_top (D = $241y [319:288], Q = \spi.words_q [319:288]).
+Adding EN signal on $driver$spi.words_q[2] ($adff) from module minisoc_top (D = $241y [287:256], Q = \spi.words_q [287:256]).
+Adding EN signal on $driver$spi.words_q[3] ($adff) from module minisoc_top (D = $241y [255:224], Q = \spi.words_q [255:224]).
+Adding EN signal on $driver$spi.words_q[4] ($adff) from module minisoc_top (D = $241y [223:192], Q = \spi.words_q [223:192]).
+Adding EN signal on $driver$spi.words_q[5] ($adff) from module minisoc_top (D = $241y [191:160], Q = \spi.words_q [191:160]).
+Adding EN signal on $driver$spi.words_q[6] ($adff) from module minisoc_top (D = $241y [159:128], Q = \spi.words_q [159:128]).
+Adding EN signal on $driver$spi.words_q[7] ($adff) from module minisoc_top (D = $241y [127:96], Q = \spi.words_q [127:96]).
+Adding EN signal on $driver$spi.words_q[8] ($adff) from module minisoc_top (D = $241y [95:64], Q = \spi.words_q [95:64]).
+Adding EN signal on $driver$spi.words_q[9] ($adff) from module minisoc_top (D = $241y [63:32], Q = \spi.words_q [63:32]).
+Adding EN signal on $driver$spi.words_q[10] ($adff) from module minisoc_top (D = $241y [31:0], Q = \spi.words_q [31:0]).
+Adding EN signal on $driver$spi.aes_control_q ($adff) from module minisoc_top (D = \spi.rx.frame_o [4:1], Q = \spi.aes_control_q).
+Adding EN signal on $driver$spi.system_control_q ($adff) from module minisoc_top (D = \spi.rx.frame_o [3:0], Q = \spi.system_control_q).
+Adding EN signal on $driver$spi.response_q ($adff) from module minisoc_top (D = \spi.rdata, Q = \spi.response_q).
+Adding EN signal on $driver$spi.response_pending_q ($adff) from module minisoc_top (D = $procmux$1018_Y, Q = \spi.response_pending_q).
+Adding EN signal on $driver$cdc.config_box.hold_q ($adff) from module minisoc_top (D = \spi.cfg_o, Q = \cdc.config_box.hold_q).
+Adding EN signal on $driver$cdc.config_box.req_q ($adff) from module minisoc_top (D = $343y, Q = \cdc.config_box.req_q).
+Adding EN signal on $driver$cdc.config_box.dst_data_o ($adff) from module minisoc_top (D = \cdc.config_box.hold_q, Q = \cdc.config_box.dst_data_o).
+Adding EN signal on $driver$cdc.config_box.ack_q ($adff) from module minisoc_top (D = \cdc.config_box.req_sync_q [1], Q = \cdc.config_box.ack_q).
+Adding EN signal on $driver$cdc.config_box.guard_q ($adff) from module minisoc_top (D = $cdc.config_box.guard_q$357, Q = \cdc.config_box.guard_q).
+Adding EN signal on $driver$cdc.status_box.hold_q ($adff) from module minisoc_top (D = \engine.status_o, Q = \cdc.status_box.hold_q).
+Adding EN signal on $driver$cdc.status_box.req_q ($adff) from module minisoc_top (D = $379y, Q = \cdc.status_box.req_q).
+Adding EN signal on $driver$cdc.status_box.dst_data_o ($adff) from module minisoc_top (D = \cdc.status_box.hold_q, Q = \cdc.status_box.dst_data_o).
+Adding EN signal on $driver$cdc.status_box.ack_q ($adff) from module minisoc_top (D = $cdc.status_box.ack_q$386, Q = \cdc.status_box.ack_q).
+Adding EN signal on $driver$cdc.status_box.guard_q ($adff) from module minisoc_top (D = $cdc.status_box.guard_q$393, Q = \cdc.status_box.guard_q).
+Adding EN signal on $driver$engine.core.key_exp.valid_o ($adff) from module minisoc_top (D = $engine.core.key_exp.valid_o$533, Q = \engine.core.key_exp.valid_o).
+Adding EN signal on $driver$engine.core.key_exp.current_q ($adff) from module minisoc_top (D = $engine.core.key_exp.current_q$534, Q = \engine.core.key_exp.current_q).
+Adding EN signal on $driver$engine.core.key_exp.index_q ($adff) from module minisoc_top (D = $engine.core.key_exp.index_q$535, Q = \engine.core.key_exp.index_q).
+Adding EN signal on $driver$engine.core.key_exp.rcon_q ($adff) from module minisoc_top (D = $engine.core.key_exp.rcon_q$536, Q = \engine.core.key_exp.rcon_q).
+Adding EN signal on $driver$engine.core.data_o ($adff) from module minisoc_top (D = \engine.core.round_result, Q = \engine.core.data_o).
+Adding EN signal on $driver$engine.core.phase_q ($adff) from module minisoc_top (D = $engine.core.phase_q$865, Q = \engine.core.phase_q).
+Adding EN signal on $driver$engine.core.state_q ($adff) from module minisoc_top (D = $engine.core.state_q$866, Q = \engine.core.state_q).
+Adding EN signal on $driver$engine.core.round_q ($adff) from module minisoc_top (D = $engine.core.round_q$867, Q = \engine.core.round_q).
+Adding EN signal on $driver$engine.core.decrypt_q ($adff) from module minisoc_top (D = \engine.core.decrypt_i, Q = \engine.core.decrypt_q).
+Adding EN signal on $driver$engine.status_o ($adff) from module minisoc_top (D = $engine.status_o$924, Q = \engine.status_o).
+Adding EN signal on $driver$engine.phase_q ($adff) from module minisoc_top (D = $engine.phase_q$925, Q = \engine.phase_q).
+Adding EN signal on $driver$engine.key_q ($adff) from module minisoc_top (D = \cdc.config_box.dst_data_o [355:228], Q = \engine.key_q).
+Adding EN signal on $driver$engine.chaining_q ($adff) from module minisoc_top (D = $engine.chaining_q$927, Q = \engine.chaining_q).
+Adding EN signal on $driver$engine.input_block_q ($adff) from module minisoc_top (D = { \engine.input_block_q [95:0] \engine.mem_data_i }, Q = \engine.input_block_q).
+Adding EN signal on $driver$engine.write_block_q ($adff) from module minisoc_top (D = $engine.write_block_q$929, Q = \engine.write_block_q).
+Adding EN signal on $driver$engine.counter_q ($adff) from module minisoc_top (D = $engine.counter_q$930, Q = \engine.counter_q).
+Adding EN signal on $driver$engine.num_blocks_q ($adff) from module minisoc_top (D = \cdc.config_box.dst_data_o [12:4], Q = \engine.num_blocks_q).
+Adding EN signal on $driver$engine.completed_q ($adff) from module minisoc_top (D = $engine.completed_q$932, Q = \engine.completed_q).
+Adding EN signal on $driver$engine.mode_q ($adff) from module minisoc_top (D = \cdc.config_box.dst_data_o [3:1], Q = \engine.mode_q).
+Adding EN signal on $driver$engine.decrypt_q ($adff) from module minisoc_top (D = \cdc.config_box.dst_data_o [0], Q = \engine.decrypt_q).
+Adding EN signal on $driver$engine.word_q ($adff) from module minisoc_top (D = $engine.word_q$935, Q = \engine.word_q).
+Adding EN signal on $driver$owner.state_q ($adff) from module minisoc_top (D = $owner.state_q$992, Q = \owner.state_q).
+Adding EN signal on $driver$owner.mem_request_q ($adff) from module minisoc_top (D = $owner.mem_request_q$993, Q = \owner.mem_request_q).
+Adding EN signal on $driver$owner.aes_request_q ($adff) from module minisoc_top (D = $owner.aes_request_q$994, Q = \owner.aes_request_q).
+Adding EN signal on $driver$ram.data_o ($dff) from module minisoc_top (D = $1063, Q = \ram.data_o).
+
+5.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \minisoc_top..
+Removed 79 unused cells and 85 unused wires.
+<suppressed ~80 debug messages>
+
+5.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module minisoc_top.
+<suppressed ~21 debug messages>
+
+5.16. Rerunning OPT passes. (Maybe there is more to do..)
+
+5.17. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \minisoc_top..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~345 debug messages>
+
+5.18. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \minisoc_top.
+Performed a total of 0 changes.
+
+5.19. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\minisoc_top'.
+Computing hashes of 967 cells of `\minisoc_top'.
+Finding duplicate cells in `\minisoc_top'.
+Computing hashes of 893 cells of `\minisoc_top'.
+Finding duplicate cells in `\minisoc_top'.
+Computing hashes of 882 cells of `\minisoc_top'.
+Finding duplicate cells in `\minisoc_top'.
+<suppressed ~255 debug messages>
+Removed a total of 85 cells.
+
+5.20. Executing OPT_DFF pass (perform DFF optimizations).
+
+5.21. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \minisoc_top..
+Removed 0 unused cells and 85 unused wires.
+<suppressed ~1 debug messages>
+
+5.22. Executing OPT_EXPR pass (perform const folding).
+Optimizing module minisoc_top.
+
+5.23. Rerunning OPT passes. (Maybe there is more to do..)
+
+5.24. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \minisoc_top..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~345 debug messages>
+
+5.25. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \minisoc_top.
+Performed a total of 0 changes.
+
+5.26. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\minisoc_top'.
+Computing hashes of 882 cells of `\minisoc_top'.
+Finding duplicate cells in `\minisoc_top'.
+Removed a total of 0 cells.
+
+5.27. Executing OPT_DFF pass (perform DFF optimizations).
+
+5.28. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \minisoc_top..
+
+5.29. Executing OPT_EXPR pass (perform const folding).
+Optimizing module minisoc_top.
+
+5.30. Finished fast OPT passes. (There is nothing left to do.)
+
+6. Executing MEMORY_SHARE pass (consolidating $memrd/$memwr cells).
+Consolidating write ports of memory minisoc_top.engine.core.key_exp.keys_q by address:
+Consolidating write ports of memory minisoc_top.engine.core.key_exp.keys_q using sat-based resource sharing:
+  Checking group clocked with posedge \pll.sys_clk, width 128: ports 0, 1.
+  Common input cone for all EN signals: 12 cells.
+  Size of unconstrained SAT problem: 80 variables, 192 clauses
+  Merging port 1 into port 0.
+
+7. Executing MEMORY_DFF pass (merging $dff cells to $memrd).
+Checking read port `$auto$proc_rom.cc:155:do_switch$142'[0] in module `\minisoc_top': no output FF found.
+Checking read port `$auto$proc_rom.cc:155:do_switch$138'[0] in module `\minisoc_top': no output FF found.
+Checking read port `$auto$proc_rom.cc:155:do_switch$134'[0] in module `\minisoc_top': no output FF found.
+Checking read port `$auto$proc_rom.cc:155:do_switch$130'[0] in module `\minisoc_top': no output FF found.
+Checking read port `$auto$proc_rom.cc:155:do_switch$126'[0] in module `\minisoc_top': no output FF found.
+Checking read port `$auto$proc_rom.cc:155:do_switch$122'[0] in module `\minisoc_top': no output FF found.
+Checking read port `$auto$proc_rom.cc:155:do_switch$118'[0] in module `\minisoc_top': no output FF found.
+Checking read port `$auto$proc_rom.cc:155:do_switch$114'[0] in module `\minisoc_top': no output FF found.
+Checking read port `$auto$proc_rom.cc:155:do_switch$110'[0] in module `\minisoc_top': no output FF found.
+Checking read port `$auto$proc_rom.cc:155:do_switch$106'[0] in module `\minisoc_top': no output FF found.
+Checking read port `$auto$proc_rom.cc:155:do_switch$102'[0] in module `\minisoc_top': no output FF found.
+Checking read port `$auto$proc_rom.cc:155:do_switch$98'[0] in module `\minisoc_top': no output FF found.
+Checking read port `$auto$proc_rom.cc:155:do_switch$94'[0] in module `\minisoc_top': no output FF found.
+Checking read port `$auto$proc_rom.cc:155:do_switch$90'[0] in module `\minisoc_top': no output FF found.
+Checking read port `$auto$proc_rom.cc:155:do_switch$86'[0] in module `\minisoc_top': no output FF found.
+Checking read port `$auto$proc_rom.cc:155:do_switch$82'[0] in module `\minisoc_top': no output FF found.
+Checking read port `$auto$proc_rom.cc:155:do_switch$78'[0] in module `\minisoc_top': no output FF found.
+Checking read port `$auto$proc_rom.cc:155:do_switch$74'[0] in module `\minisoc_top': no output FF found.
+Checking read port `$auto$proc_rom.cc:155:do_switch$70'[0] in module `\minisoc_top': no output FF found.
+Checking read port `$auto$proc_rom.cc:155:do_switch$66'[0] in module `\minisoc_top': no output FF found.
+Checking read port `$auto$proc_rom.cc:155:do_switch$62'[0] in module `\minisoc_top': no output FF found.
+Checking read port `$auto$proc_rom.cc:155:do_switch$58'[0] in module `\minisoc_top': no output FF found.
+Checking read port `$auto$proc_rom.cc:155:do_switch$54'[0] in module `\minisoc_top': no output FF found.
+Checking read port `$auto$proc_rom.cc:155:do_switch$50'[0] in module `\minisoc_top': no output FF found.
+Checking read port `$auto$proc_rom.cc:155:do_switch$46'[0] in module `\minisoc_top': no output FF found.
+Checking read port `$auto$proc_rom.cc:155:do_switch$42'[0] in module `\minisoc_top': no output FF found.
+Checking read port `$auto$proc_rom.cc:155:do_switch$38'[0] in module `\minisoc_top': no output FF found.
+Checking read port `$auto$proc_rom.cc:155:do_switch$34'[0] in module `\minisoc_top': no output FF found.
+Checking read port `$auto$proc_rom.cc:155:do_switch$30'[0] in module `\minisoc_top': no output FF found.
+Checking read port `$auto$proc_rom.cc:155:do_switch$26'[0] in module `\minisoc_top': no output FF found.
+Checking read port `$auto$proc_rom.cc:155:do_switch$22'[0] in module `\minisoc_top': no output FF found.
+Checking read port `$auto$proc_rom.cc:155:do_switch$18'[0] in module `\minisoc_top': no output FF found.
+Checking read port `$auto$proc_rom.cc:155:do_switch$14'[0] in module `\minisoc_top': no output FF found.
+Checking read port `$auto$proc_rom.cc:155:do_switch$10'[0] in module `\minisoc_top': no output FF found.
+Checking read port `$auto$proc_rom.cc:155:do_switch$6'[0] in module `\minisoc_top': no output FF found.
+Checking read port `$auto$proc_rom.cc:155:do_switch$2'[0] in module `\minisoc_top': no output FF found.
+Checking read port `\ram.words_q'[0] in module `\minisoc_top': merging output FF to cell.
+    Write port 0: don't care on collision.
+Checking read port `\engine.core.key_exp.keys_q'[0] in module `\minisoc_top': no output FF found.
+Checking read port address `$auto$proc_rom.cc:155:do_switch$142'[0] in module `\minisoc_top': address FF has async set and/or reset, not supported.
+Checking read port address `$auto$proc_rom.cc:155:do_switch$138'[0] in module `\minisoc_top': address FF has async set and/or reset, not supported.
+Checking read port address `$auto$proc_rom.cc:155:do_switch$134'[0] in module `\minisoc_top': address FF has async set and/or reset, not supported.
+Checking read port address `$auto$proc_rom.cc:155:do_switch$130'[0] in module `\minisoc_top': address FF has async set and/or reset, not supported.
+Checking read port address `$auto$proc_rom.cc:155:do_switch$126'[0] in module `\minisoc_top': address FF has async set and/or reset, not supported.
+Checking read port address `$auto$proc_rom.cc:155:do_switch$122'[0] in module `\minisoc_top': address FF has async set and/or reset, not supported.
+Checking read port address `$auto$proc_rom.cc:155:do_switch$118'[0] in module `\minisoc_top': address FF has async set and/or reset, not supported.
+Checking read port address `$auto$proc_rom.cc:155:do_switch$114'[0] in module `\minisoc_top': address FF has async set and/or reset, not supported.
+Checking read port address `$auto$proc_rom.cc:155:do_switch$110'[0] in module `\minisoc_top': address FF has async set and/or reset, not supported.
+Checking read port address `$auto$proc_rom.cc:155:do_switch$106'[0] in module `\minisoc_top': address FF has async set and/or reset, not supported.
+Checking read port address `$auto$proc_rom.cc:155:do_switch$102'[0] in module `\minisoc_top': address FF has async set and/or reset, not supported.
+Checking read port address `$auto$proc_rom.cc:155:do_switch$98'[0] in module `\minisoc_top': address FF has async set and/or reset, not supported.
+Checking read port address `$auto$proc_rom.cc:155:do_switch$94'[0] in module `\minisoc_top': address FF has async set and/or reset, not supported.
+Checking read port address `$auto$proc_rom.cc:155:do_switch$90'[0] in module `\minisoc_top': address FF has async set and/or reset, not supported.
+Checking read port address `$auto$proc_rom.cc:155:do_switch$86'[0] in module `\minisoc_top': address FF has async set and/or reset, not supported.
+Checking read port address `$auto$proc_rom.cc:155:do_switch$82'[0] in module `\minisoc_top': address FF has async set and/or reset, not supported.
+Checking read port address `$auto$proc_rom.cc:155:do_switch$78'[0] in module `\minisoc_top': address FF has async set and/or reset, not supported.
+Checking read port address `$auto$proc_rom.cc:155:do_switch$74'[0] in module `\minisoc_top': address FF has async set and/or reset, not supported.
+Checking read port address `$auto$proc_rom.cc:155:do_switch$70'[0] in module `\minisoc_top': address FF has async set and/or reset, not supported.
+Checking read port address `$auto$proc_rom.cc:155:do_switch$66'[0] in module `\minisoc_top': address FF has async set and/or reset, not supported.
+Checking read port address `$auto$proc_rom.cc:155:do_switch$62'[0] in module `\minisoc_top': address FF has async set and/or reset, not supported.
+Checking read port address `$auto$proc_rom.cc:155:do_switch$58'[0] in module `\minisoc_top': address FF has async set and/or reset, not supported.
+Checking read port address `$auto$proc_rom.cc:155:do_switch$54'[0] in module `\minisoc_top': address FF has async set and/or reset, not supported.
+Checking read port address `$auto$proc_rom.cc:155:do_switch$50'[0] in module `\minisoc_top': address FF has async set and/or reset, not supported.
+Checking read port address `$auto$proc_rom.cc:155:do_switch$46'[0] in module `\minisoc_top': address FF has async set and/or reset, not supported.
+Checking read port address `$auto$proc_rom.cc:155:do_switch$42'[0] in module `\minisoc_top': address FF has async set and/or reset, not supported.
+Checking read port address `$auto$proc_rom.cc:155:do_switch$38'[0] in module `\minisoc_top': address FF has async set and/or reset, not supported.
+Checking read port address `$auto$proc_rom.cc:155:do_switch$34'[0] in module `\minisoc_top': address FF has async set and/or reset, not supported.
+Checking read port address `$auto$proc_rom.cc:155:do_switch$30'[0] in module `\minisoc_top': address FF has async set and/or reset, not supported.
+Checking read port address `$auto$proc_rom.cc:155:do_switch$26'[0] in module `\minisoc_top': address FF has async set and/or reset, not supported.
+Checking read port address `$auto$proc_rom.cc:155:do_switch$22'[0] in module `\minisoc_top': address FF has async set and/or reset, not supported.
+Checking read port address `$auto$proc_rom.cc:155:do_switch$18'[0] in module `\minisoc_top': address FF has async set and/or reset, not supported.
+Checking read port address `$auto$proc_rom.cc:155:do_switch$14'[0] in module `\minisoc_top': address FF has async set and/or reset, not supported.
+Checking read port address `$auto$proc_rom.cc:155:do_switch$10'[0] in module `\minisoc_top': address FF has async set and/or reset, not supported.
+Checking read port address `$auto$proc_rom.cc:155:do_switch$6'[0] in module `\minisoc_top': address FF has async set and/or reset, not supported.
+Checking read port address `$auto$proc_rom.cc:155:do_switch$2'[0] in module `\minisoc_top': address FF has async set and/or reset, not supported.
+Checking read port address `\engine.core.key_exp.keys_q'[0] in module `\minisoc_top': address FF has async set and/or reset, not supported.
+
+8. Executing MEMORY_COLLECT pass (generating $mem cells).
+
+9. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \minisoc_top..
+Removed 1 unused cells and 33 unused wires.
+<suppressed ~2 debug messages>
+
+10. Executing CHECK pass (checking for obvious problems).
+Checking module minisoc_top...
+Found and reported 0 problems.
+
+11. Executing JSON backend.

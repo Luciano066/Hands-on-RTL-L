@@ -1,0 +1,15 @@
+Tcl 8.6.13 (structural mock)
+PASS /1 MEM: gated -divide_by 1; sys_clk T=500ps phase=0ps; ram_clk T=5000ps phase=0ps
+PASS /1 AES: gated -divide_by 1; sys_clk T=500ps phase=0ps; ram_clk T=500ps phase=0ps
+PASS /2 MEM: falling reference edges (2, 4, 6); sys_clk T=1000ps phase=250ps; ram_clk T=5000ps phase=0ps
+PASS /2 AES: falling reference edges (2, 4, 6); sys_clk T=1000ps phase=250ps; ram_clk T=1000ps phase=250ps
+PASS /4 MEM: falling reference edges (2, 6, 10); sys_clk T=2000ps phase=250ps; ram_clk T=5000ps phase=0ps
+PASS /4 AES: falling reference edges (2, 6, 10); sys_clk T=2000ps phase=250ps; ram_clk T=2000ps phase=250ps
+PASS /8 MEM: falling reference edges (2, 10, 18); sys_clk T=4000ps phase=250ps; ram_clk T=5000ps phase=0ps
+PASS /8 AES: falling reference edges (2, 10, 18); sys_clk T=4000ps phase=250ps; ram_clk T=4000ps phase=250ps
+PASS validation error: expected PLL_DIV
+PASS validation error: expected PLL_DIV
+PASS validation error: set RAM_CLK_PIN
+PASS validation error: one exact mapped pin
+PASS validation error: pins must be distinct
+PASS validation error: clock clk already exists

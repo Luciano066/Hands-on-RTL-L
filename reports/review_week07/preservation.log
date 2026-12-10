@@ -1,0 +1,5 @@
+PASS branch e HEAD preservados: feat/w07-synthesis-constraints 6b39d7017543739ff21b722e7351dd318e21ec62
+PASS 31 hashes preservados, incluindo os 11 arquivos locais iniciais
+PASS RTL e testbenches: diff contra HEAD vazio e nenhum arquivo novo
+PASS git diff --check e git diff --cached --check
+PASS 33 novos arquivos nos diretórios da revisão (incluindo este log)

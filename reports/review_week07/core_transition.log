@@ -1,0 +1,160 @@
+
+-- Executing script file `C:\Users\Luciano\AppData\Local\Temp\w07_formal_fccsyh3e\core_transition.ys' --
+
+1. Executing JSON frontend.
+Importing module gold_core from JSON tree.
+
+2. Executing JSON frontend.
+Importing module gate_core from JSON tree.
+
+3. Executing MITER pass (creating miter circuit).
+Creating miter cell "core_miter" with gold cell "gold_core" and gate cell "gate_core".
+
+3.1. Executing FLATTEN pass (flatten design).
+<suppressed ~2 debug messages>
+
+3.2. Executing OPT_EXPR pass (perform const folding).
+Optimizing module core_miter.
+
+4. Executing HIERARCHY pass (managing design hierarchy).
+
+4.1. Analyzing design hierarchy..
+Top module:  \core_miter
+
+4.2. Analyzing design hierarchy..
+Top module:  \core_miter
+Removing unused module `\gate_core'.
+Removing unused module `\gold_core'.
+Removed 2 unused modules.
+
+5. Executing OPT pass (performing simple optimizations).
+
+5.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module core_miter.
+
+5.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\core_miter'.
+Computing hashes of 1452 cells of `\core_miter'.
+Finding duplicate cells in `\core_miter'.
+Computing hashes of 1434 cells of `\core_miter'.
+Finding duplicate cells in `\core_miter'.
+<suppressed ~54 debug messages>
+Removed a total of 18 cells.
+
+5.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \core_miter..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+    dead port 2/2 on $mux $flatten\gold.$procmux$160.
+    dead port 2/2 on $mux $flatten\gold.$procmux$203.
+    dead port 2/2 on $mux $flatten\gold.$procmux$148.
+    dead port 2/2 on $mux $flatten\gold.$procmux$166.
+    dead port 2/2 on $mux $flatten\gold.$procmux$210.
+    dead port 2/2 on $mux $flatten\gold.$procmux$154.
+    dead port 2/2 on $mux $flatten\gold.$procmux$196.
+    dead port 2/2 on $mux $flatten\gold.$procmux$189.
+Removed 8 multiplexer ports.
+<suppressed ~1223 debug messages>
+
+5.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \core_miter.
+    New ctrl vector for $pmux cell $flatten\gold.$procmux$168: { $auto$opt_reduce.cc:137:opt_pmux$1730 $flatten\gold.$auto$jsonparse.cc:561:json_import$130 $flatten\gold.$auto$jsonparse.cc:561:json_import$387 }
+  Optimizing cells in module \core_miter.
+Performed a total of 1 changes.
+
+5.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\core_miter'.
+Computing hashes of 1427 cells of `\core_miter'.
+Finding duplicate cells in `\core_miter'.
+Removed a total of 0 cells.
+
+5.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+5.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \core_miter..
+Removed 0 unused cells and 289 unused wires.
+<suppressed ~1 debug messages>
+
+5.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module core_miter.
+
+5.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+5.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \core_miter..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~1215 debug messages>
+
+5.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \core_miter.
+Performed a total of 0 changes.
+
+5.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\core_miter'.
+Computing hashes of 1427 cells of `\core_miter'.
+Finding duplicate cells in `\core_miter'.
+Removed a total of 0 cells.
+
+5.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+5.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \core_miter..
+
+5.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module core_miter.
+
+5.16. Finished fast OPT passes. (There is nothing left to do.)
+
+6. Executing SAT pass (solving SAT problems in the circuit).
+Using SAT solver `minisat`.
+
+Setting up SAT problem:
+Final constraint equation: { } = { }
+Import def constraint for this timestep: \in_decrypt_q
+Import def constraint for this timestep: \in_done_o
+Import def constraint for this timestep: \in_keys_valid
+Import def constraint for this timestep: \in_keys_busy
+Import def constraint for this timestep: \in_keys_done
+Import def constraint for this timestep: \in_decrypt_i
+Import def constraint for this timestep: \in_start_i
+Import def constraint for this timestep: \in_phase_q
+Import def constraint for this timestep: \in_round_q
+Import def constraint for this timestep: \in_data_o
+Import def constraint for this timestep: \in_state_q
+Import def constraint for this timestep: \in_round_result
+Import def constraint for this timestep: \in_data_i
+Imported 1427 cells to SAT database.
+Import proof-constraint: \trigger = 1'0
+Final proof equation: \trigger = 1'0
+Import show expression: \in_start_i
+Import show expression: \in_decrypt_i
+Import show expression: \in_data_i
+Import show expression: \in_keys_done
+Import show expression: \in_keys_busy
+Import show expression: \in_keys_valid
+Import show expression: \in_round_result
+Import show expression: \in_state_q
+Import show expression: \in_phase_q
+Import show expression: \in_done_o
+Import show expression: \in_data_o
+Import show expression: \in_round_q
+Import show expression: \in_decrypt_q
+Import show expression: \trigger
+
+Solving problem with 47822 variables and 128032 clauses..
+SAT proof finished - no model found: SUCCESS!
+
+                  /$$$$$$      /$$$$$$$$     /$$$$$$$    
+                 /$$__  $$    | $$_____/    | $$__  $$   
+                | $$  \ $$    | $$          | $$  \ $$   
+                | $$  | $$    | $$$$$       | $$  | $$   
+                | $$  | $$    | $$__/       | $$  | $$   
+                | $$/$$ $$    | $$          | $$  | $$   
+                |  $$$$$$/ /$$| $$$$$$$$ /$$| $$$$$$$//$$
+                 \____ $$$|__/|________/|__/|_______/|__/
+                       \__/                              
+
