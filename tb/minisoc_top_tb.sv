@@ -250,6 +250,45 @@ module minisoc_top_tb;
         end else check_block(0, plain[0]);
     endtask
 
+    // Block Guide section 9: the 14 programming-model steps, in order.
+    task automatic programming_model_case;
+        logic [31:0] data;
+        $display("MODELO PASSO 01: MEM_SEL_AES=0 (PLL desligada ate o passo 8)");
+        set_system(0, 0, 0);
+        reg_read(15, data); check(data[0] === 1'b0, "step 1: PLL unlocked before step 8");
+        $display("MODELO PASSO 02: blocos de entrada via MEMORY DATA");
+        for (int i = 0; i < 4; i++) write_block(i, plain[i]);
+        mem_write(1023, SENTINEL);
+        $display("MODELO PASSO 03: KEY0..KEY3");
+        for (int i = 0; i < 4; i++) reg_write(6'(i), NIST_KEY[127-32*i -: 32]);
+        $display("MODELO PASSO 04: IV0..IV3");
+        for (int i = 0; i < 4; i++) reg_write(6'(i+4), CBC_IV[127-32*i -: 32]);
+        $display("MODELO PASSO 05: COUNTER_HI/COUNTER_LO");
+        reg_write(8, 32'b0); reg_write(9, 32'b0);
+        $display("MODELO PASSO 06: NUM_BLOCKS=4");
+        reg_write(10, 4);
+        $display("MODELO PASSO 07: MODE e DECRYPT em AES_CONTROL, sem START");
+        reg_write(11, {27'b0, 3'd1, 1'b0, 1'b0});
+        reg_read(11, data); check(data[4:0] === {3'd1, 1'b0, 1'b0}, "step 7: AES_CONTROL holds MODE/DECRYPT");
+        reg_read(12, data); check(data[2:0] === 3'b000, "step 7: no operation started");
+        $display("MODELO PASSO 08: PLL_DIV_SEL=/2 e PLL_ENABLE=1");
+        set_system(0, 1, 2'd1);
+        $display("MODELO PASSO 09: SYSTEM_STATUS ate PLL_LOCKED=1");
+        wait_lock();
+        $display("MODELO PASSO 10: MEM_SEL_AES=1");
+        set_system(1, 1, 2'd1);
+        $display("MODELO PASSO 11: START=1 em AES_CONTROL");
+        launch(3'd1, 1'b0);
+        $display("MODELO PASSO 12: AES_STATUS ate DONE=1, ERROR=0");
+        wait_done(4);
+        $display("MODELO PASSO 13: MEM_SEL_AES=0");
+        set_system(0, 1, 2'd1);
+        $display("MODELO PASSO 14: blocos resultantes via MEMORY DATA");
+        for (int i = 0; i < 4; i++) check_block(i, cbc[i]);
+        expect_word(1023, SENTINEL);
+        $display("MODELO DE PROGRAMACAO PASS: 14 passos da secao 9");
+    endtask
+
     initial begin
         #10ms;
         $fatal(1, "top-level watchdog");
@@ -265,6 +304,7 @@ module minisoc_top_tb;
         cbc[2]=128'h73bed6b8e3c1743b7116e69e22229516; cbc[3]=128'h3ff1caa1681fac09120eca307586e1a7;
         $readmemh("tb/vectors/w06_aes_ctr.mem", ctr);
         reset_top(); wait_lock();
+        programming_model_case();
         crypto_case(0, 0,   1, 0, 1);
         crypto_case(0, 1, 255, 1, 0);
         crypto_case(1, 0,   4, 2, 0);
