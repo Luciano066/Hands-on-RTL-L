@@ -137,7 +137,7 @@ políticas oficiais de status/concorrência do MiniSoC.
 
 Evidências: [relatório](docs/reports/semana_05.md),
 [contrato D21–D24](docs/architecture/spi_semana_05.md) e
-[defesa técnica](docs/reports/semana_05_defesa.md). A numeração identifica
+defesa técnica. A numeração identifica
 esta entrega técnica e não altera as datas confirmadas do cronograma.
 
 - [x] Auditar develop/5c3a01b limpa, comparar main/histórico locais, procurar patch e registrar hashes de base.
@@ -167,7 +167,7 @@ PLL, modos e top-level não foram implementados por esta entrega.
 
 Ver [relatório](docs/reports/semana_06.md),
 [contrato provisório D25–D29](docs/architecture/integracao_semana_06.md) e
-[defesa técnica](docs/reports/semana_06_defesa.md).
+defesa técnica.
 
 - [x] Reproduzir as sete suítes da Semana 5 e as cinco sínteses na base `c4286cf`.
 - [x] Implementar RAM síncrona 1024 × 32 sem reset de conteúdo e ownership exclusivo no modelo funcional.

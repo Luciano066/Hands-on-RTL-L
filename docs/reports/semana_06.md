@@ -222,7 +222,7 @@ e `build/w06_mutations/`.
 | Bancadas novas | `tb/minisoc_memory_tb.sv`, `tb/minisoc_mem_owner_tb.sv`, `tb/minisoc_pll_mock_tb.sv`, `tb/minisoc_aes_top_tb.sv`, `tb/minisoc_top_tb.sv` |
 | Oráculo | `tb/vectors/w06_aes_ctr.mem`, `tb/vectors/generate_w06_ctr.ps1` |
 | Fluxo | `Makefile`, `scripts/run_week06_tests.ps1`, `scripts/run_week06_tests.sh`, `scripts/validate_week06.ps1`, `scripts/test_week06_mutations.ps1`, `scripts/synth_{memory,ownership,aes_engine}.ys` |
-| Documentação | `README.md`, `BACKLOG.md`, `docs/spec/pendencias.md`, `docs/architecture/integracao_semana_06.md`, `docs/reports/semana_06.md`, `docs/reports/semana_06_defesa.md` |
+| Documentação | `README.md`, `BACKLOG.md`, `docs/spec/pendencias.md`, `docs/architecture/integracao_semana_06.md`, `docs/reports/semana_06.md` |
 
 | Critério | Situação |
 |---|---|
@@ -232,7 +232,7 @@ e `build/w06_mutations/`.
 | CDC com engine real, progresso e conclusão | Demonstrados em simulação, com ACK terminal e retenção de configuração |
 | Portas oficiais e integração | Demonstradas por transações SPI e MEMORY DATA |
 | Regressão, lint e síntese aplicável | 12 suítes PASS, uma exceção localizada de lint, oito sínteses PASS |
-| Documentação e organização | Relatório, contrato, [defesa oral](semana_06_defesa.md) e commits por componente |
+| Documentação e organização | Relatório, contrato, defesa oral e commits por componente |
 | Critérios físicos e aceite do instrutor | Pendentes |
 
 ## 9. Atividade e próximos passos

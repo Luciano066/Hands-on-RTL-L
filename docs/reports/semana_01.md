@@ -153,4 +153,3 @@ O smoke não usa PDK e não exige síntese para cumprir seu objetivo. As ferrame
 
 A próxima etapa deve resolver as [pendências funcionais](../spec/pendencias.md), comparar opções de arquitetura e só então implementar transformações AES com referências independentes. A discussão de baixo consumo deve considerar atividade, capacitância, tensão e frequência, além de latência e energia por operação. Nenhuma economia de potência foi medida ou prometida nesta entrega.
 
-Para preparar a apresentação, consultar [decisões e perguntas da arguição](semana_01_defesa.md).
