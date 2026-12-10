@@ -41,14 +41,17 @@ if quer sdc; then
       printf '%-24s %s\n' "$c" "$(grep -c "^$c" "$sdc")"
     done
     echo; grep -E '^create_(generated_)?clock' "$sdc" | cut -c1-150
-    echo; grep -E '^set_clock_groups' "$sdc" | cut -c1-200
+    echo; awk '/^set_clock_groups/{on=1} on{print} on && !/\\$/{exit}' "$sdc"
   else mostra "$sdc"; fi
   pausa
 fi
 
 if quer caixas; then
   titulo '2. PLL mock e memoria como caixas-pretas'
-  mostra "$pkg/fm/black_boxes.rpt" | head -n 30
+  if [[ -f $pkg/fm/black_boxes.rpt ]]; then
+    grep -E 'minisoc_(pll_mock|memory)' "$pkg/fm/black_boxes.rpt" | sort -u
+  else mostra "$pkg/fm/black_boxes.rpt"; fi
+  grep -hE 'minisoc_(pll_mock|memory).*\(LINT-55\)' "$pkg/dc/check_design.rpt" 2>/dev/null
   pausa
 fi
 
@@ -72,14 +75,21 @@ fi
 
 if quer timing; then
   titulo '5. Timing por cenario (PrimeTime: divisor x dono da RAM)'
+  echo 'Folga de setup (ns) por grupo; hold = pior folga de hold. Negativo = viola.'
+  printf '\n%-10s %8s %8s %8s %8s %8s %8s %8s\n' cenario clk sys_clk mem_clk spi_sclk reset ram_pin hold
   for d in "$pkg"/pt/div*; do
-    [[ -d $d ]] || continue
-    printf '\n--- %s ---\n' "${d##*/}"
-    if [[ -f $d/wns.rpt ]]; then cat "$d/wns.rpt"
-    else grep -iE 'slack|wns' "$d/global_setup.rpt" 2>/dev/null | head -n 8; fi
+    [[ -f $d/wns.rpt ]] || continue
+    awk -v c="${d##*/}" '
+      $1 == "WNS" && $2 == "max" { v[$3] = sprintf("%+.3f", $4) }
+      $1 == "WNS" && $2 == "min" { if (h == "" || $4 < h) h = $4 }
+      END { printf "%-10s %8s %8s %8s %8s %8s %8s %+8.3f\n", c, v["clk"], v["sys_clk"],
+            v["mem_clk"], v["spi_sclk"], v["**async_default**"], v["**default**"], h }' "$d/wns.rpt"
   done
+  echo 'reset = recovery/removal (async_default); ram_pin = orcamento dos pinos da RAM.'
   if [[ -f $pkg/pt/div1_AES/familias.rpt ]]; then
-    printf '\n--- Caminhos criticos em /1 (pior por familia) ---\n'; head -n 25 "$pkg/pt/div1_AES/familias.rpt"
+    printf '\n--- Caminhos criticos em /1: pior caminho por familia ---\n'
+    awk '/^### FAMILIA/ { f = $3 } /Startpoint:/ { sp = $2 } /Endpoint:/ { ep = $2 }
+         /slack \(/ { printf "%-22s %8s  %s -> %s\n", f, $NF, sp, ep }' "$pkg/pt/div1_AES/familias.rpt"
   fi
   pausa
 fi
@@ -87,7 +97,9 @@ fi
 if quer potencia; then
   titulo '6. Potencia estimada (DC, atividade padrao)'
   if [[ -f $pkg/dc/power.rpt ]]; then
-    grep -E 'Total Dynamic|Cell Leakage|^ *Total|Internal|Switching|minisoc_top' "$pkg/dc/power.rpt" | head -n 20
+    awk '$1 == "minisoc_top" && NF >= 6 && $2 ~ /e[+-]/ {
+      printf "Comutacao: %.2f mW\nInterna:   %.2f mW\nFuga:      %.2f mW\nTotal:     %.2f mW\n", $2/1e3, $3/1e3, $4/1e9, $5/1e3 }' "$pkg/dc/power.rpt"
+    echo '(sys_clk em /1, atividade padrao do DC, sem SAIF)'
   else mostra "$pkg/dc/power.rpt"; fi
   pausa
 fi
