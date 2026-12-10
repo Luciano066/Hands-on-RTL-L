@@ -8,7 +8,7 @@ ficam as evidências organizadas pelo critério de aceite.
 | Critério | Evidência | Situação |
 |---|---|---|
 | Interfaces de topo idênticas às do Block Guide | Tabela de portas abaixo | Atendido |
-| Fluxo memória → configuração → PLL → START → DONE → leitura | `programming_model_case` em `tb/minisoc_top_tb.sv` | Atendido em simulação |
+| Fluxo memória → configuração → PLL → START → DONE → leitura | `programming_model_case` em `tb/minisoc_top_tb.sv` | Atendido: PASS no VCS |
 | Nenhuma violação de CDC sem justificativa | Inventário de cruzamentos abaixo | Atendido |
 | Lint | Verilator e Icarus `-Wall`, uma exceção justificada | Atendido |
 | Baseline das fases seguintes | Tag `rtl-v1.0` | Pendente de criação |
@@ -142,3 +142,7 @@ grep 'MODELO' build/vcs/run.*/test-minisoc-top/simulation.log
 
 O esperado são as 14 linhas `MODELO PASSO`, a linha
 `MODELO DE PROGRAMACAO PASS` e, no fim, `MINISOC TOP TEST PASS`.
+
+Resultado no VCS: os 14 passos e `MODELO DE PROGRAMACAO PASS` aparecem no
+log, e a suíte termina com `MINISOC TOP TEST PASS: 3384 checks, 394 SPI
+frames, 13 completed operations, 3 phase resets`.
