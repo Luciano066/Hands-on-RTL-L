@@ -137,7 +137,7 @@ políticas oficiais de status/concorrência do MiniSoC.
 
 Evidências: [relatório](docs/reports/semana_05.md),
 [contrato D21–D24](docs/architecture/spi_semana_05.md) e
-[defesa técnica](docs/reports/semana_05_defesa.md). A numeração identifica
+defesa técnica. A numeração identifica
 esta entrega técnica e não altera as datas confirmadas do cronograma.
 
 - [x] Auditar develop/5c3a01b limpa, comparar main/histórico locais, procurar patch e registrar hashes de base.
