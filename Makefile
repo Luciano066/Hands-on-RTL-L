@@ -111,6 +111,25 @@ PLL_RTL := rtl/minisoc_pll/minisoc_pll_mock.sv
 AES_ENGINE_RTL := $(AES_CORE_RTL) rtl/minisoc_aes/minisoc_aes_top.sv
 MINISOC_RTL := $(sort $(SPI_RTL) $(SPI_CDC_RTL) $(OWNERSHIP_RTL) $(MEMORY_RTL) $(PLL_RTL)) $(AES_ENGINE_RTL) rtl/minisoc_top.sv
 
+.PHONY: list-minisoc-rtl regression-vcs regression-vcs-all synth-synopsys sta-synopsys equiv-synopsys
+list-minisoc-rtl:
+	@printf '%s\n' $(MINISOC_RTL)
+
+regression-vcs:
+	bash scripts/run_vcs.sh regression
+
+regression-vcs-all:
+	bash scripts/run_vcs.sh all
+
+synth-synopsys:
+	bash scripts/run_synopsys.sh synth
+
+sta-synopsys:
+	bash scripts/run_synopsys.sh sta "$(SYNTH_DIR)"
+
+equiv-synopsys:
+	bash scripts/run_synopsys.sh equiv "$(SYNTH_DIR)"
+
 define WEEK06_TEST
 .PHONY: test-$(1) lint-$(1)
 test-$(1): lint-$(1) | build
@@ -133,6 +152,11 @@ synth-week06: check-synth-tools | build
 	$(YOSYS) -m slang -Q -T -l build/memory_synth.log -s scripts/synth_memory.ys
 	$(YOSYS) -m slang -Q -T -l build/ownership_synth.log -s scripts/synth_ownership.ys
 	$(YOSYS) -m slang -Q -T -l build/aes_engine_synth.log -s scripts/synth_aes_engine.ys
+
+.PHONY: synth-week07
+synth-week07: check-synth-tools
+	mkdir -p reports/synthesis/semana_07
+	$(YOSYS) -m slang -Q -T -l reports/synthesis/semana_07/synthesis.log -s scripts/synth_week07.ys
 
 # Remove somente artefatos conhecidos; nunca faz exclusao recursiva.
 # Nao execute clean e smoke como alvos concorrentes; use comandos separados.
