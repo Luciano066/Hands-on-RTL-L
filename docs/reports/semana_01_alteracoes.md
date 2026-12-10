@@ -28,7 +28,6 @@ Caminhos relativos à raiz atual. “Movido e revisado” significa que havia um
 | scripts/run_smoke.ps1 | Criado | Entrada Windows, opção Clean, localização da raiz e retorno de falhas |
 | docs/spec/pendencias.md | Criado | Escopo confirmado e 13 decisões abertas com alternativas e critérios |
 | docs/architecture/README.md | Criado | Arquitetura reservada, hipótese de integração e restrições de escopo |
-| docs/reports/semana_01_defesa.md | Criado | 20 decisões com cinco campos e 60 perguntas/respostas progressivas |
 | docs/reports/semana_01_validacao.md | Criado | Versões, hashes, comandos, resultados, correções, ensaios negativos e aceite |
 | docs/reports/semana_01_alteracoes.md | Criado | Este inventário e diagnóstico inicial |
 | formal/README.md | Criado | Finalidade futura e indicação de que não houve prova formal |

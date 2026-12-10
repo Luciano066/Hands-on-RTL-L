@@ -141,7 +141,7 @@ do futuro engine. Não foram criados CLR_DONE/CLR_ERROR/VALID_MASK/DATA_IN/OUT.
 | scripts/validate_week05.ps1 | Regressão/síntese com logs e códigos de erro preservados |
 | scripts/synth_spi.ys, scripts/synth_spi_cdc.ys | Sínteses genéricas com check -assert |
 | docs/architecture/spi_semana_05.md | Contrato D21–D24, interfaces e limites |
-| docs/reports/semana_05.md, semana_05_defesa.md | Evidências e preparação oral |
+| docs/reports/semana_05.md | Evidências e preparação oral |
 
 Alterados: Makefile, README.md e BACKLOG.md. `regression-aes` preserva a
 composição antiga, `regression` acrescenta as duas suítes SPI. Alvos
@@ -298,4 +298,3 @@ acesso in-place com preservação de feedback. Conectar top somente com os
 quatro grupos oficiais de portas. Expandir DV ponta a ponta e adicionar
 restrições/revisão CDC/RDC e timing antes de qualquer alegação física.
 
-Preparação oral: [defesa técnica da Semana 5](semana_05_defesa.md).

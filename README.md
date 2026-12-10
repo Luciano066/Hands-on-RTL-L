@@ -60,14 +60,14 @@ portanto pode deixar um bloco parcialmente atualizado. O PLL e a seleção de
 clocks são modelos funcionais para esta integração. P14–P27 permanecem abertas.
 [Relatório e resultados](docs/reports/semana_06.md) ·
 [Contrato D25–D29](docs/architecture/integracao_semana_06.md) ·
-[Defesa com 44 perguntas](docs/reports/semana_06_defesa.md).
+Defesa com 44 perguntas.
 
 A Semana 5 acrescenta o periférico SPI Mode 0, banco always-on e adaptador
 isolado de snapshots clk↔sys_clk. Em 18/11/2026, lint/regressão/síntese
 genérica passaram; **o protocolo detalhado D21–D24 é provisório e a Semana 5
 não está aprovada**. Veja o [relatório](docs/reports/semana_05.md), o
 [contrato interno](docs/architecture/spi_semana_05.md) e a
-[defesa com 40 perguntas](docs/reports/semana_05_defesa.md).
+defesa com 40 perguntas.
 
 ## Semana 5 — executar e conhecer os limites
 
@@ -319,19 +319,17 @@ Essa receita Linux não foi executada nesta sessão Windows. Versões podem dife
 |   |-- architecture/decisoes_semana_02.md
 |   |-- reports/
 |       |-- semana_01.md
-|       |-- semana_01_defesa.md
 |       |-- semana_01_validacao.md
 |       |-- semana_01_alteracoes.md
 |       |-- semana_02.md
 |       |-- semana_02_historico_2026-10-09.md
 |       |-- semana_02_diagnostico.md
-|       |-- semana_02_defesa.md
 |       |-- semana_02_verificador.md
 |       |-- semana_02_retomada.md
 |       |-- semana_03.md
 |       |-- semana_04.md
-|       |-- semana_05.md / semana_05_defesa.md
-|       |-- semana_06.md / semana_06_defesa.md
+|       |-- semana_05.md
+|       |-- semana_06.md
 |-- rtl/minisoc_aes/{aes_transforms_pkg.sv,minisoc_aes_dp.sv}
 |-- rtl/minisoc_aes/{minisoc_aes_sbox.sv,minisoc_aes_sub_bytes.sv,minisoc_aes_shift_rows.sv}
 |-- rtl/minisoc_aes/{minisoc_aes_key_exp.sv,minisoc_aes_core.sv}
@@ -411,7 +409,6 @@ As variáveis `VERILATOR`, `IVERILOG`, `VVP` e `YOSYS` permitem escolher execut�
 ## Documentação e escopo futuro
 
 - [Estudo AES, SPI e CDC](docs/reports/semana_01.md).
-- [20 decisões e 60 perguntas para arguição](docs/reports/semana_01_defesa.md).
 - [Comandos, versões e resultados observados](docs/reports/semana_01_validacao.md).
 - [Requisitos confirmados e decisões pendentes](docs/spec/pendencias.md).
 - [Backlog](BACKLOG.md).

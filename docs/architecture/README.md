@@ -11,7 +11,7 @@ Contrato vigente: [arquitetura v1.1](arquitetura_v1.1.md), revisada em
 - [Resultados e auditoria da Semana 4](../reports/semana_04.md).
 
 A [v1.0](arquitetura_v1.0.md), [diagnóstico antigo](../reports/semana_02_diagnostico.md),
-[defesa antiga](../reports/semana_02_defesa.md) e [pacote antigo de DV](../reports/semana_02_verificador.md)
+defesa antiga e [pacote antigo de DV](../reports/semana_02_verificador.md)
 documentam a proposta elaborada sem especificação. Não usar seus contratos
 SPI/mapa/clocks como implementação atual. A v1.0 foi preservada integralmente.
 
