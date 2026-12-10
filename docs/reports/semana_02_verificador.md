@@ -4,7 +4,7 @@
 
 ## 1. Leitura e reunião sugeridas
 
-Ler a [arquitetura v1.0](../architecture/arquitetura_v1.0.md) como contrato principal e consultar os [ADRs](../architecture/decisoes_semana_02.md) para justificativas. O [roteiro de defesa](semana_02_defesa.md) oferece perguntas progressivas.
+Ler a [arquitetura v1.0](../architecture/arquitetura_v1.0.md) como contrato principal e consultar os [ADRs](../architecture/decisoes_semana_02.md) para justificativas. O roteiro de defesa oferece perguntas progressivas.
 
 Status uniforme para a revisão: AES-128 e somente cifragem são hipóteses funcionais; SPI modo 0 é baseline provisório; reset ativo baixo e expansão adiantada são decisões arquiteturais provisórias; 16 + 4 S-boxes são hipótese a validar por síntese. Todas dependem da confirmação do instrutor; nenhuma é requisito oficial confirmado. Os testes abaixo expressam o comportamento condicional dessa proposta.
 

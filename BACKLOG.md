@@ -46,7 +46,7 @@ Base validada e versionada: tag `w01-v1.0`, HEAD inicial desta entrega `de477dd`
 - [x] Fixar empacotamento do State e cronograma E0–E11 no contrato proposto.
 - [x] Definir interface do núcleo, protocolo SPI, mapa, máscaras e START/BUSY/DONE/ERROR.
 - [x] Preparar [arquitetura v1.0](docs/architecture/arquitetura_v1.0.md) e [12 ADRs](docs/architecture/decisoes_semana_02.md).
-- [x] Preparar [defesa curta e 100 perguntas/respostas](docs/reports/semana_02_defesa.md).
+- [x] Preparar defesa curta e 100 perguntas/respostas.
 - [x] Registrar 20 riscos com criticidade/mitigação e perguntas ao professor.
 - [x] Preparar [pacote do verificador](docs/reports/semana_02_verificador.md) com contratos, pauta e testes futuros.
 

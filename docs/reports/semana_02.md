@@ -21,7 +21,6 @@ Essas são escolhas para discussão, não requisitos oficiais extraídos do FIPS
 | docs/architecture/arquitetura_v1.0.md | Criado | Contrato completo, dois diagramas Mermaid, tabelas de interface/mapa/ciclos, comparações, 20 riscos e perguntas ao professor |
 | docs/architecture/decisoes_semana_02.md | Criado | 12 decisões em formato ADR, com todos os oito campos solicitados |
 | docs/reports/semana_02_diagnostico.md | Criado | Estado e decisões antes das alterações, leitura da Semana 1 e plano de evolução |
-| docs/reports/semana_02_defesa.md | Criado | Roteiro de cinco minutos, 100 perguntas e respostas, plano de estudo |
 | docs/reports/semana_02_verificador.md | Criado | Apresentação de 15 minutos, contratos, 39 verificações futuras e registro de revisão pendente |
 | docs/reports/semana_02.md | Criado | Este relatório de entrega, verificações e limites |
 | BACKLOG.md | Modificado | Semana 1 concluída; Semana 2 com material preparado, decisões, perguntas e aceite pendente |

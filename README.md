@@ -9,7 +9,7 @@ O fluxo aberto foi executado com sucesso em Windows x64: lint, compilação e si
 - [Arquitetura v1.0](docs/architecture/arquitetura_v1.0.md): blocos, Mermaid, interfaces, reset/CDC, microarquitetura, mapa, protocolo, latência e riscos.
 - [12 registros de decisão](docs/architecture/decisoes_semana_02.md).
 - [Diagnóstico anterior às alterações](docs/reports/semana_02_diagnostico.md).
-- [Defesa: roteiro curto e 100 perguntas com respostas](docs/reports/semana_02_defesa.md).
+- Defesa: roteiro curto e 100 perguntas com respostas.
 - [Pacote de apresentação ao verificador](docs/reports/semana_02_verificador.md).
 - [Relatório da entrega e verificações](docs/reports/semana_02.md).
 
@@ -106,12 +106,10 @@ Essa receita Linux não foi executada nesta sessão Windows. Versões podem dife
 |   |-- architecture/decisoes_semana_02.md
 |   |-- reports/
 |       |-- semana_01.md
-|       |-- semana_01_defesa.md
 |       |-- semana_01_validacao.md
 |       |-- semana_01_alteracoes.md
 |       |-- semana_02.md
 |       |-- semana_02_diagnostico.md
-|       |-- semana_02_defesa.md
 |       |-- semana_02_verificador.md
 |-- rtl/smoke_top.sv
 |-- tb/tb_smoke_top.sv
@@ -147,7 +145,6 @@ As variáveis `VERILATOR`, `IVERILOG` e `VVP` permitem escolher executáveis no 
 ## Documentação e escopo futuro
 
 - [Estudo AES, SPI e CDC](docs/reports/semana_01.md).
-- [20 decisões e 60 perguntas para arguição](docs/reports/semana_01_defesa.md).
 - [Comandos, versões e resultados observados](docs/reports/semana_01_validacao.md).
 - [Requisitos confirmados e decisões pendentes](docs/spec/pendencias.md).
 - [Backlog](BACKLOG.md).

@@ -7,7 +7,7 @@ Na Semana 2 foi preparada uma baseline provisória: AES-128 e somente cifragem s
 - [Documento de arquitetura v1.0](arquitetura_v1.0.md): diagrama, interfaces, ciclos, CDC/reset, mapa, protocolo, comparações e riscos.
 - [Registro de decisões](decisoes_semana_02.md): 12 ADRs com justificativas e impactos.
 - [Diagnóstico anterior às edições](../reports/semana_02_diagnostico.md).
-- [Defesa da Semana 2](../reports/semana_02_defesa.md): apresentação curta e 100 perguntas/respostas.
+- Defesa da Semana 2: apresentação curta e 100 perguntas/respostas.
 - [Pacote para o verificador](../reports/semana_02_verificador.md): contratos, matriz de testes futuros e registro de revisão.
 - [Pendências funcionais](../spec/pendencias.md): histórico P01–P13 e situação atual.
 
