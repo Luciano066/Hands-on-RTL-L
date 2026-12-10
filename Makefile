@@ -111,7 +111,7 @@ PLL_RTL := rtl/minisoc_pll/minisoc_pll_mock.sv
 AES_ENGINE_RTL := $(AES_CORE_RTL) rtl/minisoc_aes/minisoc_aes_top.sv
 MINISOC_RTL := $(sort $(SPI_RTL) $(SPI_CDC_RTL) $(OWNERSHIP_RTL) $(MEMORY_RTL) $(PLL_RTL)) $(AES_ENGINE_RTL) rtl/minisoc_top.sv
 
-.PHONY: list-minisoc-rtl regression-vcs regression-vcs-all synth-synopsys sta-synopsys equiv-synopsys wave wave-top demo
+.PHONY: list-minisoc-rtl regression-vcs regression-vcs-all synth-synopsys sta-synopsys equiv-synopsys wave wave-top demo demo-w08
 list-minisoc-rtl:
 	@printf '%s\n' $(MINISOC_RTL)
 
@@ -134,6 +134,11 @@ wave-top:
 ETAPA ?= tudo
 demo:
 	bash scripts/demo.sh $(ETAPA)
+
+# Semana 8: make demo-w08 [ETAPA=sdc|caixas|sintese|area|timing|potencia|formal|netlist] [PACOTE=.../semana_08]
+PACOTE ?=
+demo-w08:
+	bash scripts/demo_w08.sh $(ETAPA) $(PACOTE)
 
 synth-synopsys:
 	bash scripts/run_synopsys.sh synth
