@@ -53,7 +53,8 @@ module minisoc_aes_core #(
     logic [3:0] round_q;
     logic decrypt_q, initial_q, final_q;
     logic key_start, keys_busy, keys_done, keys_valid;
-    logic [3:0] load_s, commit_s, final_s;
+    logic [3:0] commit_s, final_s;
+    logic [7:0] load_s;
 
     wire keys_ready = keys_done && keys_valid && !keys_busy;
 
@@ -82,13 +83,16 @@ module minisoc_aes_core #(
     // Data flops: no reset. state_q is loaded on acceptance before any use;
     // data_o is meaningful only when done_o pulses (D-W08-RST).
     always_ff @(posedge clk) begin
+        // D-CP-R3: loaded on every IDLE cycle; the acceptance edge, where
+        // key expansion captures key_i, is the last one. A load while in
+        // reset is harmless: the next acceptance reloads state_q.
+        // D-CP-R6: one load enable per 16 bits (h), commits per slice (h/2).
+        for (int h = 0; h < 8; h++) begin
+            if (load_s[h]) state_q[16*h +: 16] <= data_i[16*h +: 16];
+            else if (commit_s[h/2]) state_q[16*h +: 16] <= round_result[16*h +: 16];
+        end
+        // Publish the NEW final result, never the preceding State.
         for (int s = 0; s < 4; s++) begin
-            // D-CP-R3: loaded on every IDLE cycle; the acceptance edge, where
-            // key expansion captures key_i, is the last one. A load while in
-            // reset is harmless: the next acceptance reloads state_q.
-            if (load_s[s]) state_q[32*s +: 32] <= data_i[32*s +: 32];
-            else if (commit_s[s]) state_q[32*s +: 32] <= round_result[32*s +: 32];
-            // Publish the NEW final result, never the preceding State.
             if (final_s[s]) data_o[32*s +: 32] <= round_result[32*s +: 32];
         end
     end

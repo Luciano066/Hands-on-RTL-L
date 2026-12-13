@@ -66,7 +66,8 @@ module minisoc_aes_top (
 
     logic [127:0] core_data_i, core_data_o, output_block;
     logic core_start, core_busy, core_done, core_decrypt;
-    logic [3:0] key_ld, iv_ld, input_ld, result_ld, write_ld, fb_dec_ld, fb_enc_ld;
+    logic [3:0] key_ld, input_ld, write_ld, fb_dec_ld, fb_enc_ld;
+    logic [7:0] iv_ld, result_ld;
     logic [1:0] counter_ld, precompute;
     logic counter_step, counter_carry;
     logic [3:0] input_in_s, chain_in_s, cbc_dec_s, ctr_out_s;
@@ -121,18 +122,22 @@ module minisoc_aes_top (
     always_ff @(posedge clk) begin
         for (int s = 0; s < 4; s++) begin
             if (key_ld[s]) key_q[32*s +: 32] <= cfg_i[228 + 32*s +: 32];
+            if (input_ld[s]) input_block_q[32*s +: 32] <= input_shift[32*s +: 32];
+        end
+        // D-CP-R6: chaining_q and write_block_q take iv_ld and result_ld per
+        // 16 bits (h); the other enables stay per 32-bit slice (h/2).
+        for (int h = 0; h < 8; h++) begin
             // A CBC decrypt feeds back the original ciphertext, which the
             // in-place write would otherwise destroy; a CBC encrypt feeds
             // back the result. Both are loaded during WRITE_BACK, after
             // output_block has used the old value.
-            if (iv_ld[s]) chaining_q[32*s +: 32] <= cfg_i[100 + 32*s +: 32];
-            else if (fb_dec_ld[s]) chaining_q[32*s +: 32] <= input_block_q[32*s +: 32];
-            else if (fb_enc_ld[s]) chaining_q[32*s +: 32] <= core_data_o[32*s +: 32];
-            if (input_ld[s]) input_block_q[32*s +: 32] <= input_shift[32*s +: 32];
+            if (iv_ld[h]) chaining_q[16*h +: 16] <= cfg_i[100 + 16*h +: 16];
+            else if (fb_dec_ld[h/2]) chaining_q[16*h +: 16] <= input_block_q[16*h +: 16];
+            else if (fb_enc_ld[h/2]) chaining_q[16*h +: 16] <= core_data_o[16*h +: 16];
             // Loaded on every CORE_WAIT cycle; the last load, when core_done
             // is high, holds the result.
-            if (result_ld[s]) write_block_q[32*s +: 32] <= output_block[32*s +: 32];
-            else if (write_ld[s]) write_block_q[32*s +: 32] <= write_shift[32*s +: 32];
+            if (result_ld[h]) write_block_q[16*h +: 16] <= output_block[16*h +: 16];
+            else if (write_ld[h/2]) write_block_q[16*h +: 16] <= write_shift[16*h +: 16];
         end
         // D28: use the initial counter on block zero, then increment the
         // entire 64-bit counter modulo 2^64. The low half steps with the

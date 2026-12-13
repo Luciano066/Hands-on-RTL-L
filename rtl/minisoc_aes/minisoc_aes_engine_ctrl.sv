@@ -41,11 +41,12 @@ module minisoc_aes_engine_ctrl (
     output logic        core_start_o,
     output logic        core_decrypt_o,
     input  logic        counter_low_ones_i,
-    // Datapath enables, one copy per 32-bit slice (the counter has two).
+    // Datapath enables, one copy per 32-bit slice (the counter has two);
+    // iv_ld_o and result_ld_o, one per 16 bits (D-CP-R6).
     output logic [3:0]  key_ld_o,
-    output logic [3:0]  iv_ld_o,
+    output logic [7:0]  iv_ld_o,
     output logic [3:0]  input_ld_o,
-    output logic [3:0]  result_ld_o,
+    output logic [7:0]  result_ld_o,
     output logic [3:0]  write_ld_o,
     output logic [3:0]  fb_dec_ld_o,
     output logic [3:0]  fb_enc_ld_o,
@@ -75,7 +76,9 @@ module minisoc_aes_engine_ctrl (
     // Mode flags (D-W08-MODE): at most one of cbc_enc_q, cbc_dec_q and
     // ctr_q is set; all clear is ECB. core_dec_q is the core direction.
     logic cbc_enc_q, cbc_dec_q, ctr_q, core_dec_q;
-    logic [3:0] key_ld_q, iv_ld_q, input_ld_q, result_ld_q, write_ld_q;
+    logic [3:0] key_ld_q, input_ld_q, write_ld_q;
+    // D-CP-R6: the two enables still critical after round 5 drive 16 flops.
+    logic [7:0] iv_ld_q, result_ld_q;
     logic [3:0] fb_dec_ld_q, fb_enc_ld_q;
     logic [1:0] counter_ld_q, pre_ld_q;
     logic [3:0] input_in_s_q, chain_in_s_q, cbc_dec_s_q, ctr_out_s_q;
@@ -209,7 +212,7 @@ module minisoc_aes_engine_ctrl (
             iv_ld_q <= '1;
         end else begin
             key_ld_q <= {4{idle_d}};
-            iv_ld_q <= {4{idle_d}};
+            iv_ld_q <= {8{idle_d}};
         end
     end
 
@@ -219,7 +222,7 @@ module minisoc_aes_engine_ctrl (
             result_ld_q <= '0;
         end else begin
             input_ld_q <= {4{capture_d}};
-            result_ld_q <= {4{wait_d}};
+            result_ld_q <= {8{wait_d}};
         end
     end
 
@@ -318,9 +321,9 @@ module minisoc_aes_engine_ctrl (
         else $fatal(1, "ENGINE CTRL: RAM strobes differ from the phase");
     // D-CP1A: every copy equals the flag it replaces.
     a_load_copies: assert property (@(posedge clk) disable iff (!rst_n)
-        key_ld_q == {4{in_idle_q}} && iv_ld_q == {4{in_idle_q}} &&
+        key_ld_q == {4{in_idle_q}} && iv_ld_q == {8{in_idle_q}} &&
         counter_ld_q == {2{in_idle_q}} && input_ld_q == {4{in_capture_q}} &&
-        result_ld_q == {4{in_wait_q}} && write_ld_q == {4{in_write_q}} &&
+        result_ld_q == {8{in_wait_q}} && write_ld_q == {4{in_write_q}} &&
         fb_dec_ld_q == {4{in_write_q && cbc_dec_q}} &&
         fb_enc_ld_q == {4{in_write_q && cbc_enc_q}} &&
         pre_ld_q == {2{in_wait_q}} && pre_q == in_wait_q)

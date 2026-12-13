@@ -28,7 +28,7 @@ module minisoc_aes_core_ctrl #(
     output logic       final_o,
     // Load enables of state_q and data_o, one per 32-bit slice.
     // load_s_o is high on every IDLE cycle (D-CP-R3).
-    output logic [3:0] load_s_o,
+    output logic [7:0] load_s_o,
     output logic [3:0] commit_s_o,
     output logic [3:0] final_s_o
 );
@@ -41,13 +41,15 @@ module minisoc_aes_core_ctrl #(
     logic [3:0] round_q;
     logic [SW-1:0] stage_q;
     logic decrypt_q, initial_q, final_q, done_q, stage_last_q;
-    logic [3:0] idle_s_q, commit_s_q, final_s_q;
+    logic [3:0] commit_s_q, final_s_q;
+    // D-CP-R6: the state_q load enable drives 16 flops per copy.
+    logic [7:0] idle_s_q;
 
     // D-CP2: reset branches.
-    logic rst_state_q, rst_round_q, rst_copy_q;
+    logic rst_state_q, rst_round_q, rst_copy_q, rst_idle_q;
     always_ff @(posedge clk or negedge rst_n) begin
-        if (!rst_n) {rst_state_q, rst_round_q, rst_copy_q} <= '0;
-        else {rst_state_q, rst_round_q, rst_copy_q} <= '1;
+        if (!rst_n) {rst_state_q, rst_round_q, rst_copy_q, rst_idle_q} <= '0;
+        else {rst_state_q, rst_round_q, rst_copy_q, rst_idle_q} <= '1;
     end
 
     wire stage_last = LOOKAHEAD ? stage_last_q : (stage_q == SW'(ROUND_CYCLES - 1));
@@ -135,13 +137,16 @@ module minisoc_aes_core_ctrl #(
 
     // D-CP1A: idle_s_q copies the IDLE flag; commit_s_q and final_s_q are
     // the window end (and the final commit) one cycle ahead.
+    always_ff @(posedge clk or negedge rst_idle_q) begin
+        if (!rst_idle_q) idle_s_q <= '1;
+        else idle_s_q <= {8{idle_d}};
+    end
+
     always_ff @(posedge clk or negedge rst_copy_q) begin
         if (!rst_copy_q) begin
-            idle_s_q <= '1;
             commit_s_q <= '0;
             final_s_q <= '0;
         end else begin
-            idle_s_q <= {4{idle_d}};
             commit_s_q <= {4{stage_next_last}};
             final_s_q <= {4{final_q && stage_next_last}};
         end
@@ -168,7 +173,7 @@ module minisoc_aes_core_ctrl #(
         else $fatal(1, "CORE CTRL: commit selection differs from the phase");
     // D-CP1A: every slice copy equals the enable it replaces.
     a_slice_copies: assert property (@(posedge clk) disable iff (!rst_n)
-        idle_s_q == {4{st_idle_q}} &&
+        idle_s_q == {8{st_idle_q}} &&
         (!LOOKAHEAD || (commit_s_q == {4{stage_last}} && final_s_q == {4{commit_final}})))
         else $fatal(1, "CORE CTRL: a slice enable copy differs from its enable");
     // synopsys translate_on
