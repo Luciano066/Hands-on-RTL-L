@@ -14,6 +14,13 @@ proc apply_minisoc_eco {} {
     set_app_var search_path $search
     set_app_var target_library $cell_dbs
     set_app_var link_library [concat * $cell_dbs]
+    # Same analysis settings as the synthesis session (they are not saved in
+    # the DDC): recovery/removal arcs, and no high-fanout net model. With the
+    # default threshold the nets with more than 1000 loads (clocks, resets,
+    # round-key select) take the high-fanout capacitance model, and the net
+    # switching power read 1.1 W instead of 2.6 mW.
+    set_app_var enable_recovery_removal_arcs true
+    if {[catch {set_app_var high_fanout_net_threshold 0} message]} { puts "HIGH_FANOUT_SKIPPED: $message" }
     file mkdir reports
     read_ddc [file join $synthesis minisoc_top.ddc]
     current_design $top
