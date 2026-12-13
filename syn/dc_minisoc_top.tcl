@@ -35,6 +35,8 @@ proc synthesize_minisoc {} {
     # D-W08-IO / D-W08-CDC: interface budgets, then the asynchronous groups.
     minisoc_io_constraints
     minisoc_clock_groups
+    # D-CP4: the RAM owner gates, fixed per scenario in PrimeTime.
+    minisoc_gate_exceptions
     set_boundary_optimization [get_cells {engine/core/datapath engine/core/key_exp/key_step}] false
     set_boundary_optimization [get_cells {owner pll ram}] false
     set_dont_touch [get_cells {pll ram}]

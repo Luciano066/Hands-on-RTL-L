@@ -127,6 +127,26 @@ proc minisoc_cdc_bounds {} {
     }
 }
 
+# D-CP4 (Design Compiler only): each RAM owner gate changes only during an
+# ownership handoff, while its side is quiet: the host has stopped external
+# transactions (D26) before mem_gate_q changes, and the engine is idle,
+# with no RAM read, whenever aes_gate_q changes. PrimeTime fixes each gate
+# per scenario by case analysis (D-W08-GATE), which removes these arcs; DC
+# keeps both owners at once and would time the negative-edge gate against
+# the data outputs it qualifies. The same paths become false paths here.
+proc minisoc_gate_exceptions {} {
+    set mem_gate [minisoc_single [get_cells -quiet owner/mem_gate_q_reg] {mem gate flop}]
+    set aes_gate [minisoc_single [get_cells -quiet owner/aes_gate_q_reg] {AES gate flop}]
+    set mem_out [get_ports mem_o_data*]
+    set aes_out [get_pins -quiet owner/aes_data_o*]
+    if {[sizeof_collection $mem_out] != 32 || [sizeof_collection $aes_out] != 32} {
+        error "Gate exception targets: [sizeof_collection $mem_out] mem_o_data, [sizeof_collection $aes_out] aes_data_o"
+    }
+    set_false_path -from $mem_gate -to $mem_out
+    set_false_path -from $aes_gate -through $aes_out
+    puts "GATE_EXCEPTIONS mem_gate_q->mem_o_data aes_gate_q->aes_data_o (DC only)"
+}
+
 # D-W08-MCP: cycles per AES round evaluation and per key-schedule step, read
 # from the RTL package so the constraint and the RTL cannot disagree.
 proc minisoc_aes_cycles {} {
