@@ -42,9 +42,10 @@ module minisoc_aes_engine_ctrl (
     output logic        core_decrypt_o,
     input  logic        counter_low_ones_i,
     // Datapath enables, one copy per 32-bit slice (the counter has two);
-    // iv_ld_o and result_ld_o, one per 16 bits (D-CP-R6).
+    // result_ld_o, one per 16 bits (D-CP-R6); iv_ld_o, one per 8 bits
+    // (D-CP-R8).
     output logic [3:0]  key_ld_o,
-    output logic [7:0]  iv_ld_o,
+    output logic [15:0] iv_ld_o,
     output logic [3:0]  input_ld_o,
     output logic [7:0]  result_ld_o,
     output logic [3:0]  write_ld_o,
@@ -78,7 +79,8 @@ module minisoc_aes_engine_ctrl (
     logic cbc_enc_q, cbc_dec_q, ctr_q, core_dec_q;
     logic [3:0] key_ld_q, input_ld_q, write_ld_q;
     // D-CP-R6: the two enables still critical after round 5 drive 16 flops.
-    logic [7:0] iv_ld_q, result_ld_q;
+    // D-CP-R8: the IV load drives 8, in two reset branches (lo and hi).
+    logic [7:0] result_ld_q, iv_ld_lo_q, iv_ld_hi_q;
     logic [3:0] fb_dec_ld_q, fb_enc_ld_q;
     logic [1:0] counter_ld_q, pre_ld_q;
     logic [3:0] input_in_s_q, chain_in_s_q, cbc_dec_s_q, ctr_out_s_q;
@@ -91,14 +93,14 @@ module minisoc_aes_engine_ctrl (
     // D-CP2: reset branches. Each flop drives only the reset pins of its
     // branch (and rst_state_q also cfg_ready_o).
     logic rst_state_q, rst_seq_q, rst_count_q, rst_status_q, rst_key_q, rst_ld_q;
-    logic rst_wr_q, rst_fb_q, rst_mode_q, rst_sel_q, rst_out_q;
+    logic rst_wr_q, rst_fb_q, rst_mode_q, rst_sel_q, rst_out_q, rst_iv_q;
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             {rst_state_q, rst_seq_q, rst_count_q, rst_status_q, rst_key_q, rst_ld_q} <= '0;
-            {rst_wr_q, rst_fb_q, rst_mode_q, rst_sel_q, rst_out_q} <= '0;
+            {rst_wr_q, rst_fb_q, rst_mode_q, rst_sel_q, rst_out_q, rst_iv_q} <= '0;
         end else begin
             {rst_state_q, rst_seq_q, rst_count_q, rst_status_q, rst_key_q, rst_ld_q} <= '1;
-            {rst_wr_q, rst_fb_q, rst_mode_q, rst_sel_q, rst_out_q} <= '1;
+            {rst_wr_q, rst_fb_q, rst_mode_q, rst_sel_q, rst_out_q, rst_iv_q} <= '1;
         end
     end
 
@@ -141,7 +143,7 @@ module minisoc_aes_engine_ctrl (
     assign core_start_o = in_start_q;
     assign core_decrypt_o = core_dec_q;
     assign key_ld_o = key_ld_q;
-    assign iv_ld_o = iv_ld_q;
+    assign iv_ld_o = {iv_ld_hi_q, iv_ld_lo_q};
     assign input_ld_o = input_ld_q;
     assign result_ld_o = result_ld_q;
     assign write_ld_o = write_ld_q;
@@ -209,11 +211,16 @@ module minisoc_aes_engine_ctrl (
     always_ff @(posedge clk or negedge rst_key_q) begin
         if (!rst_key_q) begin
             key_ld_q <= '1;
-            iv_ld_q <= '1;
+            iv_ld_lo_q <= '1;
         end else begin
             key_ld_q <= {4{idle_d}};
-            iv_ld_q <= {8{idle_d}};
+            iv_ld_lo_q <= {8{idle_d}};
         end
+    end
+
+    always_ff @(posedge clk or negedge rst_iv_q) begin
+        if (!rst_iv_q) iv_ld_hi_q <= '1;
+        else iv_ld_hi_q <= {8{idle_d}};
     end
 
     always_ff @(posedge clk or negedge rst_ld_q) begin
@@ -321,7 +328,7 @@ module minisoc_aes_engine_ctrl (
         else $fatal(1, "ENGINE CTRL: RAM strobes differ from the phase");
     // D-CP1A: every copy equals the flag it replaces.
     a_load_copies: assert property (@(posedge clk) disable iff (!rst_n)
-        key_ld_q == {4{in_idle_q}} && iv_ld_q == {8{in_idle_q}} &&
+        key_ld_q == {4{in_idle_q}} && {iv_ld_hi_q, iv_ld_lo_q} == {16{in_idle_q}} &&
         counter_ld_q == {2{in_idle_q}} && input_ld_q == {4{in_capture_q}} &&
         result_ld_q == {8{in_wait_q}} && write_ld_q == {4{in_write_q}} &&
         fb_dec_ld_q == {4{in_write_q && cbc_dec_q}} &&

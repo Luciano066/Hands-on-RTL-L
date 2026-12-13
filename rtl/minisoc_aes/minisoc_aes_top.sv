@@ -67,7 +67,8 @@ module minisoc_aes_top (
     logic [127:0] core_data_i, core_data_o, output_block;
     logic core_start, core_busy, core_done, core_decrypt;
     logic [3:0] key_ld, input_ld, write_ld, fb_dec_ld, fb_enc_ld;
-    logic [7:0] iv_ld, result_ld;
+    logic [15:0] iv_ld;
+    logic [7:0] result_ld;
     logic [1:0] counter_ld, precompute;
     logic counter_step, counter_carry;
     logic [3:0] input_in_s, chain_in_s, cbc_dec_s, ctr_out_s;
@@ -124,16 +125,20 @@ module minisoc_aes_top (
             if (key_ld[s]) key_q[32*s +: 32] <= cfg_i[228 + 32*s +: 32];
             if (input_ld[s]) input_block_q[32*s +: 32] <= input_shift[32*s +: 32];
         end
-        // D-CP-R6: chaining_q and write_block_q take iv_ld and result_ld per
-        // 16 bits (h); the other enables stay per 32-bit slice (h/2).
-        for (int h = 0; h < 8; h++) begin
+        // D-CP-R8: chaining_q takes iv_ld per byte (b); the feedback enables
+        // stay per 32-bit slice (b/4).
+        for (int b = 0; b < 16; b++) begin
             // A CBC decrypt feeds back the original ciphertext, which the
             // in-place write would otherwise destroy; a CBC encrypt feeds
             // back the result. Both are loaded during WRITE_BACK, after
             // output_block has used the old value.
-            if (iv_ld[h]) chaining_q[16*h +: 16] <= cfg_i[100 + 16*h +: 16];
-            else if (fb_dec_ld[h/2]) chaining_q[16*h +: 16] <= input_block_q[16*h +: 16];
-            else if (fb_enc_ld[h/2]) chaining_q[16*h +: 16] <= core_data_o[16*h +: 16];
+            if (iv_ld[b]) chaining_q[8*b +: 8] <= cfg_i[100 + 8*b +: 8];
+            else if (fb_dec_ld[b/4]) chaining_q[8*b +: 8] <= input_block_q[8*b +: 8];
+            else if (fb_enc_ld[b/4]) chaining_q[8*b +: 8] <= core_data_o[8*b +: 8];
+        end
+        // D-CP-R6: write_block_q takes result_ld per 16 bits (h); the write
+        // shift enable stays per 32-bit slice (h/2).
+        for (int h = 0; h < 8; h++) begin
             // Loaded on every CORE_WAIT cycle; the last load, when core_done
             // is high, holds the result.
             if (result_ld[h]) write_block_q[16*h +: 16] <= output_block[16*h +: 16];

@@ -40,9 +40,11 @@ proc synthesize_minisoc {} {
         set dc_div $::env(MINISOC_DC_SYS_DIV)
     }
     minisoc_create_clocks $dc_div {MEM AES}
-    # Tightest RAM case: AES owner at /1 (sys_clk = 0.5 ns), whatever the
-    # sys_clk target above.
-    minisoc_ram_budget 0.5
+    # RAM budget of the AES owner at the same sys_clk target (D-CP-DIV): the
+    # /1 window (0.3 ns from the RAM output) cannot close either, and as the
+    # worst sys_clk path it stalled the optimization of the real /2 paths.
+    # PrimeTime checks the window of each divisor.
+    minisoc_ram_budget [expr {0.5 * $dc_div}]
     # D-W08-MCP: AES round and key step get AES_*_CYCLES sys_clk cycles.
     # Keep their output pins, which anchor the exception, as real boundaries.
     minisoc_aes_multicycle
