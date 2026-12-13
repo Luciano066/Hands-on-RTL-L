@@ -1,4 +1,4 @@
-read_slang --top minisoc_aes_top rtl/minisoc_aes/aes_transforms_pkg.sv rtl/minisoc_aes/minisoc_aes_dp.sv rtl/minisoc_aes/minisoc_aes_key_exp.sv rtl/minisoc_aes/minisoc_aes_core.sv rtl/minisoc_aes/minisoc_aes_top.sv
+read_slang --top minisoc_aes_top rtl/minisoc_aes/aes_transforms_pkg.sv rtl/minisoc_aes/minisoc_aes_dp.sv rtl/minisoc_aes/minisoc_aes_key_exp.sv rtl/minisoc_aes/minisoc_aes_core_ctrl.sv rtl/minisoc_aes/minisoc_aes_core.sv rtl/minisoc_aes/minisoc_aes_engine_ctrl.sv rtl/minisoc_aes/minisoc_aes_top.sv
 synth -top minisoc_aes_top -noabc
 check -assert
 select -assert-none t:$dlatch t:$_DLATCH_*

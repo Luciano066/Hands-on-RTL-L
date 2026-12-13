@@ -184,6 +184,26 @@ proc minisoc_aes_multicycle {} {
         }
     }
     puts "AES_MULTICYCLE round=$round_cycles key=$key_cycles"
+    # D-CP-MCP: the engine's precomputed counter step and completion values
+    # load only in CORE_WAIT, at least two edges after their sources last
+    # changed (RTL assertions a_counter_held and a_precompute_held). Only the
+    # paths from those sources get two cycles; the load enables stay
+    # single-cycle.
+    foreach {name sources n_sources targets n_targets} {
+        counter {engine/counter_q_reg*} 64
+            {engine/counter_low_next_q_reg* engine/counter_high_next_q_reg* engine/counter_low_ones_q_reg} 65
+        completion {engine/ctrl/completed_q_reg* engine/ctrl/num_blocks_q_reg*} 18
+            {engine/ctrl/completed_next_q_reg* engine/ctrl/last_block_q_reg} 10
+    } {
+        set from [get_cells -quiet $sources]
+        set to [get_cells -quiet $targets]
+        if {[sizeof_collection $from] != $n_sources || [sizeof_collection $to] != $n_targets} {
+            error "Precompute $name multicycle: expected $n_sources/$n_targets flops, found [sizeof_collection $from]/[sizeof_collection $to]"
+        }
+        set_multicycle_path 2 -setup -from $from -to $to
+        set_multicycle_path 1 -hold -from $from -to $to
+    }
+    puts "PRECOMPUTE_MULTICYCLE counter=2 completion=2"
 }
 
 proc minisoc_create_clocks {pll_div ram_owners {pll_boundary_waveform 0}} {

@@ -12,7 +12,7 @@ AES_PKG := rtl/minisoc_aes/aes_transforms_pkg.sv
 AES_TRANSFORMS_RTL := $(AES_PKG) rtl/minisoc_aes/minisoc_aes_sbox.sv rtl/minisoc_aes/minisoc_aes_sub_bytes.sv rtl/minisoc_aes/minisoc_aes_shift_rows.sv
 AES_DP_RTL := $(AES_PKG) rtl/minisoc_aes/minisoc_aes_dp.sv
 AES_KEY_RTL := $(AES_PKG) rtl/minisoc_aes/minisoc_aes_key_exp.sv
-AES_CORE_RTL := $(AES_DP_RTL) rtl/minisoc_aes/minisoc_aes_key_exp.sv rtl/minisoc_aes/minisoc_aes_core.sv
+AES_CORE_RTL := $(AES_DP_RTL) rtl/minisoc_aes/minisoc_aes_key_exp.sv rtl/minisoc_aes/minisoc_aes_core_ctrl.sv rtl/minisoc_aes/minisoc_aes_core.sv
 
 .PHONY: smoke lint compile sim check-tools versions clean test-aes regression synth-aes check-synth-tools
 
@@ -108,7 +108,7 @@ synth-aes: synth-aes-dp synth-aes-key synth-aes-core
 MEMORY_RTL := rtl/minisoc_mem/minisoc_memory.sv
 OWNERSHIP_RTL := rtl/minisoc_spi/minisoc_reset_sync.sv rtl/minisoc_mem/minisoc_mem_owner.sv
 PLL_RTL := rtl/minisoc_pll/minisoc_pll_mock.sv
-AES_ENGINE_RTL := $(AES_CORE_RTL) rtl/minisoc_aes/minisoc_aes_top.sv
+AES_ENGINE_RTL := $(AES_CORE_RTL) rtl/minisoc_aes/minisoc_aes_engine_ctrl.sv rtl/minisoc_aes/minisoc_aes_top.sv
 MINISOC_RTL := $(sort $(SPI_RTL) $(SPI_CDC_RTL) $(OWNERSHIP_RTL) $(MEMORY_RTL) $(PLL_RTL)) $(AES_ENGINE_RTL) rtl/minisoc_top.sv
 
 .PHONY: list-minisoc-rtl regression-vcs regression-vcs-all synth-synopsys sta-synopsys equiv-synopsys timing-summary wave wave-top demo demo-w08

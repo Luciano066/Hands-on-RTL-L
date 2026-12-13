@@ -31,7 +31,8 @@ try {
     $pll = 'rtl/minisoc_pll/minisoc_pll_mock.sv'
     $engine = 'rtl/minisoc_aes/minisoc_aes_top.sv'
     $engineDeps = @('rtl/minisoc_aes/aes_transforms_pkg.sv', 'rtl/minisoc_aes/minisoc_aes_dp.sv',
-                    'rtl/minisoc_aes/minisoc_aes_key_exp.sv', 'rtl/minisoc_aes/minisoc_aes_core.sv')
+                    'rtl/minisoc_aes/minisoc_aes_key_exp.sv', 'rtl/minisoc_aes/minisoc_aes_core_ctrl.sv',
+                    'rtl/minisoc_aes/minisoc_aes_core.sv', 'rtl/minisoc_aes/minisoc_aes_engine_ctrl.sv')
     Test-Mutation 'ram-read-on-write' $memory minisoc_memory_tb `
         'if (wr_en_i) words_q[addr_i] <= data_i;' `
         'if (wr_en_i) begin words_q[addr_i] <= data_i; data_o <= words_q[addr_i]; end' `
