@@ -33,6 +33,8 @@
 // slice enables) lives in minisoc_aes_core_ctrl, a small hierarchy with its
 // own wire-load model. This module keeps state_q, data_o, the datapath and
 // the key expansion.
+// D-CP-R3: state_q follows data_i on every IDLE cycle and keeps the value
+// of the acceptance edge, so start_i is not in its load enable.
 module minisoc_aes_core #(
     parameter int ROUND_CYCLES = aes_transforms_pkg::AES_ROUND_CYCLES,
     parameter int KEY_CYCLES = aes_transforms_pkg::AES_KEY_CYCLES
@@ -81,7 +83,8 @@ module minisoc_aes_core #(
     // data_o is meaningful only when done_o pulses (D-W08-RST).
     always_ff @(posedge clk) begin
         for (int s = 0; s < 4; s++) begin
-            // Key expansion captures key_i on this same edge. A load while in
+            // D-CP-R3: loaded on every IDLE cycle; the acceptance edge, where
+            // key expansion captures key_i, is the last one. A load while in
             // reset is harmless: the next acceptance reloads state_q.
             if (load_s[s]) state_q[32*s +: 32] <= data_i[32*s +: 32];
             else if (commit_s[s]) state_q[32*s +: 32] <= round_result[32*s +: 32];

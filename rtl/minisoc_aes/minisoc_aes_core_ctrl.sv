@@ -27,6 +27,7 @@ module minisoc_aes_core_ctrl #(
     output logic       initial_o,
     output logic       final_o,
     // Load enables of state_q and data_o, one per 32-bit slice.
+    // load_s_o is high on every IDLE cycle (D-CP-R3).
     output logic [3:0] load_s_o,
     output logic [3:0] commit_s_o,
     output logic [3:0] final_s_o
@@ -78,7 +79,11 @@ module minisoc_aes_core_ctrl #(
     assign initial_o = initial_q;
     assign final_o = final_q;
     // D-CP1A: slice enables.
-    assign load_s_o = idle_s_q & {4{start_i}};
+    // D-CP-R3: state_q tracks data_i on every IDLE cycle, so its load enable
+    // does not wait for start_i. The acceptance edge is the last IDLE edge
+    // and captures the accepted block; after it idle_s_q is low and state_q
+    // holds. IDLE is outside every D-W08-MCP window.
+    assign load_s_o = idle_s_q;
     assign commit_s_o = LOOKAHEAD ? commit_s_q : {4{commit_init || commit_round || commit_final}};
     assign final_s_o = LOOKAHEAD ? final_s_q : {4{commit_final}};
 

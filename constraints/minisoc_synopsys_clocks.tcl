@@ -186,13 +186,14 @@ proc minisoc_aes_multicycle {} {
     puts "AES_MULTICYCLE round=$round_cycles key=$key_cycles"
     # D-CP-MCP: the engine's precomputed counter step and completion values
     # load only in CORE_WAIT, at least two edges after their sources last
-    # changed (RTL assertions a_counter_held and a_precompute_held). Only the
-    # paths from those sources get two cycles; the load enables stay
-    # single-cycle.
+    # changed (RTL assertions a_counter_held and a_precompute_held).
+    # D-CP-R3: their load enables get two cycles too: CORE_WAIT lasts three
+    # cycles or more (a_wait_long), a late rise only skips the first load and
+    # on the fall D already equals Q.
     foreach {name sources n_sources targets n_targets} {
-        counter {engine/counter_q_reg*} 64
+        counter {engine/counter_q_reg* engine/ctrl/pre_ld_q_reg*} 66
             {engine/counter_low_next_q_reg* engine/counter_high_next_q_reg* engine/counter_low_ones_q_reg} 65
-        completion {engine/ctrl/completed_q_reg* engine/ctrl/num_blocks_q_reg*} 18
+        completion {engine/ctrl/completed_q_reg* engine/ctrl/num_blocks_q_reg* engine/ctrl/pre_q_reg} 19
             {engine/ctrl/completed_next_q_reg* engine/ctrl/last_block_q_reg} 10
     } {
         set from [get_cells -quiet $sources]
@@ -203,7 +204,7 @@ proc minisoc_aes_multicycle {} {
         set_multicycle_path 2 -setup -from $from -to $to
         set_multicycle_path 1 -hold -from $from -to $to
     }
-    puts "PRECOMPUTE_MULTICYCLE counter=2 completion=2"
+    puts "PRECOMPUTE_MULTICYCLE counter=2 completion=2 enables=2"
 }
 
 proc minisoc_create_clocks {pll_div ram_owners {pll_boundary_waveform 0}} {

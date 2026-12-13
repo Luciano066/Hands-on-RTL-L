@@ -18,6 +18,9 @@
 // - completed_next_q and last_block_q are loaded only in CORE_WAIT; their
 //   inputs change only in CHECK and on the last write, at least two edges
 //   before, so they get a two-cycle path (D-CP-MCP, asserted below).
+// - D-CP-R3: so do the paths from their load enables (pre_q, pre_ld_q):
+//   CORE_WAIT lasts at least three cycles, a late rise only skips the first
+//   load, and on the fall D already equals Q.
 // The D-CP1A copies (one per 32-bit slice) and the D-CP1C look-ahead are
 // loaded from the same next-phase terms as the flags.
 module minisoc_aes_engine_ctrl (
@@ -341,6 +344,12 @@ module minisoc_aes_engine_ctrl (
     a_precompute_held: assert property (@(posedge clk) disable iff (!rst_n)
         pre_q |-> $stable({completed_q, num_blocks_q}))
         else $fatal(1, "ENGINE CTRL: completed_q/num_blocks_q changed before a precompute load");
+    // D-CP-R3: the precompute enables also get two cycles. CORE_WAIT lasts
+    // at least three cycles, so a late rise only skips the first load; when
+    // they fall, D already equals Q (the sources are still held).
+    a_wait_long: assert property (@(posedge clk) disable iff (!rst_n)
+        $rose(in_wait_q) |-> ##1 in_wait_q ##1 in_wait_q)
+        else $fatal(1, "ENGINE CTRL: CORE_WAIT shorter than three cycles");
     a_status_next: assert property (@(posedge clk) disable iff (!rst_n)
         last_write_q |-> completed_next_q == completed_q + 9'd1 &&
                          last_block_q == ((completed_q + 9'd1) == num_blocks_q))
