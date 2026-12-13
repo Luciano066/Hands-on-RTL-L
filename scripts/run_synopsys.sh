@@ -62,6 +62,31 @@ case "${1:-}" in
     done
     exit "$failure"
     ;;
+  eco)
+    # D-CP-ECO: PrimeTime fixes its DRC violations in one scenario (/2, AES
+    # owner by default) and DC applies the changes. The eco.* folder holds
+    # the ECO netlist, DDC, SVF and reports: pass it as SYNTH_DIR to sta,
+    # equiv and timing-summary.
+    MINISOC_SYNTH_DIR=$(synthesis_dir "${2:-}")
+    export MINISOC_SYNTH_DIR
+    [[ -s "$MINISOC_SYNTH_DIR/minisoc_top.ddc" && -s "$MINISOC_SYNTH_DIR/minisoc_top.svf" ]] || {
+      echo 'Missing synthesis DDC or SVF.' >&2; exit 2; }
+    run_dir=$(mktemp -d "$MINISOC_SYNTH_DIR/eco.XXXXXXXX")
+    printf 'ECO: %s\n' "$run_dir"
+    mkdir "$run_dir/pt"
+    (
+      cd "$run_dir/pt"
+      export MINISOC_PLL_DIV=${MINISOC_ECO_DIV:-2} MINISOC_RAM_OWNER=${MINISOC_ECO_OWNER:-AES}
+      run_tool pt_shell pt_eco_drc.tcl MINISOC_PT_ECO_DONE eco.log
+    )
+    grep -E '^ECO_' "$run_dir/pt/eco.log"
+    cp "$MINISOC_SYNTH_DIR/minisoc_top.svf" "$run_dir/"
+    export MINISOC_ECO_CHANGES=$run_dir/pt/eco_changes.tcl
+    cd "$run_dir"
+    run_tool dc_shell dc_apply_eco.tcl MINISOC_DC_ECO_DONE synthesis.log
+    grep -E '^ECO_APPLIED' synthesis.log
+    printf 'ECO netlist: %s/minisoc_top.v\n' "$run_dir"
+    ;;
   equiv)
     MINISOC_SYNTH_DIR=$(synthesis_dir "${2:-}")
     export MINISOC_SYNTH_DIR
@@ -71,5 +96,5 @@ case "${1:-}" in
     cd "$run_dir"
     run_tool fm_shell fm_minisoc_top.tcl MINISOC_FM_PASS equivalence.log
     ;;
-  *) printf 'Usage: bash %s synth | sta SYNTH_DIR | equiv SYNTH_DIR\n' "$0" >&2; exit 2 ;;
+  *) printf 'Usage: bash %s synth | sta SYNTH_DIR | eco SYNTH_DIR | equiv SYNTH_DIR\n' "$0" >&2; exit 2 ;;
 esac

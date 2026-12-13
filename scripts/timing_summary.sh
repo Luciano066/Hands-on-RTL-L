@@ -19,7 +19,7 @@ log=$dir/synthesis.log
 if [[ -f $log ]]; then
   printf 'Erros no log: %s   Latches: %s\n' "$(grep -c '^Error' "$log")" \
     "$(grep -cE '\|[[:space:]]*Latch[[:space:]]*\|' "$log")"
-  grep -E '^(GATE_EXCEPTIONS|AES_MULTICYCLE|PRECOMPUTE_MULTICYCLE|OPERAND_MULTICYCLE|MULTI_VT|RAM_CLOCK_ICG|CLK_MARGIN|SYS_TARGET|REG_MERGE)' "$log"
+  grep -E '^(GATE_EXCEPTIONS|AES_MULTICYCLE|PRECOMPUTE_MULTICYCLE|OPERAND_MULTICYCLE|MULTI_VT|RAM_CLOCK_ICG|CLK_MARGIN|SYS_TARGET|REG_MERGE|ECO_SOURCE|ECO_APPLIED)' "$log"
 fi
 grep -m 1 'Number of cells' "$dir/reports/area.rpt" 2>/dev/null
 grep -m 1 'Total cell area' "$dir/reports/area.rpt" 2>/dev/null
@@ -33,7 +33,7 @@ fi
 
 titulo "PrimeTime: ${sta:-sem sta.* em $dir}"
 if [[ -n $sta ]]; then
-  printf '%-10s %8s %8s %8s %8s %8s %8s %8s %6s\n' cenario clk sys_clk mem_clk spi_sclk reset ram_pin hold viol
+  printf '%-10s %8s %8s %8s %8s %8s %8s %8s %6s %5s %5s\n' cenario clk sys_clk mem_clk spi_sclk reset ram_pin hold viol cap tran
   for d in "$sta"/div*; do
     c=${d##*/}
     if [[ -f $d/wns.rpt ]]; then
@@ -46,7 +46,12 @@ if [[ -n $sta ]]; then
       linha='(sem wns.rpt: rode com MINISOC_PT_EXTRA)'
     fi
     viol=$(awk '$1 == "NUM" { print $2; exit }' "$d/global_setup.rpt" 2>/dev/null)
-    printf '%-10s %s %6s\n' "$c" "$linha" "${viol:-0}"
+    # DRC do PT (item 3): violacoes de max_capacitance e max_transition.
+    drc=$(awk '/^[[:space:]]*(max_capacitance|max_transition)[[:space:]]*$/ { s = $1; next }
+               /^[[:space:]]*(max_delay|min_delay|recovery|removal|min_period|min_pulse_width|clock_gating|max_fanout|min_capacitance|min_transition)/ { s = ""; next }
+               /VIOLATED/ && s != "" { n[s]++ }
+               END { printf "%5d %5d", n["max_capacitance"], n["max_transition"] }' "$d/violations.rpt" 2>/dev/null)
+    printf '%-10s %s %6s %s\n' "$c" "$linha" "${viol:-0}" "$drc"
   done
   echo 'Baseline W08 sys_clk: /1 -1.362, /2 -0.862, /4 e /8 +0.068; reset /1 -0.335, demais +0.102;'
   echo '                      clk +0.040; hold +0.057; violacoes /1 2900, /2 895 (AES) e 893 (MEM).'
