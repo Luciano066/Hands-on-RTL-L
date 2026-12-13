@@ -41,6 +41,11 @@ proc synthesize_minisoc {} {
     minisoc_clock_groups
     # D-CP4: the RAM owner gates, fixed per scenario in PrimeTime.
     minisoc_gate_exceptions
+    # D-CP5: keep the two library clock gates of the RAM clock as instanced.
+    set icgs [get_cells -quiet {owner/mem_clock_gate/u_icg owner/aes_clock_gate/u_icg}]
+    if {[sizeof_collection $icgs] != 2} { error "RAM clock gates: expected 2, found [sizeof_collection $icgs]" }
+    set_dont_touch $icgs
+    puts "RAM_CLOCK_ICG [lsort -unique [get_attribute $icgs ref_name]] x[sizeof_collection $icgs]"
     set_boundary_optimization [get_cells {engine/core/datapath engine/core/key_exp/key_step}] false
     set_boundary_optimization [get_cells {owner pll ram}] false
     set_dont_touch [get_cells {pll ram}]

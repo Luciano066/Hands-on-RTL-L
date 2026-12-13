@@ -3,8 +3,11 @@
 
 // D26 (P19): functional clock handoff. Host quiesces external transactions
 // before requesting AES ownership but continues mem_clk until handoff.
-// A parked clock can stall a handoff. Clock cells and timing constraints
-// still need selection and verification for the implementation technology.
+// A parked clock can stall a handoff.
+// D-CP5: each clock source reaches the RAM through a latch-based integrated
+// clock gate (minisoc_clock_gate, the library ICG cell in synthesis), so
+// the RAM clock only ever carries whole pulses of its source; the two gated
+// clocks are ORed, and the handoff protocol never opens both gates.
 // D-W08-GLUE: with SELECT_FLOP=1, select_aes_i is the D input of the
 // controller's select flop and the owner registers its own copy of it, so
 // the state machine starts from a local flop. The default keeps the direct
@@ -129,7 +132,8 @@ module minisoc_mem_owner #(
     // Change a gate only while its clock goes low. The controller opens the
     // new gate after observing the old gate closed back in the clk domain.
     // Global reset is the exception: assertion closes both gates immediately
-    // and inhibits accesses. It makes no promise of finishing a RAM write.
+    // and inhibits accesses. It makes no promise of finishing a RAM write;
+    // a RAM clock pulse already high still ends with its source (ICG latch).
     always_ff @(negedge mem_clk or negedge mem_rst_n) begin
         if (!mem_rst_n) mem_gate_q <= 1'b0;
         else mem_gate_q <= mem_req_sync_q[1];
@@ -144,7 +148,10 @@ module minisoc_mem_owner #(
     assign aes_granted_o = own_aes_q;
     assign aes_parked_o = open_mem_q || own_mem_q || close_mem_q;
 
-    assign ram_clk_o = (mem_clk & mem_gate_q) | (sys_clk & aes_gate_q);
+    wire mem_ram_clk, aes_ram_clk;
+    minisoc_clock_gate mem_clock_gate (.clk_i(mem_clk), .en_i(mem_gate_q), .gclk_o(mem_ram_clk));
+    minisoc_clock_gate aes_clock_gate (.clk_i(sys_clk), .en_i(aes_gate_q), .gclk_o(aes_ram_clk));
+    assign ram_clk_o = mem_ram_clk | aes_ram_clk;
     // The data path follows the local gate. The control-domain grants are
     // acknowledgements and can lag opening or lead closing by several cycles.
     assign ram_en_o    = rst_n && (mem_gate_q || (aes_gate_q && aes_en_i));

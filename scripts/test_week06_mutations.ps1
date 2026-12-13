@@ -39,7 +39,7 @@ try {
         'RAM WRITE changed read output'
     Test-Mutation 'skip-close-ack' $owner minisoc_mem_owner_tb `
         'CLOSE_MEM: if (!mem_ack_sync_q[1]) begin' 'CLOSE_MEM: begin' 'RAM gates overlap' `
-        @('rtl/minisoc_spi/minisoc_reset_sync.sv', $memory)
+        @('rtl/minisoc_spi/minisoc_reset_sync.sv', 'rtl/minisoc_mem/minisoc_clock_gate.sv', $memory)
     Test-Mutation 'pll-bypass-glitch' $pll minisoc_pll_mock_tb `
         'if (!clk) passthrough_open = ' 'passthrough_open = ' 'truncated or extended high pulse'
     Test-Mutation 'ctr-concatenation' $engine minisoc_aes_top_tb `

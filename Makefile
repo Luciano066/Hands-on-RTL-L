@@ -106,7 +106,7 @@ $(foreach unit,dp key core,$(eval $(call AES_SYNTH,$(unit))))
 synth-aes: synth-aes-dp synth-aes-key synth-aes-core
 
 MEMORY_RTL := rtl/minisoc_mem/minisoc_memory.sv
-OWNERSHIP_RTL := rtl/minisoc_spi/minisoc_reset_sync.sv rtl/minisoc_mem/minisoc_mem_owner.sv
+OWNERSHIP_RTL := rtl/minisoc_spi/minisoc_reset_sync.sv rtl/minisoc_mem/minisoc_clock_gate.sv rtl/minisoc_mem/minisoc_mem_owner.sv
 PLL_RTL := rtl/minisoc_pll/minisoc_pll_mock.sv
 AES_ENGINE_RTL := $(AES_CORE_RTL) rtl/minisoc_aes/minisoc_aes_engine_ctrl.sv rtl/minisoc_aes/minisoc_aes_top.sv
 MINISOC_RTL := $(sort $(SPI_RTL) $(SPI_CDC_RTL) $(OWNERSHIP_RTL) $(MEMORY_RTL) $(PLL_RTL)) $(AES_ENGINE_RTL) rtl/minisoc_top.sv
