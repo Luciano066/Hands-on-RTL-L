@@ -1,6 +1,6 @@
 proc time_minisoc {} {
     source [file join $::env(MINISOC_PROJECT_ROOT) syn minisoc_synopsys_common.tcl]
-    set_app_var link_path [list * $cell_db]
+    set_app_var link_path [concat * $cell_dbs]
     read_verilog [file join $::env(MINISOC_SYNTH_DIR) minisoc_top.v]
     current_design $top
     if {![link_design $top]} { error {Could not link mapped MiniSoC} }

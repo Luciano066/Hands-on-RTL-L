@@ -6,7 +6,7 @@ proc verify_minisoc {} {
         set_app_var verification_timeout_limit $::env(MINISOC_FM_TIMEOUT)
     }
     set_svf [file join $synthesis minisoc_top.svf]
-    read_db -technology_library $cell_db
+    foreach db $cell_dbs { read_db -technology_library $db }
 
     # Compare the digital system across the same PLL and RAM boundaries used
     # by DC: both modules are read as port-only black boxes on the RTL side.

@@ -1,8 +1,12 @@
 proc synthesize_minisoc {} {
     source [file join $::env(MINISOC_PROJECT_ROOT) syn minisoc_synopsys_common.tcl]
-    set_app_var search_path [list . [file dirname $cell_db]]
+    set search [list .]
+    foreach db $cell_dbs { lappend search [file dirname $db] }
+    set_app_var search_path $search
+    # D-CP-VT: the first compile maps to RVT only; LVT joins the target
+    # library for an incremental pass that fixes the remaining violations.
     set_app_var target_library [list $cell_db]
-    set_app_var link_library [list * $cell_db]
+    set_app_var link_library [concat * $cell_dbs]
     # W08: PLL mock and RAM are black boxes (integration model / macro slot).
     set_app_var hdlin_sv_interface_only_modules {minisoc_pll_mock minisoc_memory}
     # W08: time recovery/removal so DC buffers asynchronous reset nets.
@@ -83,7 +87,16 @@ proc synthesize_minisoc {} {
         puts "COMPILE: compile_ultra $options"
         compile_ultra {*}$options
     }
+    if {$lvt_db ne ""} {
+        set_app_var target_library $cell_dbs
+        puts "COMPILE: compile_ultra -incremental (RVT + LVT)"
+        compile_ultra -incremental
+    }
     change_names -rules verilog -hierarchy
+    # D-CP-VT: how many leaf cells the incremental pass moved to LVT.
+    set leaf [get_cells -hierarchical -quiet -filter "is_hierarchical == false"]
+    set lvt_cells [filter_collection $leaf "ref_name =~ *_LVT"]
+    puts "MULTI_VT lvt=[sizeof_collection $lvt_cells] leaf_cells=[sizeof_collection $leaf] lvt_library=[expr {$lvt_db ne {} ? {on} : {off}}]"
     minisoc_single [get_pins -quiet pll/sys_clk] {mapped PLL output}
     minisoc_single [get_pins -quiet owner/ram_clk_o] {mapped RAM clock output}
     redirect -file reports/check_design.rpt {check_design}

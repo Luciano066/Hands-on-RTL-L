@@ -4,6 +4,9 @@ set -euo pipefail
 root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 export MINISOC_PROJECT_ROOT=$root
 export MINISOC_CELL_DB=${MINISOC_CELL_DB:-${MINISOC_PDK:-/Tools/PDK/SAED32/EDK_Digital}/lib/stdcell_rvt/db_nldm/saed32rvt_tt1p05v25c.db}
+# D-CP-VT: second threshold library (LVT) for the critical paths. An empty
+# value (MINISOC_CELL_DB_LVT=) runs the RVT-only flow of Week 8.
+export MINISOC_CELL_DB_LVT=${MINISOC_CELL_DB_LVT-${MINISOC_PDK:-/Tools/PDK/SAED32/EDK_Digital}/lib/stdcell_lvt/db_nldm/saed32lvt_tt1p05v25c.db}
 export MINISOC_RTL_FILES
 MINISOC_RTL_FILES=$(make --no-print-directory -s -C "$root" list-minisoc-rtl)
 work_base=${MINISOC_SYNOPSYS_OUT:-$root/build/synopsys/minisoc_top}
