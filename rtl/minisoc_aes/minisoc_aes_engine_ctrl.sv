@@ -350,6 +350,10 @@ module minisoc_aes_engine_ctrl (
     a_wait_long: assert property (@(posedge clk) disable iff (!rst_n)
         $rose(in_wait_q) |-> ##1 in_wait_q ##1 in_wait_q)
         else $fatal(1, "ENGINE CTRL: CORE_WAIT shorter than three cycles");
+    // D-CP-OP: WRITE_BACK lasts at least three cycles (it always takes four).
+    a_write_long: assert property (@(posedge clk) disable iff (!rst_n)
+        $rose(in_write_q) |-> ##1 in_write_q ##1 in_write_q)
+        else $fatal(1, "ENGINE CTRL: WRITE_BACK shorter than three cycles");
     a_status_next: assert property (@(posedge clk) disable iff (!rst_n)
         last_write_q |-> completed_next_q == completed_q + 9'd1 &&
                          last_block_q == ((completed_q + 9'd1) == num_blocks_q))

@@ -205,6 +205,39 @@ proc minisoc_aes_multicycle {} {
         set_multicycle_path 1 -hold -from $from -to $to
     }
     puts "PRECOMPUTE_MULTICYCLE counter=2 completion=2 enables=2"
+    # D-CP-OP: operands that stop well before the one load that matters.
+    # - state: the core keeps the block of its acceptance edge; the mode
+    #   selects, chaining_q and counter_q stop at least 9 edges before it
+    #   (input_block_q, loaded on the edge before, stays single-cycle).
+    # - result: write_block_q keeps the load of the core_done cycle; the
+    #   selects, chaining_q and input_block_q stop long before (core_data_o
+    #   stays single-cycle).
+    # - feedback: chaining_q loads in all four WRITE_BACK cycles from
+    #   input_block_q or core data_o, which stopped at least two edges before
+    #   the first one; a late enable rise skips a load and its fall reloads
+    #   the same value.
+    # RTL assertions a_state_operands_held, a_result_operands_held,
+    # a_feedback_held and a_write_long check each case.
+    foreach {name sources n_sources targets n_targets} {
+        state {engine/ctrl/input_in_s_q_reg* engine/ctrl/chain_in_s_q_reg* engine/ctrl/ctr_in_s_q_reg*
+               engine/chaining_q_reg* engine/counter_q_reg*} 202
+            {engine/core/state_q_reg*} 128
+        result {engine/ctrl/cbc_dec_s_q_reg* engine/ctrl/ctr_out_s_q_reg*
+                engine/chaining_q_reg* engine/input_block_q_reg*} 264
+            {engine/write_block_q_reg*} 128
+        feedback {engine/ctrl/fb_dec_ld_q_reg* engine/ctrl/fb_enc_ld_q_reg*
+                  engine/input_block_q_reg* engine/core/data_o_reg*} 264
+            {engine/chaining_q_reg*} 128
+    } {
+        set from [get_cells -quiet $sources]
+        set to [get_cells -quiet $targets]
+        if {[sizeof_collection $from] != $n_sources || [sizeof_collection $to] != $n_targets} {
+            error "Operand $name multicycle: expected $n_sources/$n_targets flops, found [sizeof_collection $from]/[sizeof_collection $to]"
+        }
+        set_multicycle_path 2 -setup -from $from -to $to
+        set_multicycle_path 1 -hold -from $from -to $to
+    }
+    puts "OPERAND_MULTICYCLE state=2 result=2 feedback=2"
 }
 
 proc minisoc_create_clocks {pll_div ram_owners {pll_boundary_waveform 0}} {

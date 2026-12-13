@@ -22,6 +22,13 @@ proc time_minisoc {} {
         } else {
             puts "GATE_CASE $gate Q=$active QN=unused"
         }
+        # D-CP5: a constant does not cross the latch inside the ICG either.
+        # The closed gate's output is 0, so its source clock stops there and
+        # is not timed against the other clock at the RAM clock OR.
+        if {!$active} {
+            set_case_analysis 0 [minisoc_single [get_pins -quiet owner/${gate}_clock_gate/u_icg/GCLK] "$gate clock gate output"]
+            puts "GATE_CASE $gate GCLK=0"
+        }
     }
     minisoc_create_clocks $div [list $owner] 1
 

@@ -19,7 +19,7 @@ log=$dir/synthesis.log
 if [[ -f $log ]]; then
   printf 'Erros no log: %s   Latches: %s\n' "$(grep -c '^Error' "$log")" \
     "$(grep -cE '\|[[:space:]]*Latch[[:space:]]*\|' "$log")"
-  grep -E '^(GATE_EXCEPTIONS|AES_MULTICYCLE|PRECOMPUTE_MULTICYCLE|MULTI_VT|RAM_CLOCK_ICG|CLK_MARGIN|REG_MERGE)' "$log"
+  grep -E '^(GATE_EXCEPTIONS|AES_MULTICYCLE|PRECOMPUTE_MULTICYCLE|OPERAND_MULTICYCLE|MULTI_VT|RAM_CLOCK_ICG|CLK_MARGIN|REG_MERGE)' "$log"
 fi
 grep -m 1 'Number of cells' "$dir/reports/area.rpt" 2>/dev/null
 grep -m 1 'Total cell area' "$dir/reports/area.rpt" 2>/dev/null

@@ -37,6 +37,9 @@
 //   the enable and select copies) lives in minisoc_aes_engine_ctrl, a small
 //   hierarchy with its own wire-load model. This module keeps the 128-bit
 //   data flops, the 64-bit counter and the core.
+// D-CP-OP: the operands of the core input (except input_block_q), of the
+//   result and of the CBC feedback stop at least two edges before the load
+//   that matters, and get a two-cycle path (asserted below).
 // D-CP-MCP: the counter step and carry values are loaded only in CORE_WAIT
 //   (precompute copies), when counter_q has not changed for many cycles, and
 //   get a two-cycle path from counter_q (asserted below).
@@ -161,6 +164,21 @@ module minisoc_aes_top (
     a_carry_next: assert property (@(posedge clk) disable iff (!rst_n)
         counter_carry |-> counter_high_next_q == counter_q[63:32] + 32'd1)
         else $fatal(1, "ENGINE: stale precomputed counter carry");
+    // D-CP-OP: the operands with a two-cycle path did not change on the edge
+    // before the load that matters: the core acceptance (state), the
+    // core_done cycle (result) and every WRITE_BACK load of chaining_q plus
+    // the cycle after it (feedback).
+    a_state_operands_held: assert property (@(posedge clk) disable iff (!rst_n)
+        core_start && !core_busy |->
+            $stable({chaining_q, counter_q, input_in_s, chain_in_s, ctr_in_s}))
+        else $fatal(1, "ENGINE: a core operand changed before acceptance");
+    a_result_operands_held: assert property (@(posedge clk) disable iff (!rst_n)
+        core_done |-> $stable({chaining_q, input_block_q, cbc_dec_s, ctr_out_s}))
+        else $fatal(1, "ENGINE: a result operand changed before core_done");
+    a_feedback_held: assert property (@(posedge clk) disable iff (!rst_n)
+        (|{fb_dec_ld, fb_enc_ld}) || $past(|{fb_dec_ld, fb_enc_ld}) |->
+            $stable({input_block_q, core_data_o}))
+        else $fatal(1, "ENGINE: a chaining feedback source changed around WRITE_BACK");
     // synopsys translate_on
 endmodule
 

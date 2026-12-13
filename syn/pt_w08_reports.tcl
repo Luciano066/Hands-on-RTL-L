@@ -30,6 +30,9 @@ redirect -file familias.rpt {
         engine_controle {engine/ctrl/*_reg*/D}
         core {engine/core/state_q_reg*/D engine/core/data_o_reg*/D engine/core/ctrl/*_reg*/D engine/core/key_exp/*_reg*/D}
         ram_entrada {ram/en_i ram/wr_en_i ram/addr_i* ram/data_i*}
+        reg_chaining {engine/chaining_q_reg*/D}
+        reg_write_block {engine/write_block_q_reg*/D}
+        reg_state {engine/core/state_q_reg*/D}
     } {
         set pins [get_pins -quiet $patterns]
         puts "### FAMILIA $name pinos=[sizeof_collection $pins]"
