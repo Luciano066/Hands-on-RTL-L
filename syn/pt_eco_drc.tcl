@@ -13,7 +13,7 @@ proc minisoc_drc_counts {} {
 }
 
 proc minisoc_worst {group} {
-    set path [get_timing_paths -quiet -group $group -delay_type max -max_paths 1]
+    set path [get_timing_paths -group $group -delay_type max -max_paths 1]
     if {![sizeof_collection $path]} { return none }
     return [format %.3f [get_attribute $path slack]]
 }
