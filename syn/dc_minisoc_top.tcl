@@ -30,8 +30,18 @@ proc synthesize_minisoc {} {
     source [file join $project_root constraints minisoc_synopsys_clocks.tcl]
 
     set_units -time ns
-    minisoc_create_clocks 1 {MEM AES}
-    # Tightest RAM case: AES owner at /1 (sys_clk = 0.5 ns).
+    # D-CP-DIV: DC optimizes sys_clk for the fastest divisor this flow can
+    # close (/2 by default; MINISOC_DC_SYS_DIV=1 restores the Week 8 target).
+    # At /1 even a flop driving 16 load muxes misses 0.5 ns under the wire
+    # load model, so aiming there only spreads LVT cells (leakage) over paths
+    # that cannot close. PrimeTime still signs off /1, /2, /4 and /8.
+    set dc_div 2
+    if {[info exists ::env(MINISOC_DC_SYS_DIV)] && $::env(MINISOC_DC_SYS_DIV) ne ""} {
+        set dc_div $::env(MINISOC_DC_SYS_DIV)
+    }
+    minisoc_create_clocks $dc_div {MEM AES}
+    # Tightest RAM case: AES owner at /1 (sys_clk = 0.5 ns), whatever the
+    # sys_clk target above.
     minisoc_ram_budget 0.5
     # D-W08-MCP: AES round and key step get AES_*_CYCLES sys_clk cycles.
     # Keep their output pins, which anchor the exception, as real boundaries.
@@ -62,6 +72,10 @@ proc synthesize_minisoc {} {
     # 50 ps past zero slack; PrimeTime signs off without this uncertainty.
     set_clock_uncertainty -setup 0.05 [get_clocks clk]
     puts "CLK_MARGIN setup=0.05 (DC only)"
+    # D-CP-DIV: the same 50 ps synthesis margin on sys_clk, so the /2 result
+    # keeps some slack in PrimeTime.
+    set_clock_uncertainty -setup 0.05 [get_clocks sys_clk]
+    puts "SYS_TARGET div=$dc_div period=[expr {0.5 * $dc_div}] margin=0.05 (DC only)"
     # D-W08-FANOUT: keep the RTL copies of the wide-enable flops (mailbox
     # load_q, SPI freeze_q); register merging would fold them back into one.
     if {[catch {set_app_var compile_enable_register_merging false} message]} {
