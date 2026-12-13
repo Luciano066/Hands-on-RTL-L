@@ -19,6 +19,16 @@
 // stage_last is true only inside a window, initial_q marks INIT_ARK and
 // final_q marks FINAL_ROUND, so they select the commit. Assertions below
 // check every copy.
+//
+// Correction plan of the Week 8 report:
+// D-CP1A: the 128-bit loads of state_q and data_o take their enables from
+// flop copies per 32-bit slice (slice s = bits [32*s +: 32]): idle_s_q
+// copies idle_q and gates start_i; for ROUND_CYCLES >= 3, commit_s_q
+// copies stage_last_q (every window end commits) and final_s_q is
+// commit_final one cycle ahead (final_q does not change inside a window).
+// D-CP2: the control flops are reset from a local release flop, released
+// one edge after rst_n rises; key_exp receives the raw rst_n and releases
+// its own branch on the same edge.
 module minisoc_aes_core #(
     parameter int ROUND_CYCLES = aes_transforms_pkg::AES_ROUND_CYCLES,
     parameter int KEY_CYCLES = aes_transforms_pkg::AES_KEY_CYCLES
@@ -34,6 +44,8 @@ module minisoc_aes_core #(
     output logic [127:0] data_o
 );
     localparam int SW = (ROUND_CYCLES > 1) ? $clog2(ROUND_CYCLES) : 1;
+    // D-CP1A: the commit look-ahead needs windows of three cycles or more.
+    localparam bit LOOKAHEAD = ROUND_CYCLES >= 3;
 
     typedef enum logic [2:0] {IDLE, WAIT_KEYS, INIT_ARK, ROUND, FINAL_ROUND} phase_t;
     phase_t phase_q;
@@ -42,6 +54,14 @@ module minisoc_aes_core #(
     logic [SW-1:0] stage_q;
     logic decrypt_q, initial_q, final_q, idle_q, stage_last_q;
     logic key_start, keys_busy, keys_done, keys_valid;
+    logic [3:0] idle_s_q, commit_s_q, final_s_q;
+    logic rst_q;
+
+    // D-CP2: reset branch of the core control flops.
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) rst_q <= 1'b0;
+        else rst_q <= 1'b1;
+    end
 
     wire keys_ready = keys_done && keys_valid && !keys_busy;
     wire stage_last = (ROUND_CYCLES >= 3) ? stage_last_q
@@ -54,6 +74,13 @@ module minisoc_aes_core #(
                                             : (stage_last && !initial_q && !final_q);
     wire commit_final = (ROUND_CYCLES == 1) ? (phase_q == FINAL_ROUND)
                                             : (final_q && stage_last);
+    // Next cycle closes a window (meaningful for ROUND_CYCLES >= 3).
+    wire stage_next_last = (stage_q == SW'(ROUND_CYCLES - 2));
+    // D-CP1A: slice enables.
+    wire [3:0] load_s = idle_s_q & {4{start_i}};
+    wire [3:0] commit_s = LOOKAHEAD ? commit_s_q
+                                    : {4{commit_init || commit_round || commit_final}};
+    wire [3:0] final_s = LOOKAHEAD ? final_s_q : {4{commit_final}};
 
     assign busy_o = !idle_q;
     assign key_start = start_i && idle_q;
@@ -72,9 +99,9 @@ module minisoc_aes_core #(
         .state_o(round_result)
     );
 
-    // Control flops: asynchronous reset. Only these load the engine reset tree.
-    always_ff @(posedge clk or negedge rst_n) begin
-        if (!rst_n) begin
+    // Control flops: asynchronous reset from the core branch (D-CP2).
+    always_ff @(posedge clk or negedge rst_q) begin
+        if (!rst_q) begin
             phase_q <= IDLE;
             round_q <= 0;
             stage_q <= 0;
@@ -84,12 +111,18 @@ module minisoc_aes_core #(
             done_o <= 0;
             idle_q <= 1;
             stage_last_q <= 0;
+            idle_s_q <= '1;
+            commit_s_q <= '0;
+            final_s_q <= '0;
         end else begin
             done_o <= 0;
-            stage_last_q <= (stage_q == SW'(ROUND_CYCLES - 2));
+            stage_last_q <= stage_next_last;
+            commit_s_q <= {4{stage_next_last}};
+            final_s_q <= {4{final_q && stage_next_last}};
             case (phase_q)
                 IDLE: if (start_i) begin
                     idle_q <= 0;
+                    idle_s_q <= '0;
                     decrypt_q <= decrypt_i;
                     round_q <= decrypt_i ? 4'd10 : 4'd0;
                     initial_q <= 1'b1;
@@ -128,10 +161,12 @@ module minisoc_aes_core #(
                     stage_q <= 0;
                     phase_q <= IDLE;
                     idle_q <= 1;
+                    idle_s_q <= '1;
                 end else stage_q <= stage_q + 1'b1;
                 default: begin
                     phase_q <= IDLE;
                     idle_q <= 1;
+                    idle_s_q <= '1;
                 end
             endcase
         end
@@ -140,12 +175,14 @@ module minisoc_aes_core #(
     // Data flops: no reset. state_q is loaded on acceptance before any use;
     // data_o is meaningful only when done_o pulses (D-W08-RST).
     always_ff @(posedge clk) begin
-        // Key expansion captures key_i on this same edge. A load while in
-        // reset is harmless: the next acceptance reloads state_q.
-        if (idle_q && start_i) state_q <= data_i;
-        else if (commit_init || commit_round || commit_final) state_q <= round_result;
-        // Publish the NEW final result, never the preceding State.
-        if (commit_final) data_o <= round_result;
+        for (int s = 0; s < 4; s++) begin
+            // Key expansion captures key_i on this same edge. A load while in
+            // reset is harmless: the next acceptance reloads state_q.
+            if (load_s[s]) state_q[32*s +: 32] <= data_i[32*s +: 32];
+            else if (commit_s[s]) state_q[32*s +: 32] <= round_result[32*s +: 32];
+            // Publish the NEW final result, never the preceding State.
+            if (final_s[s]) data_o[32*s +: 32] <= round_result[32*s +: 32];
+        end
     end
 
     // synopsys translate_off
@@ -170,6 +207,11 @@ module minisoc_aes_core #(
                              : (phase_q == INIT_ARK && stage_last),
          phase_q == ROUND && stage_last, phase_q == FINAL_ROUND && stage_last})
         else $fatal(1, "CORE: commit selection differs from phase_q");
+    // D-CP1A: every slice copy equals the enable it replaces.
+    a_slice_copies: assert property (@(posedge clk) disable iff (!rst_n)
+        idle_s_q == {4{idle_q}} &&
+        (!LOOKAHEAD || (commit_s_q == {4{stage_last}} && final_s_q == {4{commit_final}})))
+        else $fatal(1, "CORE: a slice enable copy differs from its enable");
     // synopsys translate_on
 endmodule
 

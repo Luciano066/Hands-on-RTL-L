@@ -30,6 +30,9 @@ module minisoc_aes_top_tb;
     // (36 per block when both stage counts are 1).
     localparam int BLOCK_LAT = 10 * aes_transforms_pkg::AES_KEY_CYCLES +
                                11 * aes_transforms_pkg::AES_ROUND_CYCLES + 15;
+    // D-CP1A: one CHECK cycle per operation, between acceptance and the
+    // first RAM read or the ERROR status.
+    localparam int OP_LAT = 1;
     bit track_ram = 0;
 
     minisoc_aes_top dut (.*);
@@ -132,7 +135,7 @@ module minisoc_aes_top_tb;
             if (stalled_cycles != 0) status_ready_i = 0;
         end
         check(!status_valid_o && cfg_ready_o, "terminal consumption returns to idle");
-        check(cycle - cfg_cycle == (BLOCK_LAT + stalled_cycles) * count,
+        check(cycle - cfg_cycle == OP_LAT + (BLOCK_LAT + stalled_cycles) * count,
               "fixed per-block latency and status stall accounting");
         check_result(count);
         if (count == 1) latency_one = cycle - cfg_cycle;
@@ -175,6 +178,10 @@ module minisoc_aes_top_tb;
     task automatic run_invalid(input logic [31:0] count, input logic [2:0] mode);
         load_word_patterns();
         launch(NIST_KEY, CBC_IV, 0, count, mode, 0);
+        repeat (OP_LAT) begin
+            check(!status_valid_o && !mem_en_o && !cfg_ready_o, "configuration check cycle");
+            @(negedge clk);
+        end
         check(status_valid_o && status_o === 12'h004, "single terminal error for invalid configuration");
         repeat (3) begin
             @(negedge clk);
