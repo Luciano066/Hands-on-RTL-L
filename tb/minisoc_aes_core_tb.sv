@@ -14,9 +14,13 @@ module minisoc_aes_core_tb;
     logic [127:0] cipher [0:4];
     logic [127:0] key_values [0:4];
     int checks = 0, completed = 0, cycle = 0;
-    // D-W08-MCP: latency follows the cycles per window (21 when both are 1).
+    // D-W08-MCP: latency follows the cycles per window. D-CP-R9: start_i is
+    // registered and accepted on the next edge; data_i is captured three
+    // edges and key_i HOLD edges after the start sample; six edges in all
+    // beyond the windows (176 cycles with 10 per round and 6 per key step).
     localparam int KEY_LAT = 10 * aes_transforms_pkg::AES_KEY_CYCLES;
-    localparam int LAT = KEY_LAT + 11 * aes_transforms_pkg::AES_ROUND_CYCLES;
+    localparam int HOLD = 5;
+    localparam int LAT = KEY_LAT + 11 * aes_transforms_pkg::AES_ROUND_CYCLES + 6;
     always @(posedge clk) cycle++;
 
     minisoc_aes_core dut (.*);
@@ -50,7 +54,8 @@ module minisoc_aes_core_tb;
         decrypt_i = inverse_mode;
         start_i = 1;
         tick();
-        check({busy_o, done_o} === 2'b10, "accepted only when idle; done cleared");
+        // D-CP-R9: start sampled here; BUSY rises on the next edge.
+        check({busy_o, done_o} === 2'b00, "start sampled; done cleared");
         check(data_o === previous_result, "acceptance retains prior result");
     endtask
 
@@ -63,9 +68,12 @@ module minisoc_aes_core_tb;
         accepted_cycle = cycle;
         for (int n = 1; n <= LAT; n++) begin
             @(negedge clk);
-            // Inputs and direction are deliberately changed after capture.
-            key_i = ~key_values[vector_index];
-            data_i = 128'h0123456789abcdef0123456789abcdef ^ 128'(n);
+            // Inputs and direction are deliberately changed after capture
+            // (direction with start_i, data and key HOLD edges later).
+            if (n > HOLD) begin
+                key_i = ~key_values[vector_index];
+                data_i = 128'h0123456789abcdef0123456789abcdef ^ 128'(n);
+            end
             decrypt_i = !inverse_mode;
             start_i = (n == 1 || n == KEY_LAT || n == KEY_LAT + 1 || n == KEY_LAT + 2 ||
                        n == LAT - 1 || n == LAT);
@@ -110,7 +118,7 @@ module minisoc_aes_core_tb;
         cipher[4] = 128'h69c4e0d86a7b0430d8cdb78070b4c55a;
 
         reset_now();
-        // Consecutive operations: next acceptance on the first idle edge E<LAT+1>.
+        // Consecutive operations: next start sample on the first idle edge E<LAT+1>.
         for (int n = 0; n < 5; n++) begin
             run_case(n, 0);
             run_case(n, 1);

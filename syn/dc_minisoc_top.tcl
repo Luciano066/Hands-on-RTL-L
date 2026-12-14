@@ -30,20 +30,18 @@ proc synthesize_minisoc {} {
     source [file join $project_root constraints minisoc_synopsys_clocks.tcl]
 
     set_units -time ns
-    # D-CP-DIV: DC optimizes sys_clk for the fastest divisor this flow can
-    # close (/2 by default; MINISOC_DC_SYS_DIV=1 restores the Week 8 target).
-    # At /1 even a flop driving 16 load muxes misses 0.5 ns under the wire
-    # load model, so aiming there only spreads LVT cells (leakage) over paths
-    # that cannot close. PrimeTime still signs off /1, /2, /4 and /8.
-    set dc_div 2
+    # D-CP-DIV: DC optimizes sys_clk for one divisor (MINISOC_DC_SYS_DIV,
+    # default /1, the Week 8 target); PrimeTime signs off /1, /2, /4 and /8.
+    # D-CP-R9: with the engine, core and key expansion split into small
+    # hierarchies (flop to flop between them), /1 is the target again; the
+    # /2 default of round 8 stays one variable away.
+    set dc_div 1
     if {[info exists ::env(MINISOC_DC_SYS_DIV)] && $::env(MINISOC_DC_SYS_DIV) ne ""} {
         set dc_div $::env(MINISOC_DC_SYS_DIV)
     }
     minisoc_create_clocks $dc_div {MEM AES}
-    # RAM budget of the AES owner at the same sys_clk target (D-CP-DIV): the
-    # /1 window (0.3 ns from the RAM output) cannot close either, and as the
-    # worst sys_clk path it stalled the optimization of the real /2 paths.
-    # PrimeTime checks the window of each divisor.
+    # RAM budget of the AES owner at the same sys_clk target (D-CP-DIV); the
+    # read data gets two periods (D-CP-R9). PrimeTime checks each divisor.
     minisoc_ram_budget [expr {0.5 * $dc_div}]
     # D-W08-MCP: AES round and key step get AES_*_CYCLES sys_clk cycles.
     # Keep their output pins, which anchor the exception, as real boundaries.
@@ -74,7 +72,7 @@ proc synthesize_minisoc {} {
     # 50 ps past zero slack; PrimeTime signs off without this uncertainty.
     set_clock_uncertainty -setup 0.05 [get_clocks clk]
     puts "CLK_MARGIN setup=0.05 (DC only)"
-    # D-CP-DIV: the same 50 ps synthesis margin on sys_clk, so the /2 result
+    # D-CP-DIV: the same 50 ps synthesis margin on sys_clk, so the result
     # keeps some slack in PrimeTime.
     set_clock_uncertainty -setup 0.05 [get_clocks sys_clk]
     puts "SYS_TARGET div=$dc_div period=[expr {0.5 * $dc_div}] margin=0.05 (DC only)"

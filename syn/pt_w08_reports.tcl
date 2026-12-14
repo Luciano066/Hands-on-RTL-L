@@ -26,13 +26,16 @@ redirect -file familias.rpt {
         spi_controle {spi/cfg_valid_o_reg/D spi/status_q_reg*/D spi/command_reject_o_reg/D spi/count_ok_q_reg/D spi/*_control_q_reg*/D spi/act_*_reg*/D spi/status_valid_q_reg/D spi/read_wait_q_reg/D spi/response_pending_q_reg/D}
         spi_dados {spi/cfg_o_reg*/D spi/words_q_reg*/D spi/response_q_reg*/D spi/read_*_q_reg*/D spi/status_in_q_reg*/D}
         mailbox {cdc/config_box/*_reg*/D cdc/status_box/*_reg*/D}
-        engine_dados {engine/write_block_q_reg*/D engine/chaining_q_reg*/D engine/input_block_q_reg*/D engine/key_q_reg*/D engine/counter_q_reg*/D engine/counter_*_next_q_reg*/D engine/counter_low_ones_q_reg/D}
+        engine_dados {engine/blk*/*_reg*/D engine/ctr/*_reg*/D}
         engine_controle {engine/ctrl/*_reg*/D}
-        core {engine/core/state_q_reg*/D engine/core/data_o_reg*/D engine/core/ctrl/*_reg*/D engine/core/key_exp/*_reg*/D}
+        core {engine/core/st*/*_reg*/D engine/core/ctrl/*_reg*/D}
+        key_exp {engine/core/key_exp/kctrl/*_reg*/D engine/core/key_exp/ks*/*_reg*/D}
         ram_entrada {ram/en_i ram/wr_en_i ram/addr_i* ram/data_i*}
-        reg_chaining {engine/chaining_q_reg*/D}
-        reg_write_block {engine/write_block_q_reg*/D}
-        reg_state {engine/core/state_q_reg*/D}
+        reg_chaining {engine/blk*/chain_q_reg*/D}
+        reg_write_block {engine/blk*/write_q_reg*/D}
+        reg_input {engine/blk*/input_q_reg*/D}
+        reg_state {engine/core/st*/state_q_reg*/D}
+        reg_key_bank {engine/core/key_exp/ks*/bank*_reg*/D}
     } {
         set pins [get_pins -quiet $patterns]
         puts "### FAMILIA $name pinos=[sizeof_collection $pins]"

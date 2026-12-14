@@ -26,10 +26,11 @@ module minisoc_aes_top_tb;
     logic [127:0] expected [0:255];
     int checks = 0, cycle, consumed = 0, rejected = 0, aborted = 0;
     int reads, writes, cfg_cycle, latency_one, latency_256;
-    // D-W08-MCP: core latency plus 15 cycles of RAM/handshake per block
-    // (36 per block when both stage counts are 1).
+    // D-W08-MCP / D-CP-R9: core latency (10*KEY + 11*ROUND + 6) plus 19
+    // cycles of RAM, handshakes, result load, writes and status per block
+    // (195 per block with 10 cycles per round and 6 per key step).
     localparam int BLOCK_LAT = 10 * aes_transforms_pkg::AES_KEY_CYCLES +
-                               11 * aes_transforms_pkg::AES_ROUND_CYCLES + 15;
+                               11 * aes_transforms_pkg::AES_ROUND_CYCLES + 25;
     // D-CP1A: one CHECK cycle per operation, between acceptance and the
     // first RAM read or the ERROR status.
     localparam int OP_LAT = 1;
@@ -90,11 +91,19 @@ module minisoc_aes_top_tb;
         input logic [2:0] mode,
         input bit decrypt
     );
+        int waited;
         @(negedge clk);
-        check(cfg_ready_o === 1'b1, "engine idle for command");
+        check(cfg_ready_o === 1'b0, "READY only answers a held VALID");
         track_ram = 1;
         cfg_i = {key, iv, counter, count, mode, decrypt};
         cfg_valid_i = 1;
+        // D-CP-R9: standard valid/ready; VALID and data held until READY.
+        waited = 0;
+        do begin
+            @(negedge clk);
+            waited++;
+        end while (cfg_ready_o !== 1'b1 && waited < 16);
+        check(cfg_ready_o === 1'b1, "READY within 16 cycles of VALID");
         @(negedge clk);
         cfg_cycle = cycle;
         cfg_valid_i = 0;
@@ -134,7 +143,9 @@ module minisoc_aes_top_tb;
             @(negedge clk);
             if (stalled_cycles != 0) status_ready_i = 0;
         end
-        check(!status_valid_o && cfg_ready_o, "terminal consumption returns to idle");
+        // D-CP-R9: the cycle after the status is read (ACK) returns to IDLE.
+        @(negedge clk);
+        check(!status_valid_o && !mem_en_o && !cfg_ready_o, "terminal consumption returns to idle");
         check(cycle - cfg_cycle == OP_LAT + (BLOCK_LAT + stalled_cycles) * count,
               "fixed per-block latency and status stall accounting");
         check_result(count);
@@ -191,7 +202,8 @@ module minisoc_aes_top_tb;
         status_ready_i = 1;
         @(negedge clk);
         status_ready_i = 0;
-        check(cfg_ready_o && !status_valid_o && reads == 0 && writes == 0, "reject and recover");
+        check(!cfg_ready_o && !status_valid_o && !mem_en_o && reads == 0 && writes == 0,
+              "reject and recover");
         check_result(0);
         track_ram = 0;
         rejected++;
@@ -220,7 +232,7 @@ module minisoc_aes_top_tb;
         @(negedge clk); rst_n = 1;
         repeat (40) begin
             @(negedge clk);
-            check(cfg_ready_o && !status_valid_o && !mem_en_o, "no ghost status or writes after reset");
+            check(!cfg_ready_o && !status_valid_o && !mem_en_o, "no ghost status or writes after reset");
         end
         for (int word_index = 0; word_index < 4; word_index++) begin
             if (word_index < completed_writes)

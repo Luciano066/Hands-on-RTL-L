@@ -18,6 +18,14 @@ proc minisoc_ram_budget {period} {
     }
     set_max_delay [expr {$period - $tsu}] -to $ins
     set_max_delay [expr {$period - $tcq}] -from $outs
+    # D-CP-R9: the engine captures a read word two edges after the read
+    # (blk0/input_q); the RAM holds data_o until the next read, which comes
+    # no earlier than that same edge (RTL assertion a_ram_held).
+    set capture [get_cells -quiet engine/blk0/input_q_reg*]
+    if {[sizeof_collection $capture] != 32} {
+        error "RAM read capture flops: expected 32, found [sizeof_collection $capture]"
+    }
+    set_max_delay [expr {2 * $period - $tcq}] -from $outs -to $capture
     # The external memory host reaches the RAM only through the owner mux
     # while mem_clk clocks it: its port paths always get the mem_clk budget
     # (more specific than the -to/-from budgets above).
@@ -25,7 +33,7 @@ proc minisoc_ram_budget {period} {
     set mem_ins [get_ports {mem_i_data* mem_i_wr_en mem_i_addr*}]
     set_max_delay [expr {$mem_period - $tsu}] -from $mem_ins -to $ins
     set_max_delay [expr {$mem_period - $tcq}] -from $outs -to [get_ports mem_o_data*]
-    puts "RAM_BUDGET period=$period tsu=$tsu tcq=$tcq mem_port_period=$mem_period"
+    puts "RAM_BUDGET period=$period tsu=$tsu tcq=$tcq read_capture=2 mem_port_period=$mem_period"
 }
 
 # D-W08-IO: interface timing. Without board or host data, the external
@@ -184,50 +192,45 @@ proc minisoc_aes_multicycle {} {
         }
     }
     puts "AES_MULTICYCLE round=$round_cycles key=$key_cycles"
-    # D-CP-MCP: the engine's precomputed counter step and completion values
-    # load only in CORE_WAIT, at least two edges after their sources last
-    # changed (RTL assertions a_counter_held and a_precompute_held).
-    # D-CP-R3: their load enables get two cycles too: CORE_WAIT lasts three
-    # cycles or more (a_wait_long), a late rise only skips the first load and
-    # on the fall D already equals Q.
+    # D-CP-MCP: the precomputed counter step loads only in CORE_WAIT and
+    # RESULT, at least two edges after count_q last changed (a_counter_held);
+    # the completion values likewise (a_precompute_held). Their load enables
+    # are local flops (D-CP-R9) and stay single-cycle, except pre_q, which
+    # has always had two cycles (a_wait_long: a late rise only skips the
+    # first load and on the fall D already equals Q).
+    # D-CP-OP / D-CP-R9: wide operands that settle well before the one load
+    # that matters (RTL assertions in minisoc_aes_top):
+    # - state: the core captures data_i three edges after the START edge,
+    #   the last change of its sources (a_core_operands_held);
+    # - key: the key bank captures key_i five edges after START; the key
+    #   only changes on the acceptance of the configuration;
+    # - result: write_q loads at the end of LOAD, three edges after the core
+    #   result and long after every other operand (a_result_operands_held);
+    # - feedback: chain_q loads in WRITE from the input block or the result,
+    #   both settled at least three edges before (a_feedback_held);
+    # - configuration: the slices, the counter and the cfg_* flops load cfg_i
+    #   on the acceptance edge, at least four edges after the mailbox loaded
+    #   it, and it holds until the next transfer (a_cfg_held).
+    # Each group must match the exact number of flops, so a renamed or
+    # optimized register stops the run instead of silently losing the path.
     foreach {name sources n_sources targets n_targets} {
-        counter {engine/counter_q_reg* engine/ctrl/pre_ld_q_reg*} 66
-            {engine/counter_low_next_q_reg* engine/counter_high_next_q_reg* engine/counter_low_ones_q_reg} 65
+        counter {engine/ctr/count_q_reg*} 64
+            {engine/ctr/low_next_q_reg* engine/ctr/high_next_q_reg* engine/ctr/ones_q_reg} 65
         completion {engine/ctrl/completed_q_reg* engine/ctrl/num_blocks_q_reg* engine/ctrl/pre_q_reg} 19
             {engine/ctrl/completed_next_q_reg* engine/ctrl/last_block_q_reg} 10
-    } {
-        set from [get_cells -quiet $sources]
-        set to [get_cells -quiet $targets]
-        if {[sizeof_collection $from] != $n_sources || [sizeof_collection $to] != $n_targets} {
-            error "Precompute $name multicycle: expected $n_sources/$n_targets flops, found [sizeof_collection $from]/[sizeof_collection $to]"
-        }
-        set_multicycle_path 2 -setup -from $from -to $to
-        set_multicycle_path 1 -hold -from $from -to $to
-    }
-    puts "PRECOMPUTE_MULTICYCLE counter=2 completion=2 enables=2"
-    # D-CP-OP: operands that stop well before the one load that matters.
-    # - state: the core keeps the block of its acceptance edge; the mode
-    #   selects, chaining_q and counter_q stop at least 9 edges before it
-    #   (input_block_q, loaded on the edge before, stays single-cycle).
-    # - result: write_block_q keeps the load of the core_done cycle; the
-    #   selects, chaining_q and input_block_q stop long before (core_data_o
-    #   stays single-cycle).
-    # - feedback: chaining_q loads in all four WRITE_BACK cycles from
-    #   input_block_q or core data_o, which stopped at least two edges before
-    #   the first one; a late enable rise skips a load and its fall reloads
-    #   the same value.
-    # RTL assertions a_state_operands_held, a_result_operands_held,
-    # a_feedback_held and a_write_long check each case.
-    foreach {name sources n_sources targets n_targets} {
-        state {engine/ctrl/input_in_s_q_reg* engine/ctrl/chain_in_s_q_reg* engine/ctrl/ctr_in_s_q_reg*
-               engine/chaining_q_reg* engine/counter_q_reg*} 202
-            {engine/core/state_q_reg*} 128
-        result {engine/ctrl/cbc_dec_s_q_reg* engine/ctrl/ctr_out_s_q_reg*
-                engine/chaining_q_reg* engine/input_block_q_reg*} 264
-            {engine/write_block_q_reg*} 128
-        feedback {engine/ctrl/fb_dec_ld_q_reg* engine/ctrl/fb_enc_ld_q_reg*
-                  engine/input_block_q_reg* engine/core/data_o_reg*} 264
-            {engine/chaining_q_reg*} 128
+        state {engine/blk*/input_q_reg* engine/blk*/chain_q_reg* engine/blk*/mode_enc_q_reg
+               engine/blk*/mode_ctr_q_reg engine/ctr/count_q_reg*} 328
+            {engine/core/st*/state_q_reg*} 128
+        key {engine/blk*/key_q_reg*} 128
+            {engine/core/key_exp/ks*/bank10_q_reg*} 128
+        result {engine/blk*/chain_q_reg* engine/blk*/input_q_reg* engine/blk*/mode_dec_q_reg
+                engine/blk*/mode_ctr_q_reg engine/core/st*/result_q_reg*} 392
+            {engine/blk*/write_q_reg*} 128
+        feedback {engine/blk*/input_q_reg* engine/core/st*/result_q_reg*} 256
+            {engine/blk*/chain_q_reg*} 128
+        config {cdc/config_box/dst_data_o_reg*} 356
+            {engine/blk*/key_q_reg* engine/blk*/chain_q_reg* engine/ctr/count_q_reg*
+             engine/ctrl/cfg_*_reg*} 334
     } {
         set from [get_cells -quiet $sources]
         set to [get_cells -quiet $targets]
@@ -237,7 +240,7 @@ proc minisoc_aes_multicycle {} {
         set_multicycle_path 2 -setup -from $from -to $to
         set_multicycle_path 1 -hold -from $from -to $to
     }
-    puts "OPERAND_MULTICYCLE state=2 result=2 feedback=2"
+    puts "OPERAND_MULTICYCLE counter=2 completion=2 state=2 key=2 result=2 feedback=2 config=2"
 }
 
 proc minisoc_create_clocks {pll_div ram_owners {pll_boundary_waveform 0}} {

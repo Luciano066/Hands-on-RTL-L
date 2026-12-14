@@ -15,6 +15,11 @@
 // D-W08-FANOUT: load_q holds copies of empty_q, one per 64 hold_q bits, so
 // no single flop drives the whole data enable (DC keeps the copies: register
 // merging is off).
+// D-CP-R9: the same on the destination side. With the protocol invariant
+// (the source toggles req_q only while empty, so a request stays put until
+// it is acknowledged) dst_data_o loads exactly when guard_q is high; dload_q
+// holds copies of guard_q, one per 64 dst_data_o bits, loaded with its next
+// value.
 module minisoc_cdc_mailbox #(parameter integer WIDTH = 32) (
     input wire src_clk, input wire src_rst_n,
     input wire src_valid_i, output wire src_ready_o,
@@ -29,6 +34,9 @@ module minisoc_cdc_mailbox #(parameter integer WIDTH = 32) (
     logic [COPIES-1:0] load_q;
     (* ASYNC_REG = "TRUE" *) logic [1:0] ack_sync_q, req_sync_q;
     logic guard_q;
+    logic [COPIES-1:0] dload_q;
+    // Next value of guard_q (see the destination process).
+    wire guard_d = dst_valid_o ? guard_q : (req_sync_q[1] != ack_q) && !guard_q;
     wire accept = src_valid_i && src_ready_o;
     assign src_ready_o = src_rst_n && empty_q;
     // Data flop: no reset (D-W08-RST); never read before a request toggles.
@@ -56,23 +64,33 @@ module minisoc_cdc_mailbox #(parameter integer WIDTH = 32) (
     // synopsys translate_on
     always_ff @(posedge dst_clk or negedge dst_rst_n) begin
         if (!dst_rst_n) begin
-            req_sync_q <= 0; ack_q <= 0; guard_q <= 0;
-            dst_valid_o <= 0; dst_data_o <= 0;
+            req_sync_q <= 0; ack_q <= 0; guard_q <= 0; dload_q <= '0;
+            dst_valid_o <= 0;
         end else begin
             req_sync_q <= {req_sync_q[0], req_q};
+            guard_q <= guard_d;
+            dload_q <= {COPIES{guard_d}};
             if (dst_valid_o) begin
                 if (dst_ready_i) begin
                     dst_valid_o <= 0;
                     ack_q <= req_sync_q[1];
                 end
-            end else if (req_sync_q[1] != ack_q) begin
-                if (guard_q) begin
-                    dst_data_o <= hold_q;
-                    dst_valid_o <= 1;
-                    guard_q <= 0;
-                end else guard_q <= 1;
-            end else guard_q <= 0;
+            end else if (req_sync_q[1] != ack_q && guard_q) dst_valid_o <= 1;
         end
     end
+    // dst_data_o keeps its reset; each 64-bit part loads under its own copy.
+    always_ff @(posedge dst_clk or negedge dst_rst_n) begin
+        if (!dst_rst_n) dst_data_o <= 0;
+        else begin
+            for (integer i = 0; i < WIDTH; i = i + 1)
+                if (dload_q[i / 64]) dst_data_o[i] <= hold_q[i];
+        end
+    end
+    // synopsys translate_off
+    a_dst_load_copies: assert property (@(posedge dst_clk) disable iff (!dst_rst_n)
+        dload_q == {COPIES{guard_q}} &&
+        (guard_q -> !dst_valid_o && req_sync_q[1] != ack_q))
+        else $fatal(1, "MAILBOX: destination load copies differ from the guard");
+    // synopsys translate_on
 endmodule
 `default_nettype wire

@@ -1,48 +1,182 @@
 `timescale 1ns/1ps
 `default_nettype none
 
+// D-CP-R9: one 32-bit slice of the engine data (slice s = bits [32*s +: 32]):
+// key, input block, chaining value and write block, with the operands of the
+// core input and of the result. A small hierarchy, so its nets get a small
+// wire-load model. Every control input is a flop of the engine control,
+// registered once more here (one gate at most); the local copies drive at
+// most 32 loads. The mode copies follow the control flags one cycle later
+// (they only change in CHECK).
+// - Core input: ECB and CBC decrypt, input block; CBC encrypt, input ^
+//   chaining; CTR, chaining (nonce) ^ counter.
+// - Result: core result, ^ chaining (CBC decrypt), ^ input block (CTR).
+// - The input block shifts in the RAM words (slice 0 takes mem_data_i, slice
+//   s takes slice s-1); the write block shifts out to the RAM (slice 3 is the
+//   RAM write data, slice 0 takes zero).
+// - CBC feedback, during WRITE (after the result used the old value):
+//   decrypt, the input block (the original ciphertext); encrypt, the result.
+module minisoc_aes_block_slice (
+    input  logic        clk,
+    input  logic        rst_n,
+    input  logic        load_cfg_i,
+    input  logic        capture_i,
+    input  logic        result_i,
+    input  logic        write_i,
+    input  logic        fb_dec_i,
+    input  logic        fb_enc_i,
+    input  logic        mode_enc_i,
+    input  logic        mode_dec_i,
+    input  logic        mode_ctr_i,
+    input  logic [31:0] key_cfg_i,
+    input  logic [31:0] iv_cfg_i,
+    input  logic [31:0] input_prev_i,
+    input  logic [31:0] write_prev_i,
+    input  logic [31:0] counter_i,
+    input  logic [31:0] core_result_i,
+    output logic [31:0] key_o,
+    output logic [31:0] input_o,
+    output logic [31:0] write_o,
+    output logic [31:0] core_in_o
+);
+    logic [31:0] key_q, input_q, chain_q, write_q, result_block;
+    logic [1:0] cfg_c;
+    logic sh_c, res_c, wr_c, fbd_c, fbe_c;
+    logic mode_enc_q, mode_dec_q, mode_ctr_q;
+    logic rst_q;
+
+    // D-CP2: local reset branch.
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) rst_q <= 1'b0;
+        else rst_q <= 1'b1;
+    end
+
+    always_ff @(posedge clk or negedge rst_q) begin
+        if (!rst_q) begin
+            cfg_c <= '0;
+            {sh_c, res_c, wr_c, fbd_c, fbe_c} <= '0;
+            {mode_enc_q, mode_dec_q, mode_ctr_q} <= '0;
+        end else begin
+            cfg_c <= {2{load_cfg_i}};
+            sh_c <= capture_i;
+            res_c <= result_i;
+            wr_c <= write_i;
+            fbd_c <= fb_dec_i;
+            fbe_c <= fb_enc_i;
+            mode_enc_q <= mode_enc_i;
+            mode_dec_q <= mode_dec_i;
+            mode_ctr_q <= mode_ctr_i;
+        end
+    end
+
+    assign key_o = key_q;
+    assign input_o = input_q;
+    assign write_o = write_q;
+    // D-W08-MODE: each operand is an AND-XOR of flops.
+    assign core_in_o = ({32{!mode_ctr_q}} & input_q) ^
+                       ({32{mode_enc_q || mode_ctr_q}} & chain_q) ^
+                       ({32{mode_ctr_q}} & counter_i);
+    assign result_block = core_result_i ^ ({32{mode_dec_q}} & chain_q) ^
+                          ({32{mode_ctr_q}} & input_q);
+
+    // Data flops: no reset (D-W08-RST). Each one is written before it is
+    // used in an accepted operation; the RAM port qualifies what it shows.
+    always_ff @(posedge clk) begin
+        if (cfg_c[0]) key_q <= key_cfg_i;
+        if (cfg_c[1]) chain_q <= iv_cfg_i;
+        else if (fbd_c) chain_q <= input_q;
+        else if (fbe_c) chain_q <= core_result_i;
+        if (sh_c) input_q <= input_prev_i;
+        if (res_c) write_q <= result_block;
+        else if (wr_c) write_q <= write_prev_i;
+    end
+endmodule
+
+// D-CP-R9: the 64-bit CTR counter, with the values precomputed in CORE_WAIT
+// (D-CP1C, D-CP-MCP): the step of the low half and its all-ones flag, and
+// the step of the upper half. A small hierarchy; the control inputs are
+// flops of the engine control, registered once more here.
+// D28: the initial counter is used on block zero, then the whole 64-bit
+// counter increments modulo 2^64. The low half steps with the write of
+// word 3; the upper half takes the carry one cycle later (REPORT).
+module minisoc_aes_counter (
+    input  logic        clk,
+    input  logic        rst_n,
+    input  logic [1:0]  load_i,
+    input  logic [1:0]  wait_i,
+    input  logic        step_i,
+    input  logic [63:0] cfg_i,
+    output logic [63:0] count_o
+);
+    logic [63:0] count_q;
+    logic [31:0] low_next_q, high_next_q;
+    logic ones_q;
+    logic [1:0] ld_c, pre_c;
+    logic step_c, carry_c;
+    logic rst_q;
+
+    // D-CP2: local reset branch.
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) rst_q <= 1'b0;
+        else rst_q <= 1'b1;
+    end
+
+    always_ff @(posedge clk or negedge rst_q) begin
+        if (!rst_q) begin
+            ld_c <= '0;
+            pre_c <= '0;
+            step_c <= 1'b0;
+            carry_c <= 1'b0;
+        end else begin
+            ld_c <= load_i;
+            pre_c <= wait_i;
+            step_c <= step_i;
+            carry_c <= step_c && ones_q;
+        end
+    end
+
+    assign count_o = count_q;
+
+    // Data flops: no reset (D-W08-RST).
+    always_ff @(posedge clk) begin
+        if (ld_c[0]) count_q[31:0] <= cfg_i[31:0];
+        else if (step_c) count_q[31:0] <= low_next_q;
+        if (ld_c[1]) count_q[63:32] <= cfg_i[63:32];
+        else if (carry_c) count_q[63:32] <= high_next_q;
+        // D-CP-MCP: loaded in CORE_WAIT and LOAD only, read by the step and
+        // carry that close the same block.
+        if (pre_c[0]) begin
+            low_next_q <= count_q[31:0] + 32'd1;
+            ones_q <= &count_q[31:0];
+        end
+        if (pre_c[1]) high_next_q <= count_q[63:32] + 32'd1;
+    end
+endmodule
+
 // Multiblock engine in the sys_clk domain. Its RAM port uses D25: a read
-// requested on edge N updates mem_data_i for capture on edge N+1.
+// requested on edge N updates mem_data_i; the engine captures it on edge N+2
+// (D-CP-R9; the RAM holds it until the next read, two edges later).
 // D-W08-RAMIO: every RAM port output comes straight from a flop. Address and
 // write data are not gated; mem_en_o/mem_wr_en_o qualify them.
-// D-W08-GLUE: the control decisions come from one-hot phase flags, so no
-// 3-bit phase decode sits in front of a load enable (since D-CP-R2 the
-// phase itself is one-hot, in minisoc_aes_engine_ctrl).
-// D-W08-MODE: the mode and direction are held as decoded flags, so no 3-bit
-// mode compare sits in front of the 128-bit selects either. Each block
-// operand is an AND-XOR of flops.
+// D-W08-GLUE / D-W08-MODE: one-hot phase and decoded mode flags (in
+// minisoc_aes_engine_ctrl), so no compare sits in front of a load or select.
 //
-// Correction plan of the Week 8 report, applied here:
-// D-CP1A: every wide load enable and every mode select of the block operands
-//   is a flop copy per 32-bit slice (slice s = bits [32*s +: 32]), loaded
-//   from the same next-phase or next-mode value as its control flag, so no
-//   enable or select drives more than one slice. Assertions check each copy.
-//   - CHECK: NUM_BLOCKS and MODE are no longer checked between the mailbox
-//     and the acceptance edge. cfg_ok_q and the decoded mode are registered
-//     from cfg_i on every cycle and read only in CHECK, the cycle after
-//     acceptance, where they hold the accepted configuration. Every
-//     operation (an ERROR included) takes one cycle more.
-//   - write_block_q loads output_block on every CORE_WAIT cycle; the last
-//     load, when core_done is high, holds the result. The CBC feedback into
-//     chaining_q moves to WRITE_BACK, after output_block has used the old
-//     value. The latency per block does not change.
-// D-CP1C: the CTR counter step and its carry, the next completed count and
-//   the last-block compare are precomputed on the cycle before their use;
-//   last_write_q announces the write of word 3 one cycle ahead.
-// D-CP2: the control flops are reset from local release flops, one per
-//   branch, released one edge after rst_n rises; assertion stays
-//   asynchronous. The core receives the raw rst_n and has its own branch
-//   flops, so every branch is released on the same edge.
-// D-CP-R2: every control flop (phase, counters, status, mode flags and all
-//   the enable and select copies) lives in minisoc_aes_engine_ctrl, a small
-//   hierarchy with its own wire-load model. This module keeps the 128-bit
-//   data flops, the 64-bit counter and the core.
-// D-CP-OP: the operands of the core input (except input_block_q), of the
-//   result and of the CBC feedback stop at least two edges before the load
-//   that matters, and get a two-cycle path (asserted below).
-// D-CP-MCP: the counter step and carry values are loaded only in CORE_WAIT
-//   (precompute copies), when counter_q has not changed for many cycles, and
-//   get a two-cycle path from counter_q (asserted below).
+// D-CP-R9 (round 9 of the Week 8 correction plan): the 2 GHz target (/1)
+// failed on the paths that cross a large hierarchy, whose nets the library
+// costs with a large wire-load model (default_wire_load_mode "enclosed").
+// This module only connects small hierarchies: the control, four block
+// slices, the counter and the core. Every net between them leaves a flop
+// and ends at a flop, at most through one gate, with a few loads; the wide
+// data paths between them get the multicycle paths listed in the
+// constraints, each checked by an assertion below:
+// - configuration: the slices, the counter and the control load cfg_i on
+//   the acceptance edge, at least four edges after the mailbox settled it;
+// - core operands: the core captures data_i three edges and key_i five
+//   edges after the START edge; they last changed on the START edge;
+// - result and feedback: the core result settles three edges before LOAD
+//   and before every WRITE load of the chaining value.
+// Contract: cfg_valid_i/cfg_i are held until cfg_ready_o (standard
+// valid/ready, READY one cycle, four edges after VALID is seen).
 module minisoc_aes_top (
     input  logic         clk,
     input  logic         rst_n,
@@ -58,21 +192,14 @@ module minisoc_aes_top (
     output logic [31:0]  mem_data_o,
     input  logic [31:0]  mem_data_i
 );
-    logic [127:0] key_q, chaining_q, input_block_q, write_block_q;
-    logic [63:0] counter_q;
-    // D-CP1C: values precomputed before use (D-CP-MCP).
-    logic [31:0] counter_low_next_q, counter_high_next_q;
-    logic counter_low_ones_q;
-
-    logic [127:0] core_data_i, core_data_o, output_block;
+    logic [127:0] key, core_data_i, core_data_o;
+    logic [31:0] input0, input1, input2, input3, write0, write1, write2, write3;
+    logic [63:0] count;
     logic core_start, core_busy, core_done, core_decrypt;
-    logic [3:0] key_ld, input_ld, write_ld, fb_dec_ld, fb_enc_ld;
-    logic [15:0] iv_ld;
-    logic [7:0] result_ld;
-    logic [1:0] counter_ld, precompute;
-    logic counter_step, counter_carry;
-    logic [3:0] input_in_s, chain_in_s, cbc_dec_s, ctr_out_s;
-    logic [1:0] ctr_in_s;
+    logic [3:0] load_cfg, capture, result, write, fb_dec, fb_enc;
+    logic [3:0] mode_enc, mode_dec, mode_ctr;
+    logic [1:0] ctr_load, ctr_wait;
+    logic ctr_step;
 
     minisoc_aes_engine_ctrl ctrl (
         .clk(clk), .rst_n(rst_n),
@@ -81,114 +208,119 @@ module minisoc_aes_top (
         .mem_en_o(mem_en_o), .mem_wr_en_o(mem_wr_en_o), .mem_addr_o(mem_addr_o),
         .core_busy_i(core_busy), .core_done_i(core_done),
         .core_start_o(core_start), .core_decrypt_o(core_decrypt),
-        .counter_low_ones_i(counter_low_ones_q),
-        .key_ld_o(key_ld), .iv_ld_o(iv_ld), .input_ld_o(input_ld), .result_ld_o(result_ld),
-        .write_ld_o(write_ld), .fb_dec_ld_o(fb_dec_ld), .fb_enc_ld_o(fb_enc_ld),
-        .counter_ld_o(counter_ld), .precompute_o(precompute),
-        .counter_step_o(counter_step), .counter_carry_o(counter_carry),
-        .input_in_s_o(input_in_s), .chain_in_s_o(chain_in_s), .ctr_in_s_o(ctr_in_s),
-        .cbc_dec_s_o(cbc_dec_s), .ctr_out_s_o(ctr_out_s)
+        .load_cfg_o(load_cfg), .capture_o(capture), .result_o(result), .write_o(write),
+        .fb_dec_o(fb_dec), .fb_enc_o(fb_enc),
+        .mode_enc_o(mode_enc), .mode_dec_o(mode_dec), .mode_ctr_o(mode_ctr),
+        .ctr_load_o(ctr_load), .ctr_wait_o(ctr_wait), .ctr_step_o(ctr_step)
     );
 
-    assign mem_data_o = write_block_q[127:96];
+    // Instance names ctr, blk0..blk3, core are used by the constraints.
+    minisoc_aes_counter ctr (
+        .clk(clk), .rst_n(rst_n), .load_i(ctr_load), .wait_i(ctr_wait), .step_i(ctr_step),
+        .cfg_i(cfg_i[99:36]), .count_o(count)
+    );
 
-    // ECB and CBC decrypt: input block. CBC encrypt: input ^ chaining.
-    // CTR: chaining (nonce) ^ counter. Result: CBC decrypt ^ chaining,
-    // CTR ^ input block. Each slice uses its own select copies (D-CP1A).
-    wire [127:0] counter_term = {64'd0, ({32{ctr_in_s[1]}} & counter_q[63:32]),
-                                        ({32{ctr_in_s[0]}} & counter_q[31:0])};
-    always_comb begin
-        for (int s = 0; s < 4; s++) begin
-            core_data_i[32*s +: 32] = ({32{input_in_s[s]}} & input_block_q[32*s +: 32]) ^
-                                      ({32{chain_in_s[s]}} & chaining_q[32*s +: 32]) ^
-                                      counter_term[32*s +: 32];
-            output_block[32*s +: 32] = core_data_o[32*s +: 32] ^
-                                       ({32{cbc_dec_s[s]}} & chaining_q[32*s +: 32]) ^
-                                       ({32{ctr_out_s[s]}} & input_block_q[32*s +: 32]);
-        end
-    end
+    // Key from cfg_i[228+32s +: 32], IV from cfg_i[100+32s +: 32]; the counter
+    // occupies the low 64 bits of the CTR block (slices 0 and 1).
+    minisoc_aes_block_slice blk0 (
+        .clk(clk), .rst_n(rst_n), .load_cfg_i(load_cfg[0]), .capture_i(capture[0]),
+        .result_i(result[0]), .write_i(write[0]), .fb_dec_i(fb_dec[0]), .fb_enc_i(fb_enc[0]),
+        .mode_enc_i(mode_enc[0]), .mode_dec_i(mode_dec[0]), .mode_ctr_i(mode_ctr[0]),
+        .key_cfg_i(cfg_i[259:228]), .iv_cfg_i(cfg_i[131:100]),
+        .input_prev_i(mem_data_i), .write_prev_i(32'd0), .counter_i(count[31:0]),
+        .core_result_i(core_data_o[31:0]),
+        .key_o(key[31:0]), .input_o(input0), .write_o(write0), .core_in_o(core_data_i[31:0])
+    );
+    minisoc_aes_block_slice blk1 (
+        .clk(clk), .rst_n(rst_n), .load_cfg_i(load_cfg[1]), .capture_i(capture[1]),
+        .result_i(result[1]), .write_i(write[1]), .fb_dec_i(fb_dec[1]), .fb_enc_i(fb_enc[1]),
+        .mode_enc_i(mode_enc[1]), .mode_dec_i(mode_dec[1]), .mode_ctr_i(mode_ctr[1]),
+        .key_cfg_i(cfg_i[291:260]), .iv_cfg_i(cfg_i[163:132]),
+        .input_prev_i(input0), .write_prev_i(write0), .counter_i(count[63:32]),
+        .core_result_i(core_data_o[63:32]),
+        .key_o(key[63:32]), .input_o(input1), .write_o(write1), .core_in_o(core_data_i[63:32])
+    );
+    minisoc_aes_block_slice blk2 (
+        .clk(clk), .rst_n(rst_n), .load_cfg_i(load_cfg[2]), .capture_i(capture[2]),
+        .result_i(result[2]), .write_i(write[2]), .fb_dec_i(fb_dec[2]), .fb_enc_i(fb_enc[2]),
+        .mode_enc_i(mode_enc[2]), .mode_dec_i(mode_dec[2]), .mode_ctr_i(mode_ctr[2]),
+        .key_cfg_i(cfg_i[323:292]), .iv_cfg_i(cfg_i[195:164]),
+        .input_prev_i(input1), .write_prev_i(write1), .counter_i(32'd0),
+        .core_result_i(core_data_o[95:64]),
+        .key_o(key[95:64]), .input_o(input2), .write_o(write2), .core_in_o(core_data_i[95:64])
+    );
+    minisoc_aes_block_slice blk3 (
+        .clk(clk), .rst_n(rst_n), .load_cfg_i(load_cfg[3]), .capture_i(capture[3]),
+        .result_i(result[3]), .write_i(write[3]), .fb_dec_i(fb_dec[3]), .fb_enc_i(fb_enc[3]),
+        .mode_enc_i(mode_enc[3]), .mode_dec_i(mode_dec[3]), .mode_ctr_i(mode_ctr[3]),
+        .key_cfg_i(cfg_i[355:324]), .iv_cfg_i(cfg_i[227:196]),
+        .input_prev_i(input2), .write_prev_i(write2), .counter_i(32'd0),
+        .core_result_i(core_data_o[127:96]),
+        .key_o(key[127:96]), .input_o(input3), .write_o(write3), .core_in_o(core_data_i[127:96])
+    );
+
+    assign mem_data_o = write3;
 
     minisoc_aes_core core (
         .clk(clk), .rst_n(rst_n), .start_i(core_start), .decrypt_i(core_decrypt),
-        .key_i(key_q), .data_i(core_data_i), .busy_o(core_busy),
+        .key_i(key), .data_i(core_data_i), .busy_o(core_busy),
         .done_o(core_done), .data_o(core_data_o)
     );
 
-    // Data flops: no reset (D-W08-RST). Each one is written before it is
-    // used in an accepted operation; the RAM port qualifies what it shows.
-    // D-W08-CFG: key, IV and counter track cfg_i throughout IDLE, so the
-    // acceptance edge captures them without a check in the load enable.
-    wire [127:0] input_shift = {input_block_q[95:0], mem_data_i};
-    wire [127:0] write_shift = {write_block_q[95:0], 32'd0};
-    always_ff @(posedge clk) begin
-        for (int s = 0; s < 4; s++) begin
-            if (key_ld[s]) key_q[32*s +: 32] <= cfg_i[228 + 32*s +: 32];
-            if (input_ld[s]) input_block_q[32*s +: 32] <= input_shift[32*s +: 32];
-        end
-        // D-CP-R8: chaining_q takes iv_ld per byte (b); the feedback enables
-        // stay per 32-bit slice (b/4).
-        for (int b = 0; b < 16; b++) begin
-            // A CBC decrypt feeds back the original ciphertext, which the
-            // in-place write would otherwise destroy; a CBC encrypt feeds
-            // back the result. Both are loaded during WRITE_BACK, after
-            // output_block has used the old value.
-            if (iv_ld[b]) chaining_q[8*b +: 8] <= cfg_i[100 + 8*b +: 8];
-            else if (fb_dec_ld[b/4]) chaining_q[8*b +: 8] <= input_block_q[8*b +: 8];
-            else if (fb_enc_ld[b/4]) chaining_q[8*b +: 8] <= core_data_o[8*b +: 8];
-        end
-        // D-CP-R6: write_block_q takes result_ld per 16 bits (h); the write
-        // shift enable stays per 32-bit slice (h/2).
-        for (int h = 0; h < 8; h++) begin
-            // Loaded on every CORE_WAIT cycle; the last load, when core_done
-            // is high, holds the result.
-            if (result_ld[h]) write_block_q[16*h +: 16] <= output_block[16*h +: 16];
-            else if (write_ld[h/2]) write_block_q[16*h +: 16] <= write_shift[16*h +: 16];
-        end
-        // D28: use the initial counter on block zero, then increment the
-        // entire 64-bit counter modulo 2^64. The low half steps with the
-        // write of word 3; the upper half takes the carry one cycle later
-        // (REPORT_STATUS). The counter is next read at CORE_START.
-        if (counter_ld[0]) counter_q[31:0] <= cfg_i[67:36];
-        else if (counter_step) counter_q[31:0] <= counter_low_next_q;
-        if (counter_ld[1]) counter_q[63:32] <= cfg_i[99:68];
-        else if (counter_carry) counter_q[63:32] <= counter_high_next_q;
-        // D-CP-MCP: loaded in CORE_WAIT only, read by the step and carry
-        // that close the same block.
-        if (precompute[0]) begin
-            counter_low_next_q <= counter_q[31:0] + 32'd1;
-            counter_low_ones_q <= &counter_q[31:0];
-        end
-        if (precompute[1]) counter_high_next_q <= counter_q[63:32] + 32'd1;
-    end
-
     // synopsys translate_off
-    // D-CP-MCP: counter_q never changes on the edge before a precompute load,
-    // and the step and carry use current values.
+    wire [127:0] input_all = {input3, input2, input1, input0};
+    wire [127:0] chain_all = {blk3.chain_q, blk2.chain_q, blk1.chain_q, blk0.chain_q};
+    wire [11:0] modes_all = {blk3.mode_enc_q, blk3.mode_dec_q, blk3.mode_ctr_q,
+                             blk2.mode_enc_q, blk2.mode_dec_q, blk2.mode_ctr_q,
+                             blk1.mode_enc_q, blk1.mode_dec_q, blk1.mode_ctr_q,
+                             blk0.mode_enc_q, blk0.mode_dec_q, blk0.mode_ctr_q};
+    // D-CP-R9: every slice and counter copy equals the control flag it
+    // replaces (one cycle later for the registered mode flags).
+    a_slice_copies: assert property (@(posedge clk) disable iff (!rst_n)
+        {blk3.cfg_c, blk2.cfg_c, blk1.cfg_c, blk0.cfg_c} == {8{ctrl.rdy_q}} &&
+        {blk3.sh_c, blk2.sh_c, blk1.sh_c, blk0.sh_c} == {4{$past(ctrl.in_capture_q)}} &&
+        {blk3.res_c, blk2.res_c, blk1.res_c, blk0.res_c} == {4{ctrl.in_load_q}} &&
+        {blk3.wr_c, blk2.wr_c, blk1.wr_c, blk0.wr_c} == {4{ctrl.in_write_q}} &&
+        {blk3.fbd_c, blk2.fbd_c, blk1.fbd_c, blk0.fbd_c} == {4{ctrl.in_write_q && ctrl.cbc_dec_q}} &&
+        {blk3.fbe_c, blk2.fbe_c, blk1.fbe_c, blk0.fbe_c} == {4{ctrl.in_write_q && ctrl.cbc_enc_q}} &&
+        modes_all == {4{$past({ctrl.cbc_enc_q, ctrl.cbc_dec_q, ctrl.ctr_q})}})
+        else $fatal(1, "ENGINE: a block slice copy differs from its control flag");
+    a_counter_copies: assert property (@(posedge clk) disable iff (!rst_n)
+        ctr.ld_c == {2{ctrl.rdy_q}} && ctr.pre_c == {2{$past(ctrl.in_wait_q)}} &&
+        ctr.step_c == (ctrl.last_write_q && ctrl.ctr_q))
+        else $fatal(1, "ENGINE: a counter copy differs from its control flag");
+    // Configuration multicycle: valid/data held up to the acceptance edge.
+    a_cfg_held: assert property (@(posedge clk) disable iff (!rst_n)
+        ctrl.rdy_q |-> cfg_valid_i && $stable(cfg_i))
+        else $fatal(1, "ENGINE: configuration changed before its acceptance");
+    // D-CP-MCP: the counter never changes on the edge before a precompute
+    // load, and the step and carry use current values.
     a_counter_held: assert property (@(posedge clk) disable iff (!rst_n)
-        (|precompute) |-> $stable(counter_q))
-        else $fatal(1, "ENGINE: counter_q changed before a precompute load");
+        (|ctr.pre_c) |-> $stable(count))
+        else $fatal(1, "ENGINE: the counter changed before a precompute load");
     a_counter_next: assert property (@(posedge clk) disable iff (!rst_n)
-        counter_step |-> counter_low_next_q == counter_q[31:0] + 32'd1 &&
-                         counter_low_ones_q == (&counter_q[31:0]))
+        ctr.step_c |-> ctr.low_next_q == count[31:0] + 32'd1 && ctr.ones_q == (&count[31:0]))
         else $fatal(1, "ENGINE: stale precomputed counter step");
     a_carry_next: assert property (@(posedge clk) disable iff (!rst_n)
-        counter_carry |-> counter_high_next_q == counter_q[63:32] + 32'd1)
+        ctr.carry_c |-> ctr.high_next_q == count[63:32] + 32'd1)
         else $fatal(1, "ENGINE: stale precomputed counter carry");
-    // D-CP-OP: the operands with a two-cycle path did not change on the edge
-    // before the load that matters: the core acceptance (state), the
-    // core_done cycle (result) and every WRITE_BACK load of chaining_q plus
-    // the cycle after it (feedback).
-    a_state_operands_held: assert property (@(posedge clk) disable iff (!rst_n)
-        core_start && !core_busy |->
-            $stable({chaining_q, counter_q, input_in_s, chain_in_s, ctr_in_s}))
-        else $fatal(1, "ENGINE: a core operand changed before acceptance");
+    // Two-cycle paths (D-CP-OP, D-CP-R9). State and key: no operand changes
+    // between the START edge and the key capture (START + 5). Result: none
+    // on the edge before the end of LOAD. Feedback: none on the edge before
+    // each WRITE load of the chaining value.
+    a_core_operands_held: assert property (@(posedge clk) disable iff (!rst_n)
+        core_start |-> ##2 $stable({core_data_i, key, core_decrypt}) [*4])
+        else $fatal(1, "ENGINE: a core operand changed before its capture");
     a_result_operands_held: assert property (@(posedge clk) disable iff (!rst_n)
-        core_done |-> $stable({chaining_q, input_block_q, cbc_dec_s, ctr_out_s}))
-        else $fatal(1, "ENGINE: a result operand changed before core_done");
+        ctrl.in_load_q |-> $stable({core_data_o, chain_all, input_all, modes_all}))
+        else $fatal(1, "ENGINE: a result operand changed before LOAD");
     a_feedback_held: assert property (@(posedge clk) disable iff (!rst_n)
-        (|{fb_dec_ld, fb_enc_ld}) || $past(|{fb_dec_ld, fb_enc_ld}) |->
-            $stable({input_block_q, core_data_o}))
+        ctrl.in_write_q |-> $stable({input_all, core_data_o}))
         else $fatal(1, "ENGINE: a chaining feedback source changed around WRITE_BACK");
+    // RAM read: captured two edges after the read; no read in between.
+    a_ram_held: assert property (@(posedge clk) disable iff (!rst_n)
+        blk0.sh_c |-> $stable(mem_data_i))
+        else $fatal(1, "ENGINE: RAM read data changed before its capture");
     // synopsys translate_on
 endmodule
 

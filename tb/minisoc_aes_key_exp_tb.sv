@@ -13,8 +13,11 @@ module minisoc_aes_key_exp_tb;
     logic [127:0] reference_a [0:10];
     logic [127:0] reference_b [0:10];
     int checks = 0;
-    // D-W08-MCP: ten steps of AES_KEY_CYCLES cycles each (10 when 1).
-    localparam int KLAT = 10 * aes_transforms_pkg::AES_KEY_CYCLES;
+    // D-CP-R9: start_i is registered and accepted on the next edge; key_i is
+    // captured KEY_HOLD edges after the start sample. Then ten steps of
+    // AES_KEY_CYCLES cycles each (D-W08-MCP).
+    localparam int KEY_HOLD = 3;
+    localparam int KLAT = 10 * aes_transforms_pkg::AES_KEY_CYCLES + KEY_HOLD;
 
     minisoc_aes_key_exp dut (.*);
 
@@ -39,15 +42,16 @@ module minisoc_aes_key_exp_tb;
     task automatic launch(input logic [127:0] new_key);
         @(negedge clk); key_i = new_key; start_i = 1;
         tick();
-        check({busy_o, done_o, valid_o} === 3'b100, "acceptance flags");
-        check(round_key_o === 128'h0, "no partial schedule exposed");
+        // D-CP-R9: start sampled here; BUSY rises and VALID falls next edge.
+        check({busy_o, done_o} === 2'b00, "start sampled, accepted on the next edge");
     endtask
 
     task automatic run_schedule(input bit dataset_b);
         launch(dataset_b ? reference_b[0] : reference_a[0]);
         for (int n = 1; n <= KLAT; n++) begin
             @(negedge clk);
-            key_i = 128'hfeedface00000000123456789abcdef0 ^ 128'(n);
+            // key_i is held until its capture, then changed on purpose.
+            if (n > KEY_HOLD) key_i = 128'hfeedface00000000123456789abcdef0 ^ 128'(n);
             start_i = (n == 3 || n == KLAT); // Including completion while BUSY.
             round_i = (n == KLAT) ? 4'd10 : 4'(n % 11);
             tick();
