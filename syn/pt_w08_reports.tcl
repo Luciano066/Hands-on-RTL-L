@@ -53,8 +53,9 @@ redirect -file familias.rpt {
 } message]} { puts "FAMILY_REPORT_SKIPPED: $message" }
 # D-CP-R12: worst asynchronous (recovery/removal) endpoints, one line each,
 # so a reset net that is close to the limit shows up without a new run.
-# The group is selected by name (no continue inside the loop) and the catch
-# sits inside the redirect, so a failure is written to the report itself.
+# The catch sits inside the redirect, so a failure is written to the report
+# itself. PT returns only violating paths when -max_paths is above 1, so the
+# slack filter is opened explicitly to list the passing endpoints too.
 if {[catch {
 redirect -file recuperacao.rpt {
     if {[catch {
@@ -63,7 +64,8 @@ redirect -file recuperacao.rpt {
         foreach_in_collection group $groups {
             set name [get_object_name $group]
             foreach {type count} {max 20 min 5} {
-                set paths [get_timing_paths -group $name -delay_type $type -max_paths $count]
+                set paths [get_timing_paths -group $name -delay_type $type \
+                    -max_paths $count -slack_lesser_than 100.0]
                 puts "### $name $type caminhos=[sizeof_collection $paths]"
                 foreach_in_collection path $paths {
                     puts "REC $type [get_attribute $path slack]\
