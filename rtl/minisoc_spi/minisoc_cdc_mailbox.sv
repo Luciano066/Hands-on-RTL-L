@@ -20,6 +20,12 @@
 // it is acknowledged) dst_data_o loads exactly when guard_q is high; dload_q
 // holds copies of guard_q, one per 64 dst_data_o bits, loaded with its next
 // value.
+// D-CP-R10: src_ready_o is the empty_q flop alone. It was
+// src_rst_n && empty_q, which made the domain reset net (hundreds of loads
+// behind a buffer tree) a data input of the accept logic. empty_q (and its
+// load_q copies) now reset to 0 and rise on the first source edge after
+// release, so the source sees READY one edge later than before and never
+// during reset.
 module minisoc_cdc_mailbox #(parameter integer WIDTH = 32) (
     input wire src_clk, input wire src_rst_n,
     input wire src_valid_i, output wire src_ready_o,
@@ -38,7 +44,7 @@ module minisoc_cdc_mailbox #(parameter integer WIDTH = 32) (
     // Next value of guard_q (see the destination process).
     wire guard_d = dst_valid_o ? guard_q : (req_sync_q[1] != ack_q) && !guard_q;
     wire accept = src_valid_i && src_ready_o;
-    assign src_ready_o = src_rst_n && empty_q;
+    assign src_ready_o = empty_q;
     // Data flop: no reset (D-W08-RST); never read before a request toggles.
     always_ff @(posedge src_clk) begin
         for (integer i = 0; i < WIDTH; i = i + 1)
@@ -46,7 +52,7 @@ module minisoc_cdc_mailbox #(parameter integer WIDTH = 32) (
     end
     always_ff @(posedge src_clk or negedge src_rst_n) begin
         if (!src_rst_n) begin
-            req_q <= 0; ack_sync_q <= 0; empty_q <= 1; load_q <= '1;
+            req_q <= 0; ack_sync_q <= 0; empty_q <= 0; load_q <= '0;
         end else begin
             ack_sync_q <= {ack_sync_q[0], ack_q};
             if (accept) req_q <= ~req_q;
@@ -55,8 +61,10 @@ module minisoc_cdc_mailbox #(parameter integer WIDTH = 32) (
         end
     end
     // synopsys translate_off
+    // Exempt only the first edge after release, where empty_q still holds
+    // its reset value 0 (READY waits one edge).
     a_empty_flop: assert property (@(posedge src_clk) disable iff (!src_rst_n)
-        empty_q == (req_q == ack_sync_q[1]))
+        $past(src_rst_n) -> (empty_q == (req_q == ack_sync_q[1])))
         else $fatal(1, "MAILBOX: empty_q differs from (req_q == ack_sync_q[1])");
     a_load_copies: assert property (@(posedge src_clk) disable iff (!src_rst_n)
         load_q == {COPIES{empty_q}})

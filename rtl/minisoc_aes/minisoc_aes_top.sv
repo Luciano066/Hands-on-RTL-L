@@ -8,6 +8,9 @@
 // registered once more here (one gate at most); the local copies drive at
 // most 32 loads. The mode copies follow the control flags one cycle later
 // (they only change in CHECK).
+// D-CP-R10: each wide load enable has two copies, one per 16-bit half
+// (index h = bit / 16), so no copy drives more than 16 flops; cfg_c is
+// {chain hi, chain lo, key hi, key lo}.
 // - Core input: ECB and CBC decrypt, input block; CBC encrypt, input ^
 //   chaining; CTR, chaining (nonce) ^ counter.
 // - Result: core result, ^ chaining (CBC decrypt), ^ input block (CTR).
@@ -40,8 +43,8 @@ module minisoc_aes_block_slice (
     output logic [31:0] core_in_o
 );
     logic [31:0] key_q, input_q, chain_q, write_q, result_block;
-    logic [1:0] cfg_c;
-    logic sh_c, res_c, wr_c, fbd_c, fbe_c;
+    logic [3:0] cfg_c;
+    logic [1:0] sh_c, res_c, wr_c, fbd_c, fbe_c;
     logic mode_enc_q, mode_dec_q, mode_ctr_q;
     logic rst_q;
 
@@ -57,12 +60,12 @@ module minisoc_aes_block_slice (
             {sh_c, res_c, wr_c, fbd_c, fbe_c} <= '0;
             {mode_enc_q, mode_dec_q, mode_ctr_q} <= '0;
         end else begin
-            cfg_c <= {2{load_cfg_i}};
-            sh_c <= capture_i;
-            res_c <= result_i;
-            wr_c <= write_i;
-            fbd_c <= fb_dec_i;
-            fbe_c <= fb_enc_i;
+            cfg_c <= {4{load_cfg_i}};
+            sh_c <= {2{capture_i}};
+            res_c <= {2{result_i}};
+            wr_c <= {2{write_i}};
+            fbd_c <= {2{fb_dec_i}};
+            fbe_c <= {2{fb_enc_i}};
             mode_enc_q <= mode_enc_i;
             mode_dec_q <= mode_dec_i;
             mode_ctr_q <= mode_ctr_i;
@@ -82,13 +85,15 @@ module minisoc_aes_block_slice (
     // Data flops: no reset (D-W08-RST). Each one is written before it is
     // used in an accepted operation; the RAM port qualifies what it shows.
     always_ff @(posedge clk) begin
-        if (cfg_c[0]) key_q <= key_cfg_i;
-        if (cfg_c[1]) chain_q <= iv_cfg_i;
-        else if (fbd_c) chain_q <= input_q;
-        else if (fbe_c) chain_q <= core_result_i;
-        if (sh_c) input_q <= input_prev_i;
-        if (res_c) write_q <= result_block;
-        else if (wr_c) write_q <= write_prev_i;
+        for (integer i = 0; i < 32; i = i + 1) begin
+            if (cfg_c[i / 16]) key_q[i] <= key_cfg_i[i];
+            if (cfg_c[2 + i / 16]) chain_q[i] <= iv_cfg_i[i];
+            else if (fbd_c[i / 16]) chain_q[i] <= input_q[i];
+            else if (fbe_c[i / 16]) chain_q[i] <= core_result_i[i];
+            if (sh_c[i / 16]) input_q[i] <= input_prev_i[i];
+            if (res_c[i / 16]) write_q[i] <= result_block[i];
+            else if (wr_c[i / 16]) write_q[i] <= write_prev_i[i];
+        end
     end
 endmodule
 
@@ -277,12 +282,12 @@ module minisoc_aes_top (
     // D-CP-R9: every slice and counter copy equals the control flag it
     // replaces (one cycle later for the registered mode flags).
     a_slice_copies: assert property (@(posedge clk) disable iff (!rst_n)
-        {blk3.cfg_c, blk2.cfg_c, blk1.cfg_c, blk0.cfg_c} == {8{ctrl.rdy_q}} &&
-        {blk3.sh_c, blk2.sh_c, blk1.sh_c, blk0.sh_c} == {4{$past(ctrl.in_capture_q)}} &&
-        {blk3.res_c, blk2.res_c, blk1.res_c, blk0.res_c} == {4{ctrl.in_load_q}} &&
-        {blk3.wr_c, blk2.wr_c, blk1.wr_c, blk0.wr_c} == {4{ctrl.in_write_q}} &&
-        {blk3.fbd_c, blk2.fbd_c, blk1.fbd_c, blk0.fbd_c} == {4{ctrl.in_write_q && ctrl.cbc_dec_q}} &&
-        {blk3.fbe_c, blk2.fbe_c, blk1.fbe_c, blk0.fbe_c} == {4{ctrl.in_write_q && ctrl.cbc_enc_q}} &&
+        {blk3.cfg_c, blk2.cfg_c, blk1.cfg_c, blk0.cfg_c} == {16{ctrl.rdy_q}} &&
+        {blk3.sh_c, blk2.sh_c, blk1.sh_c, blk0.sh_c} == {8{$past(ctrl.in_capture_q)}} &&
+        {blk3.res_c, blk2.res_c, blk1.res_c, blk0.res_c} == {8{ctrl.in_load_q}} &&
+        {blk3.wr_c, blk2.wr_c, blk1.wr_c, blk0.wr_c} == {8{ctrl.in_write_q}} &&
+        {blk3.fbd_c, blk2.fbd_c, blk1.fbd_c, blk0.fbd_c} == {8{ctrl.in_write_q && ctrl.cbc_dec_q}} &&
+        {blk3.fbe_c, blk2.fbe_c, blk1.fbe_c, blk0.fbe_c} == {8{ctrl.in_write_q && ctrl.cbc_enc_q}} &&
         modes_all == {4{$past({ctrl.cbc_enc_q, ctrl.cbc_dec_q, ctrl.ctr_q})}})
         else $fatal(1, "ENGINE: a block slice copy differs from its control flag");
     a_counter_copies: assert property (@(posedge clk) disable iff (!rst_n)
@@ -319,7 +324,7 @@ module minisoc_aes_top (
         else $fatal(1, "ENGINE: a chaining feedback source changed around WRITE_BACK");
     // RAM read: captured two edges after the read; no read in between.
     a_ram_held: assert property (@(posedge clk) disable iff (!rst_n)
-        blk0.sh_c |-> $stable(mem_data_i))
+        blk0.sh_c[0] |-> $stable(mem_data_i))
         else $fatal(1, "ENGINE: RAM read data changed before its capture");
     // synopsys translate_on
 endmodule

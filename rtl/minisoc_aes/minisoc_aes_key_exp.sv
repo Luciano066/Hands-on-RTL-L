@@ -139,8 +139,9 @@ endmodule
 // so after the ten steps entry r holds K(r), and entry 10 has always been
 // the current key of the schedule. The load enables are local flops: ks_c
 // copies the key load of the control, st_a/st_c the step look-ahead (two
-// stages, so the control output drives one flop); each copy drives at most
-// 64 flops.
+// stages, so the control output drives one flop).
+// D-CP-R10: st_c has one copy per entry (st_c[r] moves entry r, st_c[10]
+// loads entry 10), so each copy drives 32 flops (it was 64).
 module minisoc_aes_key_slice (
     input  logic        clk,
     input  logic        rst_n,
@@ -157,7 +158,7 @@ module minisoc_aes_key_slice (
     logic [31:0] bank_q [0:9];
     logic [31:0] entry;
     logic ks_c, st_a;
-    logic [5:0] st_c;
+    logic [10:0] st_c;
     logic rst_q;
 
     // D-CP2: local reset branch.
@@ -174,7 +175,7 @@ module minisoc_aes_key_slice (
         end else begin
             ks_c <= load_i;
             st_a <= step_i;
-            st_c <= {6{st_a}};
+            st_c <= {11{st_a}};
         end
     end
 
@@ -184,11 +185,11 @@ module minisoc_aes_key_slice (
     // schedule is complete: round_key_o stays masked by valid_i.
     always_ff @(posedge clk) begin
         if (ks_c) bank10_q <= key_i;
-        else if (st_c[5]) bank10_q <= next_i;
+        else if (st_c[10]) bank10_q <= next_i;
         for (int j = 0; j < 9; j++) begin
-            if (st_c[j / 2]) bank_q[j] <= bank_q[j + 1];
+            if (st_c[j]) bank_q[j] <= bank_q[j + 1];
         end
-        if (st_c[4]) bank_q[9] <= bank10_q;
+        if (st_c[9]) bank_q[9] <= bank10_q;
     end
 
     // Indexed read for both directions; no alias for round_i > 10.
@@ -279,7 +280,7 @@ module minisoc_aes_key_exp #(
     a_slice_copies: assert property (@(posedge clk) disable iff (!rst_n)
         {ks3.ks_c, ks2.ks_c, ks1.ks_c, ks0.ks_c} == {4{kctrl.ld_q}} &&
         {ks3.st_a, ks2.st_a, ks1.st_a, ks0.st_a} == {4{step_mid}} &&
-        {ks3.st_c, ks2.st_c, ks1.st_c, ks0.st_c} == {24{kctrl.busy_q && kctrl.step_last}})
+        {ks3.st_c, ks2.st_c, ks1.st_c, ks0.st_c} == {44{kctrl.busy_q && kctrl.step_last}})
         else $fatal(1, "KEY: a slice enable copy differs from its enable");
     // synopsys translate_on
 endmodule

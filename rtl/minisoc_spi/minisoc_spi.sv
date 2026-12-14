@@ -8,24 +8,40 @@
 // released one clk edge after it. The shared reset net drives only these
 // release flops and the control registers. Nothing loads a register within
 // a few clk edges of reset release (a frame takes 40 SCLK periods).
+// D-CP-R10: the load enable is registered here in four copies, one per
+// byte, so no flop drives more than 8 enables (the single load flop of the
+// SPI drove all 32, and the DRC ECO buffered that net). The register loads
+// one clk edge after load_i. data_i must hold for that edge: the receiver
+// keeps the frame until the next one, and the read response comes from
+// flops that only change with frames or status (see minisoc_spi).
 module minisoc_spi_word (
     input wire clk, input wire rst_n,
     input wire load_i, input wire [31:0] data_i,
     output logic [31:0] word_q
 );
     logic rst_q;
+    logic [3:0] load_q;
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) rst_q <= 0;
         else rst_q <= 1;
     end
     always_ff @(posedge clk or negedge rst_q) begin
-        if (!rst_q) word_q <= 0;
-        else if (load_i) word_q <= data_i;
+        if (!rst_q) begin
+            load_q <= '0;
+            word_q <= 0;
+        end else begin
+            load_q <= {4{load_i}};
+            for (integer i = 0; i < 32; i = i + 1)
+                if (load_q[i / 8]) word_q[i] <= data_i[i];
+        end
     end
     // synopsys translate_off
     a_no_load_at_release: assert property (@(posedge clk) disable iff (!rst_n)
-        !rst_q |-> !load_i)
+        !rst_q -> !load_i)
         else $fatal(1, "SPI word: load during the local reset release");
+    a_load_copies: assert property (@(posedge clk) disable iff (!rst_n)
+        load_q == {4{load_q[0]}})
+        else $fatal(1, "SPI word: load copies differ");
     // synopsys translate_on
 endmodule
 
@@ -117,9 +133,11 @@ module minisoc_spi #(
     // D-W08-GLUE: a read takes three clk cycles after the frame instead of
     // two. Stage 1 decodes the address one-hot, stage 2 forms two partial
     // words (registers 0..7 and 8..15) and stage 3 ORs them into response_q.
-    // The response is sent in the next frame, at least 40 SCLK periods
-    // later, and registers change only on frames, so the extra cycle is not
-    // visible; status_q and PLL lock are sampled one cycle earlier.
+    // D-CP-R10: response_q loads one edge later still (its load copies), from
+    // the partial words of that edge. The response is sent in the next frame,
+    // at least 40 SCLK periods later, and registers change only on frames, so
+    // the extra cycles are not visible; status_q and PLL lock are sampled one
+    // cycle before response_q loads, as one coherent value.
     // Data flops: no reset, used only under read_wait_q (D-W08-RST).
     always_comb begin
         read_low = 32'b0;
@@ -189,7 +207,8 @@ module minisoc_spi #(
     always_ff @(posedge clk) status_in_q <= status_i;
 
     // Stage 2. D-CP-R9: words_q and response_q live in minisoc_spi_word
-    // (local reset release); their loads are the same as before.
+    // (local reset release). D-CP-R10: each one loads one clk edge after its
+    // load_i (local load copies); the next frame is far later.
     for (genvar i = 0; i < 11; i++) begin : g_word
         minisoc_spi_word word (
             .clk(clk), .rst_n(clk_rst_n),
@@ -225,11 +244,12 @@ module minisoc_spi #(
             if (act_ack_q) response_pending_q <= 0;
             if (read_wait_q) begin
                 // A second read while pending is rejected.
-                // The response word loads on the same edge (see above).
+                // The response word loads one edge later (see above).
                 if (response_pending_q) command_reject_o <= 1;
                 else response_pending_q <= 1;
             end
-            // Same edge as words_q[10]: NUM_BLOCKS in 1..256.
+            // One edge before words_q[10] loads: NUM_BLOCKS in 1..256.
+            // Only a START in a later frame reads either one.
             if (act_word_q[10]) count_ok_q <= wdata != 0 && wdata <= 32'd256;
             if (act_ctrl_q) aes_control_q <= wdata[4:1];
             if (act_start_q) begin

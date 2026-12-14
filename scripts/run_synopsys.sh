@@ -83,7 +83,9 @@ case "${1:-}" in
     mkdir "$run_dir/pt"
     (
       cd "$run_dir/pt"
-      export MINISOC_PLL_DIV=${MINISOC_ECO_DIV:-2} MINISOC_RAM_OWNER=${MINISOC_ECO_OWNER:-AES}
+      # D-CP-R10: the ECO loads /1 with the AES owner, the tightest sys_clk,
+      # so its buffers cannot spend the slack of /1 unseen.
+      export MINISOC_PLL_DIV=${MINISOC_ECO_DIV:-1} MINISOC_RAM_OWNER=${MINISOC_ECO_OWNER:-AES}
       run_tool pt_shell pt_eco_drc.tcl MINISOC_PT_ECO_DONE eco.log
     )
     grep -E '^ECO_' "$run_dir/pt/eco.log"

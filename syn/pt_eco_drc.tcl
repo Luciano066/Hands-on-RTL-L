@@ -3,8 +3,9 @@
 # pin capacitance range and still flags max_capacitance/max_transition on
 # hundreds of nets; a DC-side limit made it worse (D-W08-DRC). Here PT fixes
 # what it flags itself, by cell sizing and buffer insertion, without
-# breaking the timing of the loaded scenario (/2 with the AES owner by
-# default: the sign-off target). The changes go to DC (dc_apply_eco.tcl),
+# breaking the timing of the loaded scenario (/1 with the AES owner by
+# default, the tightest sys_clk, since round 10 (D-CP-R10); it was /2
+# while /1 did not close). The changes go to DC (dc_apply_eco.tcl),
 # which writes the ECO netlist for PrimeTime and Formality.
 proc minisoc_drc_counts {} {
     redirect -variable cap {report_constraint -all_violators -max_capacitance}
