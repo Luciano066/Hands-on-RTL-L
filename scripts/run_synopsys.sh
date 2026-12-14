@@ -42,6 +42,13 @@ case "${1:-}" in
   sta)
     MINISOC_SYNTH_DIR=$(synthesis_dir "${2:-}")
     export MINISOC_SYNTH_DIR
+    # PrimeTime runs inside each scenario folder: a relative extra report
+    # path is taken from the project root, and it must exist.
+    if [[ -n ${MINISOC_PT_EXTRA:-} ]]; then
+      [[ $MINISOC_PT_EXTRA == /* ]] || MINISOC_PT_EXTRA=$root/$MINISOC_PT_EXTRA
+      [[ -f $MINISOC_PT_EXTRA ]] || { printf 'Missing extra report: %s\n' "$MINISOC_PT_EXTRA" >&2; exit 2; }
+      export MINISOC_PT_EXTRA
+    fi
     run_dir=$(mktemp -d "$MINISOC_SYNTH_DIR/sta.XXXXXXXX")
     printf 'PrimeTime: %s\n' "$run_dir"
     failure=0

@@ -6,7 +6,8 @@ set -uo pipefail
 # Uso: bash scripts/timing_summary.sh SYNTH_DIR
 #   SYNTH_DIR: pasta criada por "make synth-synopsys" (com minisoc_top.v).
 #   Usa o sta.* e o equiv.* mais recentes dentro dela. Para as familias e a
-#   tabela por grupo, rode o STA com MINISOC_PT_EXTRA=syn/pt_w08_reports.tcl.
+#   tabela por grupo, rode o STA com MINISOC_PT_EXTRA=syn/pt_w08_reports.tcl
+#   (caminho relativo a raiz do projeto ou absoluto).
 dir=${1:-}
 [[ -n $dir && -f $dir/minisoc_top.v ]] || { echo 'Uso: bash scripts/timing_summary.sh SYNTH_DIR (pasta com minisoc_top.v)' >&2; exit 2; }
 dir=$(cd "$dir" && pwd)
