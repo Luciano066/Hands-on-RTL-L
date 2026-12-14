@@ -24,7 +24,7 @@ redirect -file familias.rpt {
         ctrl {ctrl/*_reg*/D}
         owner {owner/*_q_reg*/D}
         spi_controle {spi/cfg_valid_o_reg/D spi/status_q_reg*/D spi/command_reject_o_reg/D spi/count_ok_q_reg/D spi/*_control_q_reg*/D spi/act_*_reg*/D spi/status_valid_q_reg/D spi/read_wait_q_reg/D spi/response_pending_q_reg/D}
-        spi_dados {spi/cfg_o_reg*/D spi/words_q_reg*/D spi/response_q_reg*/D spi/read_*_q_reg*/D spi/status_in_q_reg*/D}
+        spi_dados {spi/cfg_o_reg*/D spi/g_word*/word_q_reg*/D spi/response/word_q_reg*/D spi/read_*_q_reg*/D spi/status_in_q_reg*/D}
         mailbox {cdc/config_box/*_reg*/D cdc/status_box/*_reg*/D}
         engine_dados {engine/blk*/*_reg*/D engine/ctr/*_reg*/D}
         engine_controle {engine/ctrl/*_reg*/D}

@@ -1,6 +1,34 @@
 `timescale 1ns/1ps
 `default_nettype none
 
+// D-CP-R9: one 32-bit SPI register with its own reset release. The clk
+// reset of the SPI reached about 500 flops through a seven-cell tree and
+// missed recovery at 2 GHz (words_q and response_q were 384 of them). Each
+// register now hangs off a local release flop: asserted with the SPI reset,
+// released one clk edge after it. The shared reset net drives only these
+// release flops and the control registers. Nothing loads a register within
+// a few clk edges of reset release (a frame takes 40 SCLK periods).
+module minisoc_spi_word (
+    input wire clk, input wire rst_n,
+    input wire load_i, input wire [31:0] data_i,
+    output logic [31:0] word_q
+);
+    logic rst_q;
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) rst_q <= 0;
+        else rst_q <= 1;
+    end
+    always_ff @(posedge clk or negedge rst_q) begin
+        if (!rst_q) word_q <= 0;
+        else if (load_i) word_q <= data_i;
+    end
+    // synopsys translate_off
+    a_no_load_at_release: assert property (@(posedge clk) disable iff (!rst_n)
+        !rst_q |-> !load_i)
+        else $fatal(1, "SPI word: load during the local reset release");
+    // synopsys translate_on
+endmodule
+
 // Week 5 internal peripheral. D21..D24 are PROVISIONAL; see spi_semana_05.md.
 // No payload RAM, AES modes, PLL or top-level system is emulated here.
 module minisoc_spi #(
@@ -23,11 +51,11 @@ module minisoc_spi #(
     wire frame_valid, frame_reject;
     wire [5:0] bit_count;
     wire [7:0] header;
-    logic [31:0] words_q [0:10];
+    wire [31:0] words_q [0:10]; // D-CP-R9: minisoc_spi_word instances.
     logic [3:0] aes_control_q, system_control_q;
     logic count_ok_q; // D-W08-CLK: words_q[10] holds a valid NUM_BLOCKS.
     logic [11:0] status_q;
-    logic [31:0] response_q;
+    wire [31:0] response_q; // D-CP-R9: minisoc_spi_word instance.
     logic response_pending_q;
     (* ASYNC_REG = "TRUE" *) logic [2:0] response_sync_q;
     logic [31:0] tx_q;
@@ -160,14 +188,25 @@ module minisoc_spi #(
     // Data flop: no reset, read only under status_valid_q (D-W08-RST).
     always_ff @(posedge clk) status_in_q <= status_i;
 
-    // Stage 2.
+    // Stage 2. D-CP-R9: words_q and response_q live in minisoc_spi_word
+    // (local reset release); their loads are the same as before.
+    for (genvar i = 0; i < 11; i++) begin : g_word
+        minisoc_spi_word word (
+            .clk(clk), .rst_n(clk_rst_n),
+            .load_i(act_word_q[i]), .data_i(wdata), .word_q(words_q[i])
+        );
+    end
+    minisoc_spi_word response (
+        .clk(clk), .rst_n(clk_rst_n),
+        .load_i(read_wait_q && !response_pending_q),
+        .data_i(read_low_q | read_high_q), .word_q(response_q)
+    );
     always_ff @(posedge clk or negedge clk_rst_n) begin
         if (!clk_rst_n) begin
-            for (integer i=0; i<11; i=i+1) words_q[i] <= 0;
             count_ok_q <= 0;
             aes_control_q <= 0;
             system_control_q <= 4'b0010; // D24: PLL bootstrap independent of SCLK.
-            status_q <= 0; response_q <= 0; response_pending_q <= 0;
+            status_q <= 0; response_pending_q <= 0;
             cfg_valid_o <= 0; freeze_q <= '0; command_reject_o <= 0;
         end else begin
             command_reject_o <= long_reject_q || act_reject_q;
@@ -186,11 +225,10 @@ module minisoc_spi #(
             if (act_ack_q) response_pending_q <= 0;
             if (read_wait_q) begin
                 // A second read while pending is rejected.
+                // The response word loads on the same edge (see above).
                 if (response_pending_q) command_reject_o <= 1;
-                else begin response_q <= read_low_q | read_high_q; response_pending_q <= 1; end
+                else response_pending_q <= 1;
             end
-            for (integer i=0; i<11; i=i+1)
-                if (act_word_q[i]) words_q[i] <= wdata;
             // Same edge as words_q[10]: NUM_BLOCKS in 1..256.
             if (act_word_q[10]) count_ok_q <= wdata != 0 && wdata <= 32'd256;
             if (act_ctrl_q) aes_control_q <= wdata[4:1];

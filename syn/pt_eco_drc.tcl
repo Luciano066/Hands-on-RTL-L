@@ -37,13 +37,14 @@ proc eco_minisoc {} {
     puts "ECO_SCENARIO div=$div owner=$owner buffers=[join $buffers ,]"
 
     lassign [minisoc_drc_counts] cap tran
-    puts "ECO_BEFORE cap=$cap tran=$tran sys_clk=[minisoc_worst sys_clk] clk=[minisoc_worst clk]"
+    # The reset group too: fix_eco_drc may buffer reset trees (D-CP-R9).
+    puts "ECO_BEFORE cap=$cap tran=$tran sys_clk=[minisoc_worst sys_clk] clk=[minisoc_worst clk] reset=[minisoc_worst {**async_default**}]"
     redirect -file drc_before.rpt {report_constraint -all_violators -max_capacitance -max_transition}
     fix_eco_drc -type max_capacitance -methods {size_cell insert_buffer} -buffer_list $buffers
     fix_eco_drc -type max_transition -methods {size_cell insert_buffer} -buffer_list $buffers
     update_timing
     lassign [minisoc_drc_counts] cap tran
-    puts "ECO_AFTER cap=$cap tran=$tran sys_clk=[minisoc_worst sys_clk] clk=[minisoc_worst clk]"
+    puts "ECO_AFTER cap=$cap tran=$tran sys_clk=[minisoc_worst sys_clk] clk=[minisoc_worst clk] reset=[minisoc_worst {**async_default**}]"
     redirect -file drc_after.rpt {report_constraint -all_violators -max_capacitance -max_transition}
     write_changes -format dctcl -output eco_changes.tcl
     write_changes -format ptsh -output eco_changes_pt.tcl
