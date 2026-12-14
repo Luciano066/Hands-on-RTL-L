@@ -12,7 +12,11 @@ ambiente. Os fluxos usam como referência a mesma lista de RTL do `Makefile`.
 | `make regression-vcs-all` | Regressão regular e teste da fase da PLL da Semana 7. |
 | `make synth-synopsys` | Síntese de `minisoc_top` com netlist, DDC, SVF, SDC de síntese e relatórios. |
 | `make sta-synopsys SYNTH_DIR=...` | Oito sessões PrimeTime, uma por divisor da PLL e dono estável da RAM. |
-| `make equiv-synopsys SYNTH_DIR=...` | Comparação do RTL digital com a netlist mapeada, com a PLL na mesma fronteira nos dois lados. |
+| `make eco-synopsys SYNTH_DIR=...` | ECO de DRC e de setup no PrimeTime, aplicado pelo DC em `SYNTH_DIR/eco.*`, que serve de `SYNTH_DIR` para os comandos seguintes. |
+| `make equiv-synopsys SYNTH_DIR=...` | Comparação do RTL digital com a netlist mapeada, com PLL e RAM na mesma fronteira nos dois lados. Grava os relatórios de caixas-pretas, guidance, pontos não casados, não verificados, abortados e com falha. |
+| `make equiv-diag-synopsys SYNTH_DIR=... MUTACAO=rtl\|netlist` | Exercício de diagnóstico: uma alteração intencional numa cópia do RTL (uma entrada da S-box) ou da netlist (troca de AND2 por OR2 no `minisoc_ctrl`). Termina com sucesso só se o Formality apontar a diferença. |
+| `make equiv-summary EQUIV_DIR=...` | Resumo de uma rodada do Formality: match, verify e o início de cada relatório. |
+| `make timing-summary SYNTH_DIR=...` | Área, potência, folgas dos oito cenários e Formality contra o baseline da Semana 8. |
 
 Use o diretório `synth.*` impresso pelo Design Compiler em `SYNTH_DIR`.
 Cada execução escreve em um diretório novo. `MINISOC_SYNOPSYS_OUT` controla

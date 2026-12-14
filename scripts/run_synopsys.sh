@@ -105,6 +105,50 @@ case "${1:-}" in
     printf 'Formality: %s\n' "$run_dir"
     cd "$run_dir"
     run_tool fm_shell fm_minisoc_top.tcl MINISOC_FM_PASS equivalence.log
+    printf 'Summary: make equiv-summary EQUIV_DIR=%s\n' "$run_dir"
     ;;
-  *) printf 'Usage: bash %s synth | sta SYNTH_DIR | eco SYNTH_DIR | equiv SYNTH_DIR\n' "$0" >&2; exit 2 ;;
+  equiv-diag)
+    # W09 diagnostic exercise: one intentional change, in a copy of the RTL
+    # (rtl) or of the netlist (netlist). Formality must report it as failing
+    # points; the run fails only if verification passes.
+    MINISOC_SYNTH_DIR=$(synthesis_dir "${2:-}")
+    export MINISOC_SYNTH_DIR
+    kind=${3:-}
+    [[ $kind == rtl || $kind == netlist ]] || { echo 'Usage: equiv-diag SYNTH_DIR rtl|netlist' >&2; exit 2; }
+    [[ -s "$MINISOC_SYNTH_DIR/minisoc_top.svf" ]] || { echo 'Missing synthesis guidance (SVF).' >&2; exit 2; }
+    run_dir=$(mktemp -d "$MINISOC_SYNTH_DIR/diag_$kind.XXXXXXXX")
+    printf 'Formality (diagnostic, %s): %s\n' "$kind" "$run_dir"
+    if [[ $kind == rtl ]]; then
+      # One entry of the forward S-box (SubBytes and SubWord): S(00) = 62
+      # instead of 63, a one-bit error.
+      original=$root/rtl/minisoc_aes/aes_transforms_pkg.sv
+      copy=$run_dir/aes_transforms_pkg.sv
+      sed "s/8'h00: aes_sbox = 8'h63;/8'h00: aes_sbox = 8'h62;/" "$original" > "$copy"
+      cmp -s "$original" "$copy" && { echo 'The RTL change was not applied.' >&2; exit 1; }
+      export MINISOC_FM_RTL_SWAP="$original $copy"
+      printf "Diagnostic change (RTL): aes_sbox(8'h00) = 8'h62 instead of 8'h63\n"
+    else
+      # The first two-input AND or OR cell of minisoc_ctrl swaps function
+      # (AND2 <-> OR2: same pins, drive and threshold voltage).
+      copy=$run_dir/minisoc_top.v
+      awk -v target=minisoc_ctrl '
+        /^module / { mod = $2; sub(/\(.*/, "", mod) }
+        !done && mod == target && /^[ \t]*(AND|OR)2X[0-9]+_(RVT|LVT)[ \t]/ {
+          cell = $1
+          swapped = (cell ~ /^AND/) ? "OR" substr(cell, 4) : "AND" substr(cell, 3)
+          sub(cell, swapped)
+          printf "Diagnostic change (netlist): %s/%s %s -> %s\n", mod, $2, cell, swapped > "/dev/stderr"
+          done = 1
+        }
+        { print }
+        END { if (!done) exit 3 }' "$MINISOC_SYNTH_DIR/minisoc_top.v" > "$copy" ||
+        { echo 'No AND2/OR2 cell found in minisoc_ctrl.' >&2; exit 1; }
+      export MINISOC_FM_NETLIST=$copy
+    fi
+    export MINISOC_FM_EXPECT_FAIL=1
+    cd "$run_dir"
+    run_tool fm_shell fm_minisoc_top.tcl MINISOC_FM_DIAG_DONE equivalence.log
+    printf 'Summary: make equiv-summary EQUIV_DIR=%s\n' "$run_dir"
+    ;;
+  *) printf 'Usage: bash %s synth | sta SYNTH_DIR | eco SYNTH_DIR | equiv SYNTH_DIR | equiv-diag SYNTH_DIR rtl|netlist\n' "$0" >&2; exit 2 ;;
 esac

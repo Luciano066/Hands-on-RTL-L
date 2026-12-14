@@ -111,7 +111,7 @@ PLL_RTL := rtl/minisoc_pll/minisoc_pll_mock.sv
 AES_ENGINE_RTL := $(AES_CORE_RTL) rtl/minisoc_aes/minisoc_aes_engine_ctrl.sv rtl/minisoc_aes/minisoc_aes_top.sv
 MINISOC_RTL := $(sort $(SPI_RTL) $(SPI_CDC_RTL) $(OWNERSHIP_RTL) $(MEMORY_RTL) $(PLL_RTL)) $(AES_ENGINE_RTL) rtl/minisoc_top.sv
 
-.PHONY: list-minisoc-rtl regression-vcs regression-vcs-all synth-synopsys sta-synopsys eco-synopsys equiv-synopsys timing-summary wave wave-top demo demo-w08
+.PHONY: list-minisoc-rtl regression-vcs regression-vcs-all synth-synopsys sta-synopsys eco-synopsys equiv-synopsys equiv-diag-synopsys equiv-summary timing-summary wave wave-top demo demo-w08
 list-minisoc-rtl:
 	@printf '%s\n' $(MINISOC_RTL)
 
@@ -153,6 +153,16 @@ eco-synopsys:
 
 equiv-synopsys:
 	bash scripts/run_synopsys.sh equiv "$(SYNTH_DIR)"
+
+# Semana 9: exercicio de diagnostico do Formality. MUTACAO=rtl muda uma
+# entrada da S-box numa copia do RTL; MUTACAO=netlist troca AND2 por OR2
+# numa copia da netlist. O Formality precisa apontar a diferenca.
+equiv-diag-synopsys:
+	bash scripts/run_synopsys.sh equiv-diag "$(SYNTH_DIR)" "$(MUTACAO)"
+
+# Resumo de uma rodada do Formality (equiv.* ou diag_*.*).
+equiv-summary:
+	bash scripts/equiv_summary.sh "$(EQUIV_DIR)"
 
 # Resumo de uma rodada (DC, PT nos 8 cenarios, Formality) contra o baseline W08.
 timing-summary:
