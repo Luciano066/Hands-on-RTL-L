@@ -9,6 +9,11 @@
 //   the start_i sample;
 // - cm_c: the cycle that closes a window (every window commits);
 // - fn_c: the same, for the final window only.
+// D-CP-R12: state_q drives the round datapath through state_o, a net of
+// the core (its large wire-load model). hold_q is a local copy that only
+// feeds the hold term of the next value, so the hold loop stays inside
+// this slice. Both load the same next value on every edge (the state
+// multicycle of the constraints covers both).
 module minisoc_aes_state_slice (
     input  logic        clk,
     input  logic        rst_n,
@@ -20,7 +25,7 @@ module minisoc_aes_state_slice (
     output logic [31:0] state_o,
     output logic [31:0] result_o
 );
-    logic [31:0] state_q, result_q;
+    logic [31:0] state_q, hold_q, state_d, result_q;
     logic [1:0] ld_c, cm_c;
     logic fn_c;
     logic rst_q;
@@ -46,13 +51,19 @@ module minisoc_aes_state_slice (
     assign state_o = state_q;
     assign result_o = result_q;
 
+    always_comb begin
+        for (int h = 0; h < 2; h++) begin
+            if (ld_c[h]) state_d[16*h +: 16] = data_i[16*h +: 16];
+            else if (cm_c[h]) state_d[16*h +: 16] = round_i[16*h +: 16];
+            else state_d[16*h +: 16] = hold_q[16*h +: 16];
+        end
+    end
+
     // Data flops: no reset (D-W08-RST). state_q is loaded on acceptance
     // before any use; the result is meaningful only when done_o pulses.
     always_ff @(posedge clk) begin
-        for (int h = 0; h < 2; h++) begin
-            if (ld_c[h]) state_q[16*h +: 16] <= data_i[16*h +: 16];
-            else if (cm_c[h]) state_q[16*h +: 16] <= round_i[16*h +: 16];
-        end
+        state_q <= state_d;
+        hold_q <= state_d;
         // Publish the NEW final result, never the preceding State.
         if (fn_c) result_q <= round_i;
     end
@@ -80,12 +91,15 @@ endmodule
 //   started on edge k+2): the caller holds them from edge k to edge k+5;
 // - done_o pulses 10*KEY_CYCLES + 11*ROUND_CYCLES + 6 edges after k, with
 //   data_o valid from then until the next result.
+// D-CP-R12: rst_n holds four copies of the engine reset (the testbench ties
+// them together): [0] control, [2:1] key expansion, [3] state slices, so
+// no reset net from the engine drives more than four flops here.
 module minisoc_aes_core #(
     parameter int ROUND_CYCLES = aes_transforms_pkg::AES_ROUND_CYCLES,
     parameter int KEY_CYCLES = aes_transforms_pkg::AES_KEY_CYCLES
 ) (
     input  logic         clk,
-    input  logic         rst_n,
+    input  logic [3:0]   rst_n,
     input  logic         start_i,
     input  logic         decrypt_i,
     input  logic [127:0] key_i,
@@ -101,7 +115,7 @@ module minisoc_aes_core #(
     logic [3:0] load_s, commit_s, final_s;
 
     minisoc_aes_core_ctrl #(.ROUND_CYCLES(ROUND_CYCLES)) ctrl (
-        .clk(clk), .rst_n(rst_n), .start_i(start_i), .decrypt_i(decrypt_i),
+        .clk(clk), .rst_n(rst_n[0]), .start_i(start_i), .decrypt_i(decrypt_i),
         .keys_done_i(keys_done), .busy_o(busy_o), .done_o(done_o),
         .key_start_o(key_start), .round_o(round_q), .decrypt_o(decrypt_q),
         .initial_o(initial_q), .final_o(final_q),
@@ -109,7 +123,7 @@ module minisoc_aes_core #(
     );
 
     minisoc_aes_key_exp #(.KEY_CYCLES(KEY_CYCLES)) key_exp (
-        .clk(clk), .rst_n(rst_n), .start_i(key_start), .key_i(key_i),
+        .clk(clk), .rst_n(rst_n[2:1]), .start_i(key_start), .key_i(key_i),
         .round_i(round_q), .round_key_o(round_key),
         .busy_o(keys_busy), .done_o(keys_done), .valid_o(keys_valid)
     );
@@ -124,22 +138,22 @@ module minisoc_aes_core #(
 
     // Instance names st0..st3 are used by the constraints and reports.
     minisoc_aes_state_slice st0 (
-        .clk(clk), .rst_n(rst_n), .load_i(load_s[0]), .commit_i(commit_s[0]),
+        .clk(clk), .rst_n(rst_n[3]), .load_i(load_s[0]), .commit_i(commit_s[0]),
         .final_i(final_s[0]), .data_i(data_i[31:0]), .round_i(round_result[31:0]),
         .state_o(state_q[31:0]), .result_o(data_o[31:0])
     );
     minisoc_aes_state_slice st1 (
-        .clk(clk), .rst_n(rst_n), .load_i(load_s[1]), .commit_i(commit_s[1]),
+        .clk(clk), .rst_n(rst_n[3]), .load_i(load_s[1]), .commit_i(commit_s[1]),
         .final_i(final_s[1]), .data_i(data_i[63:32]), .round_i(round_result[63:32]),
         .state_o(state_q[63:32]), .result_o(data_o[63:32])
     );
     minisoc_aes_state_slice st2 (
-        .clk(clk), .rst_n(rst_n), .load_i(load_s[2]), .commit_i(commit_s[2]),
+        .clk(clk), .rst_n(rst_n[3]), .load_i(load_s[2]), .commit_i(commit_s[2]),
         .final_i(final_s[2]), .data_i(data_i[95:64]), .round_i(round_result[95:64]),
         .state_o(state_q[95:64]), .result_o(data_o[95:64])
     );
     minisoc_aes_state_slice st3 (
-        .clk(clk), .rst_n(rst_n), .load_i(load_s[3]), .commit_i(commit_s[3]),
+        .clk(clk), .rst_n(rst_n[3]), .load_i(load_s[3]), .commit_i(commit_s[3]),
         .final_i(final_s[3]), .data_i(data_i[127:96]), .round_i(round_result[127:96]),
         .state_o(state_q[127:96]), .result_o(data_o[127:96])
     );
@@ -147,20 +161,24 @@ module minisoc_aes_core #(
     // synopsys translate_off
     // D-W08-MCP check, in every simulation: no datapath input may change on
     // an edge inside an evaluation window (only the closing edge may).
-    a_round_inputs_held: assert property (@(posedge clk) disable iff (!rst_n)
+    a_round_inputs_held: assert property (@(posedge clk) disable iff (!(&rst_n))
         ctrl.round_window && !ctrl.commit_any |=>
             $stable({state_q, round_key, round_q, decrypt_q, initial_q, final_q}))
         else $fatal(1, "MCP: AES round input changed inside its window");
     // The schedule is complete and readable before the first window.
-    a_keys_ready: assert property (@(posedge clk) disable iff (!rst_n)
+    a_keys_ready: assert property (@(posedge clk) disable iff (!(&rst_n))
         ctrl.round_window |-> keys_valid && !keys_busy)
         else $fatal(1, "CORE: round window without a complete key schedule");
     // D-CP-R9: the slice copies equal the enables they replace.
-    a_slice_copies: assert property (@(posedge clk) disable iff (!rst_n)
+    a_slice_copies: assert property (@(posedge clk) disable iff (!(&rst_n))
         {st3.ld_c, st2.ld_c, st1.ld_c, st0.ld_c} == {8{$past(ctrl.key_start_q)}} &&
         {st3.cm_c, st2.cm_c, st1.cm_c, st0.cm_c} == {8{ctrl.commit_any}} &&
         {st3.fn_c, st2.fn_c, st1.fn_c, st0.fn_c} == {4{ctrl.commit_final}})
         else $fatal(1, "CORE: a state slice copy differs from its enable");
+    // D-CP-R12: the local hold copies equal the state they replace.
+    a_hold_copies: assert property (@(posedge clk) disable iff (!(&rst_n))
+        {st3.hold_q, st2.hold_q, st1.hold_q, st0.hold_q} === state_q)
+        else $fatal(1, "CORE: a state hold copy differs from state_q");
     // synopsys translate_on
 endmodule
 

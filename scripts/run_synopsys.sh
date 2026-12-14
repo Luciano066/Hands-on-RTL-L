@@ -70,8 +70,9 @@ case "${1:-}" in
     exit "$failure"
     ;;
   eco)
-    # D-CP-ECO: PrimeTime fixes its DRC violations in one scenario (/2, AES
-    # owner by default) and DC applies the changes. The eco.* folder holds
+    # D-CP-ECO: PrimeTime fixes its DRC violations, then the setup paths
+    # under the DC margin (D-CP-R11), in one scenario (/1, AES owner by
+    # default) and DC applies the changes. The eco.* folder holds
     # the ECO netlist, DDC, SVF and reports: pass it as SYNTH_DIR to sta,
     # equiv and timing-summary.
     MINISOC_SYNTH_DIR=$(synthesis_dir "${2:-}")

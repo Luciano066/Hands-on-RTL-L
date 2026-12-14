@@ -158,6 +158,36 @@ module minisoc_aes_counter (
     end
 endmodule
 
+// D-CP-R12: release tree of the engine reset, in a small hierarchy. rst_n
+// (the engine reset synchronizer, outside the engine) drives one flop,
+// root_q; root_q drives the N copies, all inside this block; each copy
+// drives at most four local reset flops of the engine (the rst_q of a
+// slice, a reset branch of a control). Before, rst_n reached the 28 local
+// reset flops through a buffer tree inside the engine, whose nets the
+// library costs with the engine's large wire-load model; the recovery check
+// of those flops was the worst path at /1. Assertion stays asynchronous
+// through the tree; release takes two more edges.
+module minisoc_aes_reset_fan #(parameter int N = 9) (
+    input  logic         clk,
+    input  logic         rst_n,
+    output logic [N-1:0] rst_o
+);
+    logic root_q;
+    logic [N-1:0] copy_q;
+
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) root_q <= 1'b0;
+        else root_q <= 1'b1;
+    end
+
+    always_ff @(posedge clk or negedge root_q) begin
+        if (!root_q) copy_q <= '0;
+        else copy_q <= '1;
+    end
+
+    assign rst_o = copy_q;
+endmodule
+
 // Multiblock engine in the sys_clk domain. Its RAM port uses D25: a read
 // requested on edge N updates mem_data_i; the engine captures it on edge N+2
 // (D-CP-R9; the RAM holds it until the next read, two edges later).
@@ -180,6 +210,11 @@ endmodule
 //   edges after the START edge; they last changed on the START edge;
 // - result and feedback: the core result settles three edges before LOAD
 //   and before every WRITE load of the chaining value.
+// D-CP-R12: rst_n only reaches rst_fan; each block takes its reset from
+// one copy (the control three, the core four), so every reset net between
+// hierarchies drives at most four flops. The local reset flops of every
+// block rise together on the third edge after rst_n rises (the first,
+// before).
 // Contract: cfg_valid_i/cfg_i are held until cfg_ready_o (standard
 // valid/ready, READY one cycle, four edges after VALID is seen).
 module minisoc_aes_top (
@@ -205,9 +240,15 @@ module minisoc_aes_top (
     logic [3:0] mode_enc, mode_dec, mode_ctr;
     logic [1:0] ctr_load, ctr_wait;
     logic ctr_step;
+    // D-CP-R12 copies: [2:0] control (three branches each), [3] counter,
+    // blk0 and blk1, [4] blk2 and blk3, [8:5] core (control, key expansion
+    // twice, state slices).
+    logic [8:0] rst_c;
+
+    minisoc_aes_reset_fan #(.N(9)) rst_fan (.clk(clk), .rst_n(rst_n), .rst_o(rst_c));
 
     minisoc_aes_engine_ctrl ctrl (
-        .clk(clk), .rst_n(rst_n),
+        .clk(clk), .rst_n(rst_c[2:0]),
         .cfg_valid_i(cfg_valid_i), .cfg_ready_o(cfg_ready_o), .cfg_i(cfg_i[35:0]),
         .status_valid_o(status_valid_o), .status_ready_i(status_ready_i), .status_o(status_o),
         .mem_en_o(mem_en_o), .mem_wr_en_o(mem_wr_en_o), .mem_addr_o(mem_addr_o),
@@ -221,14 +262,14 @@ module minisoc_aes_top (
 
     // Instance names ctr, blk0..blk3, core are used by the constraints.
     minisoc_aes_counter ctr (
-        .clk(clk), .rst_n(rst_n), .load_i(ctr_load), .wait_i(ctr_wait), .step_i(ctr_step),
+        .clk(clk), .rst_n(rst_c[3]), .load_i(ctr_load), .wait_i(ctr_wait), .step_i(ctr_step),
         .cfg_i(cfg_i[99:36]), .count_o(count)
     );
 
     // Key from cfg_i[228+32s +: 32], IV from cfg_i[100+32s +: 32]; the counter
     // occupies the low 64 bits of the CTR block (slices 0 and 1).
     minisoc_aes_block_slice blk0 (
-        .clk(clk), .rst_n(rst_n), .load_cfg_i(load_cfg[0]), .capture_i(capture[0]),
+        .clk(clk), .rst_n(rst_c[3]), .load_cfg_i(load_cfg[0]), .capture_i(capture[0]),
         .result_i(result[0]), .write_i(write[0]), .fb_dec_i(fb_dec[0]), .fb_enc_i(fb_enc[0]),
         .mode_enc_i(mode_enc[0]), .mode_dec_i(mode_dec[0]), .mode_ctr_i(mode_ctr[0]),
         .key_cfg_i(cfg_i[259:228]), .iv_cfg_i(cfg_i[131:100]),
@@ -237,7 +278,7 @@ module minisoc_aes_top (
         .key_o(key[31:0]), .input_o(input0), .write_o(write0), .core_in_o(core_data_i[31:0])
     );
     minisoc_aes_block_slice blk1 (
-        .clk(clk), .rst_n(rst_n), .load_cfg_i(load_cfg[1]), .capture_i(capture[1]),
+        .clk(clk), .rst_n(rst_c[3]), .load_cfg_i(load_cfg[1]), .capture_i(capture[1]),
         .result_i(result[1]), .write_i(write[1]), .fb_dec_i(fb_dec[1]), .fb_enc_i(fb_enc[1]),
         .mode_enc_i(mode_enc[1]), .mode_dec_i(mode_dec[1]), .mode_ctr_i(mode_ctr[1]),
         .key_cfg_i(cfg_i[291:260]), .iv_cfg_i(cfg_i[163:132]),
@@ -246,7 +287,7 @@ module minisoc_aes_top (
         .key_o(key[63:32]), .input_o(input1), .write_o(write1), .core_in_o(core_data_i[63:32])
     );
     minisoc_aes_block_slice blk2 (
-        .clk(clk), .rst_n(rst_n), .load_cfg_i(load_cfg[2]), .capture_i(capture[2]),
+        .clk(clk), .rst_n(rst_c[4]), .load_cfg_i(load_cfg[2]), .capture_i(capture[2]),
         .result_i(result[2]), .write_i(write[2]), .fb_dec_i(fb_dec[2]), .fb_enc_i(fb_enc[2]),
         .mode_enc_i(mode_enc[2]), .mode_dec_i(mode_dec[2]), .mode_ctr_i(mode_ctr[2]),
         .key_cfg_i(cfg_i[323:292]), .iv_cfg_i(cfg_i[195:164]),
@@ -255,7 +296,7 @@ module minisoc_aes_top (
         .key_o(key[95:64]), .input_o(input2), .write_o(write2), .core_in_o(core_data_i[95:64])
     );
     minisoc_aes_block_slice blk3 (
-        .clk(clk), .rst_n(rst_n), .load_cfg_i(load_cfg[3]), .capture_i(capture[3]),
+        .clk(clk), .rst_n(rst_c[4]), .load_cfg_i(load_cfg[3]), .capture_i(capture[3]),
         .result_i(result[3]), .write_i(write[3]), .fb_dec_i(fb_dec[3]), .fb_enc_i(fb_enc[3]),
         .mode_enc_i(mode_enc[3]), .mode_dec_i(mode_dec[3]), .mode_ctr_i(mode_ctr[3]),
         .key_cfg_i(cfg_i[355:324]), .iv_cfg_i(cfg_i[227:196]),
@@ -267,7 +308,7 @@ module minisoc_aes_top (
     assign mem_data_o = write3;
 
     minisoc_aes_core core (
-        .clk(clk), .rst_n(rst_n), .start_i(core_start), .decrypt_i(core_decrypt),
+        .clk(clk), .rst_n(rst_c[8:5]), .start_i(core_start), .decrypt_i(core_decrypt),
         .key_i(key), .data_i(core_data_i), .busy_o(core_busy),
         .done_o(core_done), .data_o(core_data_o)
     );

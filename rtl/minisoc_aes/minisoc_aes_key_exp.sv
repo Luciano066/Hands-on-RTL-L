@@ -219,11 +219,14 @@ endmodule
 //   falls on edge s+1; start_i while busy has no effect;
 // - key_i is captured on edge s+3: the caller holds it from s to s+3;
 // - done_o pulses and valid_o rises on edge s+3+10*KEY_CYCLES.
+// D-CP-R12: rst_n holds two copies of the engine reset (the testbench ties
+// them together): [0] the control (two branches), ks0 and ks1; [1] ks2 and
+// ks3. No reset net from the engine drives more than four flops here.
 module minisoc_aes_key_exp #(
     parameter int KEY_CYCLES = aes_transforms_pkg::AES_KEY_CYCLES
 ) (
     input  logic         clk,
-    input  logic         rst_n,
+    input  logic [1:0]   rst_n,
     input  logic         start_i,
     input  logic [127:0] key_i,
     input  logic [3:0]   round_i,
@@ -237,7 +240,7 @@ module minisoc_aes_key_exp #(
     logic [127:0] current, next_key;
 
     minisoc_aes_key_ctrl #(.KEY_CYCLES(KEY_CYCLES)) kctrl (
-        .clk(clk), .rst_n(rst_n), .start_i(start_i), .load_o(load), .step_o(step),
+        .clk(clk), .rst_n(rst_n[0]), .start_i(start_i), .load_o(load), .step_o(step),
         .rcon_o(rcon), .busy_o(busy_o), .done_o(done_o), .valid_o(valid_o)
     );
 
@@ -249,22 +252,22 @@ module minisoc_aes_key_exp #(
 
     // Instance names ks0..ks3 are used by the constraints and reports.
     minisoc_aes_key_slice ks0 (
-        .clk(clk), .rst_n(rst_n), .load_i(load[0]), .step_i(step[0]),
+        .clk(clk), .rst_n(rst_n[0]), .load_i(load[0]), .step_i(step[0]),
         .valid_i(valid_o), .round_i(round_i), .key_i(key_i[31:0]), .next_i(next_key[31:0]),
         .current_o(current[31:0]), .round_key_o(round_key_o[31:0])
     );
     minisoc_aes_key_slice ks1 (
-        .clk(clk), .rst_n(rst_n), .load_i(load[1]), .step_i(step[1]),
+        .clk(clk), .rst_n(rst_n[0]), .load_i(load[1]), .step_i(step[1]),
         .valid_i(valid_o), .round_i(round_i), .key_i(key_i[63:32]), .next_i(next_key[63:32]),
         .current_o(current[63:32]), .round_key_o(round_key_o[63:32])
     );
     minisoc_aes_key_slice ks2 (
-        .clk(clk), .rst_n(rst_n), .load_i(load[2]), .step_i(step[2]),
+        .clk(clk), .rst_n(rst_n[1]), .load_i(load[2]), .step_i(step[2]),
         .valid_i(valid_o), .round_i(round_i), .key_i(key_i[95:64]), .next_i(next_key[95:64]),
         .current_o(current[95:64]), .round_key_o(round_key_o[95:64])
     );
     minisoc_aes_key_slice ks3 (
-        .clk(clk), .rst_n(rst_n), .load_i(load[3]), .step_i(step[3]),
+        .clk(clk), .rst_n(rst_n[1]), .load_i(load[3]), .step_i(step[3]),
         .valid_i(valid_o), .round_i(round_i), .key_i(key_i[127:96]), .next_i(next_key[127:96]),
         .current_o(current[127:96]), .round_key_o(round_key_o[127:96])
     );
@@ -272,12 +275,12 @@ module minisoc_aes_key_exp #(
     // synopsys translate_off
     // D-W08-MCP check, in every simulation: the step inputs stay put until
     // the edge that closes the step.
-    a_key_inputs_held: assert property (@(posedge clk) disable iff (!rst_n)
+    a_key_inputs_held: assert property (@(posedge clk) disable iff (!(&rst_n))
         kctrl.busy_q && !kctrl.step_last |=> $stable({current, rcon}))
         else $fatal(1, "MCP: key-schedule input changed inside its step");
     // D-CP-R9: every slice copy equals the enable it replaces.
     wire step_mid = kctrl.busy_q && int'(kctrl.kstage_q) == KEY_CYCLES - 2;
-    a_slice_copies: assert property (@(posedge clk) disable iff (!rst_n)
+    a_slice_copies: assert property (@(posedge clk) disable iff (!(&rst_n))
         {ks3.ks_c, ks2.ks_c, ks1.ks_c, ks0.ks_c} == {4{kctrl.ld_q}} &&
         {ks3.st_a, ks2.st_a, ks1.st_a, ks0.st_a} == {4{step_mid}} &&
         {ks3.st_c, ks2.st_c, ks1.st_c, ks0.st_c} == {44{kctrl.busy_q && kctrl.step_last}})

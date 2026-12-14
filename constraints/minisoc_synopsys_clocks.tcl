@@ -201,7 +201,8 @@ proc minisoc_aes_multicycle {} {
     # D-CP-OP / D-CP-R9: wide operands that settle well before the one load
     # that matters (RTL assertions in minisoc_aes_top):
     # - state: the core captures data_i three edges after the START edge,
-    #   the last change of its sources (a_core_operands_held);
+    #   the last change of its sources (a_core_operands_held), into state_q
+    #   and its local hold copy (D-CP-R12);
     # - key: the key bank captures key_i five edges after START; the key
     #   only changes on the acceptance of the configuration;
     # - result: write_q loads at the end of LOAD, three edges after the core
@@ -220,7 +221,7 @@ proc minisoc_aes_multicycle {} {
             {engine/ctrl/completed_next_q_reg* engine/ctrl/last_block_q_reg} 10
         state {engine/blk*/input_q_reg* engine/blk*/chain_q_reg* engine/blk*/mode_enc_q_reg
                engine/blk*/mode_ctr_q_reg engine/ctr/count_q_reg*} 328
-            {engine/core/st*/state_q_reg*} 128
+            {engine/core/st*/state_q_reg* engine/core/st*/hold_q_reg*} 256
         key {engine/blk*/key_q_reg*} 128
             {engine/core/key_exp/ks*/bank10_q_reg*} 128
         result {engine/blk*/chain_q_reg* engine/blk*/input_q_reg* engine/blk*/mode_dec_q_reg

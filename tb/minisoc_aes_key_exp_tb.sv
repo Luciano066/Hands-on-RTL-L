@@ -19,7 +19,8 @@ module minisoc_aes_key_exp_tb;
     localparam int KEY_HOLD = 3;
     localparam int KLAT = 10 * aes_transforms_pkg::AES_KEY_CYCLES + KEY_HOLD;
 
-    minisoc_aes_key_exp dut (.*);
+    // D-CP-R12: the two reset copies are one reset here.
+    minisoc_aes_key_exp dut (.rst_n({2{rst_n}}), .*);
 
     task automatic check(input logic condition, input string label_text);
         if (condition !== 1'b1) $fatal(1, "KEY: %s", label_text);

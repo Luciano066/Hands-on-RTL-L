@@ -1,7 +1,8 @@
 # W08 extra PrimeTime reports, sourced through MINISOC_PT_EXTRA with the
 # design loaded (see syn/pt_minisoc_top.tcl). Same file as the final W08
 # run: worst slack per path group (wns.rpt), worst path per endpoint
-# family (familias.rpt), worst I/O paths in the log and the complete
+# family (familias.rpt), the worst recovery and removal endpoints
+# (recuperacao.rpt), worst I/O paths in the log and the complete
 # constraint set of the scenario (pt_minisoc_top.sdc).
 # W08 diagnosis: worst slack of every path group, then the worst path into
 # each endpoint family.
@@ -34,7 +35,7 @@ redirect -file familias.rpt {
         reg_chaining {engine/blk*/chain_q_reg*/D}
         reg_write_block {engine/blk*/write_q_reg*/D}
         reg_input {engine/blk*/input_q_reg*/D}
-        reg_state {engine/core/st*/state_q_reg*/D}
+        reg_state {engine/core/st*/state_q_reg*/D engine/core/st*/hold_q_reg*/D}
         reg_key_bank {engine/core/key_exp/ks*/bank*_reg*/D}
     } {
         set pins [get_pins -quiet $patterns]
@@ -50,6 +51,24 @@ redirect -file familias.rpt {
     }
 }
 } message]} { puts "FAMILY_REPORT_SKIPPED: $message" }
+# D-CP-R12: worst asynchronous (recovery/removal) endpoints, one line each,
+# so a reset net that is close to the limit shows up without a new run.
+if {[catch {
+redirect -file recuperacao.rpt {
+    foreach_in_collection group [get_path_groups *] {
+        set name [get_object_name $group]
+        if {![string match *async_default* $name]} continue
+        foreach {type count} {max 20 min 5} {
+            set paths [get_timing_paths -group $name -delay_type $type -max_paths $count -nworst 1]
+            foreach_in_collection path $paths {
+                puts [format "REC %s %.3f %s -> %s" $type [get_attribute $path slack] \
+                    [get_object_name [get_attribute $path startpoint]] \
+                    [get_object_name [get_attribute $path endpoint]]]
+            }
+        }
+    }
+}
+} message]} { puts "RECOVERY_REPORT_SKIPPED: $message" }
 # W08 final: worst input and output paths (setup and hold).
 if {[catch {
     foreach type {max min} {

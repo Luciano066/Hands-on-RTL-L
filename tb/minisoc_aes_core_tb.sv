@@ -23,7 +23,8 @@ module minisoc_aes_core_tb;
     localparam int LAT = KEY_LAT + 11 * aes_transforms_pkg::AES_ROUND_CYCLES + 6;
     always @(posedge clk) cycle++;
 
-    minisoc_aes_core dut (.*);
+    // D-CP-R12: the four reset copies are one reset here.
+    minisoc_aes_core dut (.rst_n({4{rst_n}}), .*);
 
     task automatic check(input logic condition, input string label_text);
         if (condition !== 1'b1)
