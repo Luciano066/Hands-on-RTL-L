@@ -15,12 +15,13 @@ lines=${MINISOC_FM_SUMMARY_LINES:-40}
 
 titulo() { printf '\n=== %s ===\n' "$1"; }
 
-# One block of the log: from the line with the title to the next row of
-# asterisks, at most $lines lines.
+# One block of the log: from the banner line (asterisks) with the title to
+# the next row of asterisks, at most $lines lines.
 bloco() {
   awk -v t="$1" -v max="$lines" '
-    index($0, t) { p = 1; print; n = 1; next }
-    p { print; if (/^\*{10,}/ || ++n >= max) exit }' "$log"
+    /^\*{5,}/ && index($0, t) { p = 1; print; n = 1; next }
+    p { print; if (/^\*{10,}/ || ++n >= max) exit }
+    END { if (!p) print "(sem bloco \"" t "\" no log)" }' "$log"
 }
 
 # Head of a report without the banner (tool, version, date) and blank lines.
@@ -56,19 +57,27 @@ bloco 'Synopsys Auto Setup Summary'
 
 titulo 'Consistencia do SVF'
 bloco 'Design Consistency Check Summary'
+grep -n -i -A3 'consisten' "$log" | grep -v 'See Design Consistency' | head -n "$lines"
 
 if [[ -f $dir/black_boxes.rpt ]]; then
   titulo 'Caixas-pretas com instancia'
-  awk '/DESIGN LIBRARY/ { lib = $0 }
-       /Instances *: *[0-9]+/ {
-         count = $NF
-         if (count + 0 > 0) {
+  # Design libraries (r:/WORK, i:/WORK): every instantiated black box.
+  # Technology libraries: only the number of cells without a functional
+  # model (power, isolation and antenna cells read as black boxes).
+  awk '/^####/ && /LIBRARY/ { lib = $0; work = (lib ~ /WORK/) }
+       /Instances *:/ {
+         split($0, f, ":"); count = f[2] + 0
+         if (count == 0) empty++
+         else if (work) {
            if (lib != shown) { print lib; shown = lib }
            print "  " prev; print "  " $0
-         } else empty++
+         } else tech++
        }
        NF && !/Instances *:/ { prev = $0 }
-       END { printf "Modelos sem instancia: %d\n", empty }' "$dir/black_boxes.rpt"
+       END {
+         printf "Modelos sem instancia: %d\n", empty
+         printf "Celulas de biblioteca sem modelo funcional: %d\n", tech
+       }' "$dir/black_boxes.rpt"
 fi
 
 if [[ -f $dir/failing.rpt ]] && grep -q '^ *Ref ' "$dir/failing.rpt"; then
@@ -87,7 +96,7 @@ if [[ -f $dir/analise.rpt ]]; then
   grep -E '^Found ' "$dir/analise.rpt"
 fi
 
-for rpt in guidance svf_rejeitadas unmatched unread unread_endpoints unverified failing aborted analise; do
+for rpt in guidance svf_rejeitadas unmatched unread unverified failing aborted analise; do
   file=$dir/$rpt.rpt
   [[ -f $file ]] || continue
   titulo "$rpt.rpt ($(wc -l < "$file") linhas)"

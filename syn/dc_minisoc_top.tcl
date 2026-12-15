@@ -18,11 +18,16 @@ proc synthesize_minisoc {} {
     file mkdir work reports
     define_design_lib WORK -path work
     set_svf minisoc_top.svf
+    # W09: guide_hier_map commands in the SVF, so Formality takes the RTL
+    # hierarchy from the synthesis instead of inferring it (guidance only,
+    # no effect on the optimization).
+    if {[catch {set_app_var hdlin_enable_hier_map true} message]} { puts "HIER_MAP_SKIPPED: $message" }
 
     if {![analyze -format sverilog -library WORK $rtl_files]} { error {RTL analysis failed} }
     elaborate $top -library WORK
     current_design $top
     if {![link]} { error {Could not link integrated RTL} }
+    if {[catch {set_verification_top} message]} { puts "VERIFICATION_TOP_SKIPPED: $message" }
     # Libraries are loaded by now (see D-W08-SYN above).
     set delay_cells [get_lib_cells -quiet */DELLN*]
     if {[sizeof_collection $delay_cells]} { set_dont_use $delay_cells }

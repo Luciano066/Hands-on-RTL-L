@@ -71,7 +71,6 @@ proc verify_minisoc {} {
     # W09: unread points (logic that reaches no compare point) are left out
     # of the report above; list them so each one can be justified.
     minisoc_fm_report unread.rpt {report_unmatched_points -status unread}
-    minisoc_fm_report unread_endpoints.rpt {report_unread_endpoints}
     set passed [verify]
     redirect -file passed.rpt {report_passing_points}
     redirect -file failing.rpt {report_failing_points}
