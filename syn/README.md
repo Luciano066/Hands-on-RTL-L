@@ -2,97 +2,139 @@
 
 ## Fluxo Synopsys do MiniSoC integrado
 
-Rode no Linux com VCS, Design Compiler, PrimeTime e Formality disponíveis no
-`PATH`. No laboratório, `source /Tools/synopsys-scripts/snps.sh` carrega o
-ambiente. Os fluxos usam como referência a mesma lista de RTL do `Makefile`.
+Roda no Linux do laboratório, com VCS, Design Compiler, PrimeTime e
+Formality no `PATH`: `source /Tools/synopsys-scripts/snps.sh` em cada sessão
+nova. Todos os fluxos usam a mesma lista de RTL do `Makefile`
+(`make list-minisoc-rtl`). Cada execução grava numa pasta nova e imprime o
+caminho que a etapa seguinte recebe em `SYNTH_DIR`.
+
+```sh
+make regression-vcs
+make synth-synopsys                                   # cria synth.*
+make eco-synopsys SYNTH_DIR=CAMINHO_DA_SINTESE        # cria synth.*/eco.*
+MINISOC_PT_EXTRA=syn/pt_w08_reports.tcl make sta-synopsys SYNTH_DIR=CAMINHO_DO_ECO
+make equiv-synopsys SYNTH_DIR=CAMINHO_DO_ECO
+make equiv-diag-synopsys SYNTH_DIR=CAMINHO_DO_ECO MUTACAO=rtl
+make equiv-diag-synopsys SYNTH_DIR=CAMINHO_DO_ECO MUTACAO=netlist
+make timing-summary SYNTH_DIR=CAMINHO_DO_ECO
+```
 
 | Comando | Artefatos e escopo |
 | --- | --- |
 | `make regression-vcs` | 12 suítes RTL, com logs de compilação e simulação em `build/vcs/`. |
 | `make regression-vcs-all` | Regressão regular e teste da fase da PLL da Semana 7. |
 | `make synth-synopsys` | Síntese de `minisoc_top` com netlist, DDC, SVF, SDC de síntese e relatórios. |
-| `make sta-synopsys SYNTH_DIR=...` | Oito sessões PrimeTime, uma por divisor da PLL e dono estável da RAM. |
 | `make eco-synopsys SYNTH_DIR=...` | ECO de DRC e de setup no PrimeTime, aplicado pelo DC em `SYNTH_DIR/eco.*`, que serve de `SYNTH_DIR` para os comandos seguintes. |
-| `make equiv-synopsys SYNTH_DIR=...` | Comparação do RTL digital com a netlist mapeada, com PLL e RAM na mesma fronteira nos dois lados. Grava os relatórios de caixas-pretas, guidance, pontos não casados, não verificados, abortados e com falha. |
+| `make sta-synopsys SYNTH_DIR=...` | Oito sessões PrimeTime, uma por divisor da PLL e dono da RAM. |
+| `make equiv-synopsys SYNTH_DIR=...` | Formality: RTL × netlist, com os relatórios de caixas-pretas, guidance, pontos não casados, não lidos, não verificados, abortados e com falha. |
 | `make equiv-diag-synopsys SYNTH_DIR=... MUTACAO=rtl\|netlist` | Exercício de diagnóstico: uma alteração intencional numa cópia do RTL (uma entrada da S-box) ou da netlist (troca de AND2 por OR2 no `minisoc_ctrl`). Termina com sucesso só se o Formality apontar a diferença. |
-| `make equiv-summary EQUIV_DIR=...` | Resumo de uma rodada do Formality: match, verify e o início de cada relatório. |
+| `make equiv-summary EQUIV_DIR=...` | Resumo de uma rodada do Formality: avisos por código, match, verify, caixas-pretas e o início de cada relatório. |
 | `make timing-summary SYNTH_DIR=...` | Área, potência, folgas dos oito cenários e Formality contra o baseline da Semana 8. |
-| `make demo-w08 [SYNTH_DIR=...]` | Demonstração da Semana 8: lê o pacote da entrega ou uma pasta `synth.*`/`eco.*`. Sem argumento, usa o que houver em `build/` deste clone. |
-| `make demo-w09 [SYNTH_DIR=...]` | Demonstração da Semana 9: match, verify, pontos não lidos e os dois diagnósticos da rodada `eco.*` mais recente. |
-| `make demo-check [SYNTH_DIR=...]` | Checagem antes de apresentar: clone, fim de linha, ferramentas no `PATH` e os dados de cada demonstração. |
+| `make demo-w08` / `make demo-w09 [SYNTH_DIR=...]` | Demonstrações a partir dos relatórios de uma rodada, sem rodar ferramenta. |
+| `make demo-check [SYNTH_DIR=...]` | Checagem antes de apresentar: clone, fim de linha, ferramentas no `PATH` e dados de cada demonstração. |
 
-Use o diretório `synth.*` impresso pelo Design Compiler em `SYNTH_DIR`.
-Cada execução escreve em um diretório novo. `MINISOC_SYNOPSYS_OUT` controla
-a pasta de saída da síntese. `MINISOC_PDK` controla a raiz do PDK e
-`MINISOC_CELL_DB` permite escolher explicitamente a biblioteca `.db`. A
-biblioteca padrão é SAED32 RVT TT 1,05 V a 25 °C. Com outra biblioteca,
-confirme os nomes dos pinos de controle dos gates da RAM e a unidade de tempo.
-`MINISOC_FM_TIMEOUT` configura o limite do Formality em `horas:minutos:segundos`.
+### Arquivos
 
-O Design Compiler elabora a PLL e a RAM como caixas-pretas
-(`scripts/w07_pll_blackbox.sv` e `scripts/w08_ram_blackbox.sv`) e usa
-`compile_ultra -no_autoungroup -no_seq_output_inversion`, preservando as
-hierarquias que as restrições citam. `MINISOC_DC_COMPILE=medium` volta à
-compilação média anterior. Os pinos da RAM recebem um orçamento de macro
-síncrona: setup de 0,10 ns e clk→Q de 0,20 ns, ajustáveis por
-`MINISOC_RAM_TSU` e `MINISOC_RAM_TCQ` até a escolha da macro SRAM.
+| Arquivo | Função |
+| --- | --- |
+| `syn/minisoc_synopsys_common.tcl` | Lista de RTL, bibliotecas e troca do gate de clock da RAM pela célula ICG |
+| `syn/dc_minisoc_top.tcl` | Síntese no Design Compiler |
+| `syn/pt_eco_drc.tcl`, `syn/dc_apply_eco.tcl` | ECO: correções no PrimeTime, aplicadas pelo DC |
+| `syn/pt_minisoc_setup.tcl`, `syn/pt_minisoc_top.tcl` | STA no PrimeTime, um cenário por sessão |
+| `syn/pt_w08_reports.tcl` | Relatórios extras do PT (`MINISOC_PT_EXTRA`): pior folga por grupo, famílias de endpoint, I/O, recovery e SDC completo |
+| `syn/fm_minisoc_top.tcl` | Equivalência no Formality, normal e diagnóstico |
+| `syn/minisoc_clock_gate_icg.sv` | Visão de síntese do gate de clock da RAM: célula `CGLPPSX2_RVT` |
+| `constraints/minisoc_synopsys_clocks.tcl` | Clocks, multiciclo do AES, orçamento da RAM, I/O, grupos assíncronos e exceções dos gates |
+| `scripts/run_synopsys.sh`, `scripts/run_vcs.sh` | Execução de cada etapa |
+| `scripts/w07_pll_blackbox.sv`, `scripts/w08_ram_blackbox.sv` | Stubs da PLL e da RAM para a referência do Formality |
 
-As restrições do DC e do PT vêm de `constraints/minisoc_synopsys_clocks.tcl`:
-clocks, multiciclo do AES, orçamento da RAM, atrasos de I/O (fração
-`MINISOC_IO_BUDGET`, padrão 0,4 do período da interface), grupos
-assíncronos e, no PT, o limite dos caminhos de sincronização. O DC grava
-`minisoc_top_synthesis.sdc`. Com `MINISOC_PT_EXTRA` apontando para
-`syn/pt_w08_reports.tcl` (caminho absoluto), cada cenário do PT grava também
-o SDC completo, a pior folga por grupo e os caminhos de I/O.
+### Síntese (Design Compiler)
 
-A STA usa clocks ideais, corner nominal, wire load por área e um dono
-estável da RAM por cenário, fixado por análise de caso nos pinos Q e QN dos
-flops de gate. O PLL não tem arcos internos; o PrimeTime recebe a forma de
-onda nominal na saída dele. Os relatórios incluem setup, hold, recovery,
-cobertura e `check_timing`. A potência usa a atividade padrão da ferramenta,
-sem atividade anotada. A troca dinâmica de dono da RAM continua verificada
-nas suítes RTL. A equivalência usa o SVF da mesma síntese, com PLL e RAM
-como caixas-pretas nos dois lados, e retorna erro se o Formality não provar
-o escopo.
+- **Bibliotecas:** SAED32 TT 1,05 V a 25 °C. O primeiro `compile_ultra` mapeia
+  só em RVT; um passe incremental com RVT e LVT corrige o que ainda viola
+  (D-CP-VT). `MINISOC_CELL_DB_LVT=` (vazio) volta ao fluxo só RVT.
+- **Compilação:** `compile_ultra -no_autoungroup -no_seq_output_inversion`,
+  com as hierarquias preservadas, porque as restrições e a STA citam pinos
+  hierárquicos. A fusão de registradores fica desligada para manter as cópias
+  dos enables largos. `MINISOC_DC_COMPILE=medium` volta à compilação média.
+- **Alvo:** `clk` a 2 GHz e `sys_clk` em /1 (`MINISOC_DC_SYS_DIV`), com 50 ps
+  de incerteza de setup só no DC (D-W08-MARGIN). O PrimeTime assina sem essa
+  margem.
+- **Modelo de fio:** wire load por área, modo `enclosed`, sem SPEF.
+- **PLL e RAM:** o DC lê só a interface dos módulos reais
+  (`hdlin_sv_interface_only_modules`) e os mantém com `dont_touch`. Os pinos
+  da RAM recebem um orçamento de macro síncrona: setup de 0,10 ns e clk→Q de
+  0,20 ns (`MINISOC_RAM_TSU`, `MINISOC_RAM_TCQ`), até a escolha da SRAM.
+- **Gate de clock da RAM:** célula ICG da biblioteca nos dois donos (D-CP5);
+  a simulação usa o modelo comportamental de `rtl/minisoc_mem`.
+- **Guidance:** o SVF traz o mapa de hierarquia (`hdlin_enable_hier_map` e
+  `set_verification_top`) para o Formality.
 
-### Baseline validado
+### ECO (PrimeTime e DC)
 
-Em 08/12/2026, `regression-vcs-all` passou nas 13 suítes no servidor. O
-Design Compiler exportou o `minisoc_top` com a memória de 1.024 palavras de
-32 bits mapeada. O PrimeTime gerou relatórios nos oito cenários e encontrou
-32.800 registradores da RAM no clock correspondente em todos eles. O
-Formality aprovou 36.931 pontos de comparação, sem pontos não correspondidos,
-com a PLL como caixa-preta dos dois lados.
+O PrimeTime carrega o cenário mais apertado (/1 com a RAM no AES), corrige
+capacitância e transição e depois faz um ECO de setup com 50 ps de margem
+(`MINISOC_ECO_SETUP_MARGIN`; 0 desliga), trocando tamanho ou Vt de células
+sem quebrar o hold. O DC aplica as mudanças e grava a netlist, o DDC e os
+relatórios em `eco.*`, com o mesmo SVF da síntese.
 
-O baseline foi preservado no servidor em
-`build/synopsys/minisoc_top/synth.baseline.DULD7FGl/`. As pastas `reports/`,
-`prime-time/` e `formality/` guardam as evidências. `SHA256SUMS` registra a
-identidade da netlist, do DDC, do SVF e do SDC exportado. O `check_timing`
-ainda aponta lacunas de interface, incluindo entradas sem atraso relativo
-ao clock. Os relatórios correspondem ao baseline anterior ao layout.
+### STA (PrimeTime)
 
-### Baseline da Semana 8
+Oito cenários: divisores /1, /2, /4 e /8, cada um com a RAM no host de
+memória (MEM) ou no AES. A análise de caso fixa o dono da RAM nos pinos Q e
+QN dos flops de gate. Clocks ideais, corner único, wire load por área. O PLL
+não tem arcos internos: o PrimeTime recebe a forma de onda nominal na saída
+dele. Os orçamentos de I/O usam a fração `MINISOC_IO_BUDGET` (padrão 0,4) do
+período da interface. Os relatórios cobrem setup, hold, recovery, removal,
+DRC, cobertura e `check_timing`. A troca dinâmica de dono da RAM fica com as
+suítes RTL.
 
-Em 10/12/2026, com RAM e PLL em caixa-preta e o SDC completo, a regressão
-passou nas 12 suítes, a síntese terminou sem erros e sem latches (84.482 µm²
-de células) e o Formality provou 4.425 pontos. O PrimeTime atendeu `clk` a
-2 GHz (+0,040 ns) e `sys_clk` em /4 e /8 (+0,068 ns) nos oito cenários.
-/1 e /2 seguem violando. Resultados, histórico e plano de correção estão no
-[relatório da Semana 8](../docs/reports/semana_08.md).
+A potência é a estimativa do DC com a atividade padrão, sem SAIF.
+
+### Equivalência (Formality)
+
+- **Referência:** o RTL da lista do `Makefile`, com os stubs da PLL e da RAM
+  (mesmas portas dos módulos reais) e o gate de clock da RAM como célula ICG,
+  como no DC.
+- **Implementação:** a netlist de `synth.*` ou de `eco.*`.
+- **Configuração:** bibliotecas RVT e LVT, SVF da síntese,
+  `synopsys_auto_setup` e `set_black_box` na PLL e na RAM dos dois lados.
+- **Saída:** cada rodada grava `equivalence.log` e um relatório por item
+  (`black_boxes`, `guidance`, `svf_rejeitadas`, `unmatched`, `unread`,
+  `passed`, `failing`, `aborted`, `unverified` e, se falhar, `analise`). O
+  script retorna erro se o Formality não provar a equivalência; no
+  diagnóstico, retorna erro se a alteração não for detectada.
+- `MINISOC_FM_TIMEOUT` limita o tempo (`horas:minutos:segundos`).
+
+### Outras variáveis
+
+`MINISOC_SYNOPSYS_OUT` muda a pasta de saída da síntese. `MINISOC_PDK` muda a
+raiz do PDK, e `MINISOC_CELL_DB` e `MINISOC_CELL_DB_LVT` apontam as
+bibliotecas `.db`. Com outra biblioteca, confira os nomes dos pinos do ICG e
+a unidade de tempo. `MINISOC_ECO_DIV` e `MINISOC_ECO_OWNER` escolhem o cenário
+do ECO.
+
+### Resultados
+
+| Rodada | Resultado | Detalhes |
+|---|---|---|
+| 08/12/2026, RAM mapeada | Síntese e STA de referência; Formality com 36.931 pontos | Anterior às caixas-pretas da RAM |
+| 10/12/2026, Semana 8 | 84.482 µm²; clk e sys_clk em /4 e /8 fecham, /1 e /2 violam; Formality com 4.425 pontos | [Relatório da Semana 8](../docs/reports/semana_08.md) |
+| 14/12/2026, plano de correção | 81.905 µm²; os 8 cenários sem violação; DRC 0; Formality com 4.846 pontos | [Plano de correção](../docs/reports/plano_correcao.md) |
 
 ## Histórico open source
 
-Semana 4, 29/10/2026: `make synth-aes` também verifica Key Expansion e core
-sequencial, com scripts `scripts/synth_aes_key.ys` e `scripts/synth_aes_core.ys`.
-Os três checks passaram sem problemas. O core contém FFs, sem latches na
-estatística final; não houve mapeamento físico ou análise de timing/potência.
-Veja [evidências da Semana 4](../docs/reports/semana_04.md).
+Antes do fluxo Synopsys, as Semanas 3 a 7 usaram síntese genérica com
+Yosys e o frontend slang, sem biblioteca, timing ou potência:
 
-Atualização de 29/10/2026: foi executada síntese **genérica** do datapath AES
-com Yosys/slang (`make synth-aes-dp`), com zero problemas no check e sem
-FF/latches na estatística final. O [script](../scripts/synth_aes_dp.ys) não
-usa biblioteca/PDK, ABC ou constraints físicos. Veja [Semana 3](../docs/reports/semana_03.md).
-Área, timing e potência continuam sem medição. O parágrafo abaixo preserva
-o estado histórico da Semana 1.
+| Alvo | Escopo |
+|---|---|
+| `make synth-aes` (`synth-aes-dp`, `-key`, `-core`) | Datapath, expansão de chave e core sequencial |
+| `make synth-spi` | Periférico SPI e adaptador CDC |
+| `make synth-week06` | RAM, lógica de posse e engine |
+| `make synth-week07` | Top integrado, com PLL em caixa-preta |
 
-Diretório reservado para scripts de síntese, bibliotecas e restrições SDC após definição da tecnologia e dos clocks. A XOR atual é descrita em um subconjunto sintetizável, mas esta entrega não executa síntese nem mede área, timing ou potência. Compilar para simulação não produz uma netlist mapeada para o PDK.
+Os scripts são `scripts/synth_*.ys`. Os resultados estão nos relatórios das
+[Semanas 3](../docs/reports/semana_03.md), [4](../docs/reports/semana_04.md),
+[5](../docs/reports/semana_05.md), [6](../docs/reports/semana_06.md) e
+[7](../docs/reports/semana_07.md).

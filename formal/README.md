@@ -1,3 +1,9 @@
-# Verificação formal futura
+# Verificação formal
 
-Diretório reservado para propriedades, hipóteses e scripts quando existirem blocos funcionais e protocolos definidos. Nenhuma prova formal foi executada na Semana 1. O smoke test é uma simulação autochecking; não deve ser apresentado como prova de um acelerador AES.
+A verificação formal de equivalência (RTL × netlist) roda no Formality, com
+os scripts em `syn/`: veja [syn/README.md](../syn/README.md#equivalência-formality)
+e o relatório da Semana 9.
+
+As propriedades do RTL ficam como asserções SystemVerilog nos próprios
+módulos e são checadas na simulação (VCS). Não há prova formal de
+propriedades com ferramenta de model checking.
