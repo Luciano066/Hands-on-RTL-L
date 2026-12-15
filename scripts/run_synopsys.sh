@@ -126,18 +126,19 @@ case "${1:-}" in
       sed "s/8'h00: aes_sbox = 8'h63;/8'h00: aes_sbox = 8'h62;/" "$original" > "$copy"
       cmp -s "$original" "$copy" && { echo 'The RTL change was not applied.' >&2; exit 1; }
       export MINISOC_FM_RTL_SWAP="$original $copy"
-      printf "Diagnostic change (RTL): aes_sbox(8'h00) = 8'h62 instead of 8'h63\n"
+      printf "Diagnostic change (RTL): aes_sbox(8'h00) = 8'h62 instead of 8'h63\n" | tee "$run_dir/mutacao.txt"
     else
       # The first two-input AND or OR cell of minisoc_ctrl swaps function
       # (AND2 <-> OR2: same pins, drive and threshold voltage).
       copy=$run_dir/minisoc_top.v
-      awk -v target=minisoc_ctrl '
+      awk -v target=minisoc_ctrl -v note="$run_dir/mutacao.txt" '
         /^module / { mod = $2; sub(/\(.*/, "", mod) }
         !done && mod == target && /^[ \t]*(AND|OR)2X[0-9]+_(RVT|LVT)[ \t]/ {
           cell = $1
           swapped = (cell ~ /^AND/) ? "OR" substr(cell, 4) : "AND" substr(cell, 3)
           sub(cell, swapped)
           printf "Diagnostic change (netlist): %s/%s %s -> %s\n", mod, $2, cell, swapped > "/dev/stderr"
+          printf "Diagnostic change (netlist): %s/%s %s -> %s\n", mod, $2, cell, swapped > note
           done = 1
         }
         { print }

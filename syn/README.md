@@ -17,6 +17,9 @@ ambiente. Os fluxos usam como referência a mesma lista de RTL do `Makefile`.
 | `make equiv-diag-synopsys SYNTH_DIR=... MUTACAO=rtl\|netlist` | Exercício de diagnóstico: uma alteração intencional numa cópia do RTL (uma entrada da S-box) ou da netlist (troca de AND2 por OR2 no `minisoc_ctrl`). Termina com sucesso só se o Formality apontar a diferença. |
 | `make equiv-summary EQUIV_DIR=...` | Resumo de uma rodada do Formality: match, verify e o início de cada relatório. |
 | `make timing-summary SYNTH_DIR=...` | Área, potência, folgas dos oito cenários e Formality contra o baseline da Semana 8. |
+| `make demo-w08 [SYNTH_DIR=...]` | Demonstração da Semana 8: lê o pacote da entrega ou uma pasta `synth.*`/`eco.*`. Sem argumento, usa o que houver em `build/` deste clone. |
+| `make demo-w09 [SYNTH_DIR=...]` | Demonstração da Semana 9: match, verify, pontos não lidos e os dois diagnósticos da rodada `eco.*` mais recente. |
+| `make demo-check [SYNTH_DIR=...]` | Checagem antes de apresentar: clone, fim de linha, ferramentas no `PATH` e os dados de cada demonstração. |
 
 Use o diretório `synth.*` impresso pelo Design Compiler em `SYNTH_DIR`.
 Cada execução escreve em um diretório novo. `MINISOC_SYNOPSYS_OUT` controla
