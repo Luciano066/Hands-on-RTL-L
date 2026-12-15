@@ -8,10 +8,9 @@
 // enable is the empty flag alone, not valid && ready; the accepting edge
 // captures the offered word and the toggle freezes it until the ACK
 // returns. The destination reads hold_q only between those points.
-// D-W08-GLUE: the empty flag is a flop (empty_q) loaded with the next value
-// of (req_q == ack_sync_q[1]), so src_ready_o and the wide hold_q enable
-// start at a flop. While empty no ACK toggle is in flight, so
-// ack_sync_q[0] == ack_sync_q[1] and an accept always leaves the box full.
+// D-W08-GLUE: the empty flag is a flop (empty_q), so src_ready_o and the
+// wide hold_q enable start at a flop. While empty no ACK toggle is in
+// flight, so an accept always leaves the box full.
 // D-W08-FANOUT: load_q holds copies of empty_q, one per 64 hold_q bits, so
 // no single flop drives the whole data enable (DC keeps the copies: register
 // merging is off).
@@ -26,6 +25,12 @@
 // load_q copies) now reset to 0 and rise on the first source edge after
 // release, so the source sees READY one edge later than before and never
 // during reset.
+// D-W09-SYNC: empty_q and its load_q copies are computed from ack_sync_q[1],
+// the second synchronizer stage. They were computed from ack_sync_q[0] (the
+// next value of ack_sync_q[1]): a late-resolving first stage then reached
+// 1 + COPIES flops through logic, and the copies could disagree (READY high
+// while one hold_q slice does not load). Only ack_sync_q[1] leaves the
+// synchronizer now; READY returns one source edge later per transfer.
 module minisoc_cdc_mailbox #(parameter integer WIDTH = 32) (
     input wire src_clk, input wire src_rst_n,
     input wire src_valid_i, output wire src_ready_o,
@@ -56,16 +61,17 @@ module minisoc_cdc_mailbox #(parameter integer WIDTH = 32) (
         end else begin
             ack_sync_q <= {ack_sync_q[0], ack_q};
             if (accept) req_q <= ~req_q;
-            empty_q <= !accept && (req_q == ack_sync_q[0]);
-            load_q <= {COPIES{!accept && (req_q == ack_sync_q[0])}};
+            empty_q <= !accept && (req_q == ack_sync_q[1]);
+            load_q <= {COPIES{!accept && (req_q == ack_sync_q[1])}};
         end
     end
     // synopsys translate_off
-    // Exempt only the first edge after release, where empty_q still holds
-    // its reset value 0 (READY waits one edge).
-    a_empty_flop: assert property (@(posedge src_clk) disable iff (!src_rst_n)
-        $past(src_rst_n) -> (empty_q == (req_q == ack_sync_q[1])))
-        else $fatal(1, "MAILBOX: empty_q differs from (req_q == ack_sync_q[1])");
+    // D-W09-SYNC: READY only when the last request is acknowledged through
+    // both synchronizer stages, and the ACK path is then quiet (no toggle
+    // between the stages).
+    a_empty_acked: assert property (@(posedge src_clk) disable iff (!src_rst_n)
+        empty_q -> (req_q == ack_sync_q[1] && ack_sync_q[0] == ack_sync_q[1]))
+        else $fatal(1, "MAILBOX: READY while a request is not fully acknowledged");
     a_load_copies: assert property (@(posedge src_clk) disable iff (!src_rst_n)
         load_q == {COPIES{empty_q}})
         else $fatal(1, "MAILBOX: load_q copies differ from empty_q");
