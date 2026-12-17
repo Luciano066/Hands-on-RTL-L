@@ -5,19 +5,25 @@
 Roda no Linux do laboratório, com VCS, Design Compiler, PrimeTime e
 Formality no `PATH`: `source /Tools/synopsys-scripts/snps.sh` em cada sessão
 nova. Todos os fluxos usam a mesma lista de RTL do `Makefile`
-(`make list-minisoc-rtl`). Cada execução grava numa pasta nova e imprime o
-caminho que a etapa seguinte recebe em `SYNTH_DIR`.
+(`make list-minisoc-rtl`). Cada execução grava numa pasta nova. Sem
+`SYNTH_DIR`, os comandos usam a rodada mais recente: a última síntese ou,
+se ela já passou pelo ECO, o último `eco.*` dela.
 
 ```sh
 make regression-vcs
-make synth-synopsys                                   # cria synth.*
-make eco-synopsys SYNTH_DIR=CAMINHO_DA_SINTESE        # cria synth.*/eco.*
-MINISOC_PT_EXTRA=syn/pt_w08_reports.tcl make sta-synopsys SYNTH_DIR=CAMINHO_DO_ECO
-make equiv-synopsys SYNTH_DIR=CAMINHO_DO_ECO
-make equiv-diag-synopsys SYNTH_DIR=CAMINHO_DO_ECO MUTACAO=rtl
-make equiv-diag-synopsys SYNTH_DIR=CAMINHO_DO_ECO MUTACAO=netlist
-make timing-summary SYNTH_DIR=CAMINHO_DO_ECO
+make fluxo            # tudo abaixo, em sequência
+make sintese          # cria synth.*
+make eco              # cria synth.*/eco.*
+make sta              # 8 cenários, com syn/pt_w08_reports.tcl
+make equiv            # Formality RTL × netlist do ECO
+make equiv-sintese    # Formality RTL × netlist da síntese
+make diag-rtl         # diagnóstico com alteração no RTL
+make diag-netlist     # diagnóstico com alteração na netlist
+make resumo           # DC, PT e Formality contra o baseline da Semana 8
+make resumo-equiv     # resumo do Formality (também resumo-rtl, resumo-netlist)
 ```
+
+Os nomes longos abaixo continuam valendo, com `SYNTH_DIR` opcional.
 
 | Comando | Artefatos e escopo |
 | --- | --- |
@@ -31,6 +37,8 @@ make timing-summary SYNTH_DIR=CAMINHO_DO_ECO
 | `make equiv-summary EQUIV_DIR=...` | Resumo de uma rodada do Formality: avisos por código, match, verify, caixas-pretas e o início de cada relatório. |
 | `make timing-summary SYNTH_DIR=...` | Área, potência, folgas dos oito cenários e Formality contra o baseline da Semana 8. |
 | `make demo-w08` / `make demo-w09 [SYNTH_DIR=...]` | Demonstrações a partir dos relatórios de uma rodada, sem rodar ferramenta. |
+| `make demo-w08-antes` / `make demo-w08-depois` | A demo da Semana 8 sobre o pacote da entrega ou sobre a rodada mais recente, sem digitar caminho. |
+| `make demo-w08-compara [ANTES=...] [DEPOIS=...]` | Semana 8 antes e depois do plano de correção, lado a lado: folgas e violações dos 8 cenários, DRC, área, potência e Formality. |
 | `make demo-check [SYNTH_DIR=...]` | Checagem antes de apresentar: clone, fim de linha, ferramentas no `PATH` e dados de cada demonstração. |
 
 ### Arquivos

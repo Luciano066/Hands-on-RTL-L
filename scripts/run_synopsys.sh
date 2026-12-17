@@ -22,12 +22,24 @@ run_tool() {
   fi
 }
 
+# shellcheck source=rodada.sh
+source "$root/scripts/rodada.sh"
+
+# $1: the folder given by the user. Empty picks the latest run (the latest
+# synthesis for "eco", else its latest eco.* when there is one); the word
+# "sintese" picks the latest synthesis itself.
 synthesis_dir() {
-  [[ -n "$1" && -f "$1/minisoc_top.v" ]] || {
-    echo 'Supply a completed synthesis directory containing minisoc_top.v.' >&2
+  local dir=$1
+  [[ $dir == sintese ]] && set -- "" synth && dir=
+  if [[ -z $dir ]]; then
+    if [[ ${2:-} == synth ]]; then dir=$(ultima_sintese); else dir=$(ultima_rodada); fi
+    [[ -n $dir ]] && printf 'SYNTH_DIR (automatico): %s\n' "$dir" >&2
+  fi
+  [[ -n "$dir" && -f "$dir/minisoc_top.v" ]] || {
+    echo 'Nenhuma sintese encontrada: rode make sintese ou passe SYNTH_DIR.' >&2
     return 2
   }
-  (cd "$1" && pwd)
+  (cd "$dir" && pwd)
 }
 
 case "${1:-}" in
@@ -75,7 +87,7 @@ case "${1:-}" in
     # default) and DC applies the changes. The eco.* folder holds
     # the ECO netlist, DDC, SVF and reports: pass it as SYNTH_DIR to sta,
     # equiv and timing-summary.
-    MINISOC_SYNTH_DIR=$(synthesis_dir "${2:-}")
+    MINISOC_SYNTH_DIR=$(synthesis_dir "${2:-}" synth)
     export MINISOC_SYNTH_DIR
     [[ -s "$MINISOC_SYNTH_DIR/minisoc_top.ddc" && -s "$MINISOC_SYNTH_DIR/minisoc_top.svf" ]] || {
       echo 'Missing synthesis DDC or SVF.' >&2; exit 2; }
@@ -105,7 +117,7 @@ case "${1:-}" in
     printf 'Formality: %s\n' "$run_dir"
     cd "$run_dir"
     run_tool fm_shell fm_minisoc_top.tcl MINISOC_FM_PASS equivalence.log
-    printf 'Summary: make equiv-summary EQUIV_DIR=%s\n' "$run_dir"
+    printf 'Resumo: make resumo-equiv EQUIV_DIR=%s\n' "$run_dir"
     ;;
   equiv-diag)
     # W09 diagnostic exercise: one intentional change, in a copy of the RTL
@@ -149,7 +161,7 @@ case "${1:-}" in
     export MINISOC_FM_EXPECT_FAIL=1
     cd "$run_dir"
     run_tool fm_shell fm_minisoc_top.tcl MINISOC_FM_DIAG_DONE equivalence.log
-    printf 'Summary: make equiv-summary EQUIV_DIR=%s\n' "$run_dir"
+    printf 'Resumo: make resumo-%s\n' "$kind"
     ;;
   *) printf 'Usage: bash %s synth | sta SYNTH_DIR | eco SYNTH_DIR | equiv SYNTH_DIR | equiv-diag SYNTH_DIR rtl|netlist\n' "$0" >&2; exit 2 ;;
 esac

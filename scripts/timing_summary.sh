@@ -8,7 +8,11 @@ set -uo pipefail
 #   Usa o sta.* e o equiv.* mais recentes dentro dela. Para as familias e a
 #   tabela por grupo, rode o STA com MINISOC_PT_EXTRA=syn/pt_w08_reports.tcl
 #   (caminho relativo a raiz do projeto ou absoluto).
+root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+# shellcheck source=rodada.sh
+source "$root/scripts/rodada.sh"
 dir=${1:-}
+[[ -n $dir ]] || { dir=$(ultima_rodada); [[ -n $dir ]] && printf 'SYNTH_DIR (automatico): %s\n' "$dir" >&2; }
 [[ -n $dir && -f $dir/minisoc_top.v ]] || { echo 'Uso: bash scripts/timing_summary.sh SYNTH_DIR (pasta com minisoc_top.v)' >&2; exit 2; }
 dir=$(cd "$dir" && pwd)
 sta=$(ls -1dt "$dir"/sta.* 2>/dev/null | head -n 1)

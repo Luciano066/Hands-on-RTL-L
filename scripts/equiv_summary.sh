@@ -5,9 +5,23 @@
 # failing points grouped by register and the head of every point report.
 set -u
 
-dir=${1:-}
+# RUN_DIR may also be a word: equiv (default: the latest equiv.* of the
+# latest run), sintese (the latest equiv.* of the synthesis itself), rtl or
+# netlist (the latest diagnostic run of that kind).
+root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+# shellcheck source=rodada.sh
+source "$root/scripts/rodada.sh"
+dir=${1:-equiv}
+if [[ ! -f $dir/equivalence.log ]]; then
+  case $dir in
+    equiv) dir=$(ultima_sub "$(ultima_rodada)" equiv) ;;
+    sintese) dir=$(ultima_sub "$(ultima_sintese)" equiv) ;;
+    rtl|netlist) dir=$(ultima_sub "$(ultima_rodada)" "diag_$dir") ;;
+  esac
+  [[ -n $dir ]] && printf 'EQUIV_DIR (automatico): %s\n' "$dir" >&2
+fi
 [[ -n $dir && -f $dir/equivalence.log ]] || {
-  echo 'Usage: equiv_summary.sh RUN_DIR (a folder with equivalence.log)' >&2
+  echo 'Rodada do Formality nao encontrada: rode make equiv (ou make diag-rtl / diag-netlist) ou passe EQUIV_DIR.' >&2
   exit 2
 }
 log=$dir/equivalence.log

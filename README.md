@@ -89,18 +89,19 @@ e depois `make smoke`. As versões podem ser diferentes das do OSS CAD Suite;
 
 ### Fluxo Synopsys (servidor do laboratório)
 
-Carregue o ambiente em cada sessão SSH nova e rode na raiz do clone. Cada
-etapa imprime a pasta que a seguinte recebe em `SYNTH_DIR`.
+Carregue o ambiente em cada sessão SSH nova e rode na raiz do clone. Sem
+`SYNTH_DIR`, cada comando usa a rodada mais recente do clone: a última
+síntese ou, se ela já passou pelo ECO, o último `eco.*`.
 
 ```sh
 source /Tools/synopsys-scripts/snps.sh
 make regression-vcs
-make synth-synopsys
-make eco-synopsys SYNTH_DIR=CAMINHO_DA_SINTESE
-MINISOC_PT_EXTRA=syn/pt_w08_reports.tcl make sta-synopsys SYNTH_DIR=CAMINHO_DO_ECO
-make equiv-synopsys SYNTH_DIR=CAMINHO_DO_ECO
-make timing-summary SYNTH_DIR=CAMINHO_DO_ECO
+make fluxo            # síntese, ECO, STA, equivalências e diagnósticos, em sequência
 ```
+
+Ou por etapa: `make sintese`, `eco`, `sta`, `equiv`, `equiv-sintese`,
+`diag-rtl`, `diag-netlist`; e os resumos `make resumo`, `resumo-equiv`,
+`resumo-rtl`, `resumo-netlist`. Para outra rodada, passe `SYNTH_DIR=...`.
 
 Bibliotecas, restrições, cenários de STA, caixas-pretas e variáveis estão em
 [syn/README.md](syn/README.md).
@@ -112,6 +113,8 @@ Bibliotecas, restrições, cenários de STA, caixas-pretas e variáveis estão e
 | `make demo-check` | Clone, fim de linha, ferramentas no `PATH` e os dados de cada demonstração | Nada; rode antes de apresentar |
 | `make demo [ETAPA=interfaces\|modelo\|regressao\|lint]` | Portas do top, os 14 passos do modelo de programação, regressão e lint | VCS |
 | `make demo-w08 [SYNTH_DIR=...]` | SDC, caixas-pretas, síntese, área, timing, potência, Formality e netlist | Uma rodada do fluxo em `build/` ou o pacote da entrega |
+| `make demo-w08-antes` / `make demo-w08-depois` | A demo da Semana 8 sobre o pacote da entrega (antes da correção) ou sobre a rodada mais recente do clone (depois) | O pacote da Semana 8 (antes); uma rodada em `build/` (depois) |
+| `make demo-w08-compara [ANTES=...] [DEPOIS=...]` | Semana 8 antes e depois do plano de correção: folgas e violações por cenário, DRC, área, potência e Formality | Uma rodada corrigida em `build/`; para o antes, o pacote da Semana 8 ou, sem ele, os números do relatório |
 | `make demo-w09 [SYNTH_DIR=...]` | Fluxo do Formality, match, verify, pontos não lidos e exercício de diagnóstico | Uma rodada com `equiv.*`, `diag_rtl.*` e `diag_netlist.*` |
 
 A pasta `build/` não vai para o git. Sem `SYNTH_DIR`, as demonstrações usam
@@ -139,7 +142,7 @@ ou aponte `SYNTH_DIR` para a rodada de outro clone.
 | `make equiv-diag-synopsys SYNTH_DIR=... MUTACAO=rtl\|netlist` | Exercício de diagnóstico com uma alteração intencional |
 | `make equiv-summary EQUIV_DIR=...` / `timing-summary SYNTH_DIR=...` | Resumos de uma rodada |
 | `make wave SUITE=... [MODO=...]` | Formas de onda no VCS |
-| `make demo` / `demo-w08` / `demo-w09` / `demo-check` | Demonstrações (seção acima) |
+| `make demo` / `demo-w08` / `demo-w08-antes` / `demo-w08-depois` / `demo-w08-compara` / `demo-w09` / `demo-check` | Demonstrações (seção acima) |
 | `make versions` / `make clean` | Versões das ferramentas; remove os binários das suítes |
 
 `VERILATOR`, `IVERILOG`, `VVP` e `YOSYS` escolhem os executáveis.

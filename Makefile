@@ -111,7 +111,8 @@ PLL_RTL := rtl/minisoc_pll/minisoc_pll_mock.sv
 AES_ENGINE_RTL := $(AES_CORE_RTL) rtl/minisoc_aes/minisoc_aes_engine_ctrl.sv rtl/minisoc_aes/minisoc_aes_top.sv
 MINISOC_RTL := $(sort $(SPI_RTL) $(SPI_CDC_RTL) $(OWNERSHIP_RTL) $(MEMORY_RTL) $(PLL_RTL)) $(AES_ENGINE_RTL) rtl/minisoc_top.sv
 
-.PHONY: list-minisoc-rtl regression-vcs regression-vcs-all synth-synopsys sta-synopsys eco-synopsys equiv-synopsys equiv-diag-synopsys equiv-summary timing-summary wave wave-top demo demo-w08 demo-w09 demo-check
+.PHONY: list-minisoc-rtl regression-vcs regression-vcs-all synth-synopsys sta-synopsys eco-synopsys equiv-synopsys equiv-diag-synopsys equiv-summary timing-summary wave wave-top demo demo-w08 demo-w08-antes demo-w08-depois demo-w08-compara demo-w09 demo-check
+.PHONY: fluxo sintese eco sta equiv equiv-sintese diag-rtl diag-netlist resumo resumo-equiv resumo-rtl resumo-netlist
 list-minisoc-rtl:
 	@printf '%s\n' $(MINISOC_RTL)
 
@@ -141,6 +142,21 @@ demo:
 PACOTE ?=
 demo-w08:
 	bash scripts/demo_w08.sh $(ETAPA) $(or $(PACOTE),$(SYNTH_DIR))
+
+# Atalhos: a demo da Semana 8 sobre o pacote da entrega (antes do plano de
+# correcao) ou sobre a rodada mais recente deste clone (depois).
+demo-w08-antes:
+	bash scripts/demo_w08.sh $(ETAPA) antes
+demo-w08-depois:
+	bash scripts/demo_w08.sh $(ETAPA) depois
+
+# Semana 8 antes x depois do plano de correcao, lado a lado:
+#   make demo-w08-compara [ANTES=.../semana_08 | .../synth.*] [DEPOIS=.../eco.*]
+# Sem ANTES, usa o pacote da entrega ou os numeros do relatorio da Semana 8.
+ANTES ?=
+DEPOIS ?=
+demo-w08-compara:
+	bash scripts/demo_w08_compara.sh "$(ANTES)" "$(or $(DEPOIS),$(SYNTH_DIR))"
 
 # Semana 9: make demo-w09 [ETAPA=fluxo|caixas|resultado|naolidos|diagnostico] [SYNTH_DIR=.../eco.*]
 demo-w09:
@@ -177,6 +193,45 @@ equiv-summary:
 # Resumo de uma rodada (DC, PT nos 8 cenarios, Formality) contra o baseline W08.
 timing-summary:
 	bash scripts/timing_summary.sh "$(SYNTH_DIR)"
+
+# Atalhos do fluxo Synopsys. Sem SYNTH_DIR, cada um usa a rodada mais
+# recente: a ultima sintese ou, se ela ja passou pelo ECO, o ultimo eco.*.
+#   make fluxo        tudo em sequencia (sintese, eco, sta, equivalencias, diagnosticos)
+#   make sintese | eco | sta | equiv | equiv-sintese | diag-rtl | diag-netlist
+#   make resumo | resumo-equiv | resumo-rtl | resumo-netlist
+# O sta inclui os relatorios por familia (syn/pt_w08_reports.tcl); para
+# rodar sem eles: make sta MINISOC_PT_EXTRA=
+fluxo:
+	bash scripts/run_synopsys.sh synth
+	bash scripts/run_synopsys.sh eco sintese
+	MINISOC_PT_EXTRA="$${MINISOC_PT_EXTRA-syn/pt_w08_reports.tcl}" bash scripts/run_synopsys.sh sta ""
+	bash scripts/run_synopsys.sh equiv ""
+	bash scripts/run_synopsys.sh equiv sintese
+	bash scripts/run_synopsys.sh equiv-diag "" rtl
+	bash scripts/run_synopsys.sh equiv-diag "" netlist
+	bash scripts/timing_summary.sh
+sintese:
+	bash scripts/run_synopsys.sh synth
+eco:
+	bash scripts/run_synopsys.sh eco "$(SYNTH_DIR)"
+sta:
+	MINISOC_PT_EXTRA="$${MINISOC_PT_EXTRA-syn/pt_w08_reports.tcl}" bash scripts/run_synopsys.sh sta "$(SYNTH_DIR)"
+equiv:
+	bash scripts/run_synopsys.sh equiv "$(SYNTH_DIR)"
+equiv-sintese:
+	bash scripts/run_synopsys.sh equiv sintese
+diag-rtl:
+	bash scripts/run_synopsys.sh equiv-diag "$(SYNTH_DIR)" rtl
+diag-netlist:
+	bash scripts/run_synopsys.sh equiv-diag "$(SYNTH_DIR)" netlist
+resumo:
+	bash scripts/timing_summary.sh "$(SYNTH_DIR)"
+resumo-equiv:
+	bash scripts/equiv_summary.sh "$(or $(EQUIV_DIR),equiv)"
+resumo-rtl:
+	bash scripts/equiv_summary.sh rtl
+resumo-netlist:
+	bash scripts/equiv_summary.sh netlist
 
 define WEEK06_TEST
 .PHONY: test-$(1) lint-$(1)

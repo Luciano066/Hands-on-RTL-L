@@ -3,6 +3,7 @@ set -uo pipefail
 
 # Demonstracao da Semana 8 a partir dos relatorios (sem rodar as ferramentas).
 # Uso: bash scripts/demo_w08.sh [tudo|sdc|caixas|sintese|area|timing|potencia|formal|netlist] [ORIGEM]
+#   ORIGEM = antes: pacote da Semana 8; depois: rodada mais recente deste clone.
 #   ORIGEM: a pasta semana_08 do pacote da entrega, ou uma pasta synth.* ou
 #   eco.* do fluxo Synopsys. Sem ela, usa PACOTE ou SYNTH_DIR do ambiente;
 #   depois, o pacote mais recente em build/entrega_w08.*/ e, por fim, a
@@ -14,14 +15,23 @@ etapa=${1:-tudo}
 [[ " $etapas " == *" $etapa "* ]] || { echo "Uso: bash $0 [${etapas// /|}] [ORIGEM]" >&2; exit 2; }
 
 root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+pacote_w08() { ls -1dt "$root"/build/entrega_w08.*/semana_08 "$root"/../project_w07/build/entrega_w08.*/semana_08 2>/dev/null | head -n 1; }
+rodada_recente() {
+  local r
+  r=$(ls -1dt "$root"/build/synopsys/minisoc_top/synth.*/eco.* 2>/dev/null | head -n 1)
+  [[ -n $r ]] || r=$(ls -1dt "$root"/build/synopsys/minisoc_top/synth.* 2>/dev/null | head -n 1)
+  printf '%s\n' "$r"
+}
 origem=${2:-${PACOTE:-${SYNTH_DIR:-}}}
-if [[ -z $origem ]]; then
-  origem=$(ls -1dt "$root"/build/entrega_w08.*/semana_08 "$root"/../project_w07/build/entrega_w08.*/semana_08 2>/dev/null | head -n 1)
-fi
-if [[ -z $origem ]]; then
-  origem=$(ls -1dt "$root"/build/synopsys/minisoc_top/synth.*/eco.* 2>/dev/null | head -n 1)
-  [[ -n $origem ]] || origem=$(ls -1dt "$root"/build/synopsys/minisoc_top/synth.* 2>/dev/null | head -n 1)
-fi
+# Atalhos: "antes" = pacote da entrega da Semana 8 (antes do plano de
+# correcao); "depois" = rodada mais recente do fluxo neste clone.
+case $origem in
+  antes)
+    origem=$(pacote_w08)
+    [[ -n $origem ]] || { echo "Pacote da Semana 8 nao encontrado em $root/build/entrega_w08.*/ nem em ../project_w07/build/. Use make demo-w08-compara, que usa os numeros do relatorio." >&2; exit 2; } ;;
+  depois) origem=$(rodada_recente) ;;
+  '') origem=$(pacote_w08); [[ -n $origem ]] || origem=$(rodada_recente) ;;
+esac
 if [[ -z $origem || ! -d $origem ]]; then
   {
     echo "Nenhum relatorio encontrado${origem:+ em $origem}."
