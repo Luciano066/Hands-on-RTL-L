@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 set -uo pipefail
+# Numeros com ponto decimal em qualquer idioma do sistema (pt_BR usa virgula).
+export LC_ALL=C
 
 # Semana 8 antes e depois do plano de correcao, lado a lado, a partir dos
 # relatorios (sem rodar as ferramentas).
@@ -50,13 +52,16 @@ le_origem() {
             (("sys_clk" in v) ? v["sys_clk"] : "-"),
             (("**async_default**" in v) ? v["**async_default**"] : "-"), (h == "" ? "-" : h) }' "$d/wns.rpt" 2>/dev/null ||
       printf 'CEN %s - - - -' "$c"
-    printf ' %s' "$(awk '$1 == "NUM" { print $2; exit }' "$d/global_setup.rpt" 2>/dev/null | grep . || echo -)"
+    # Sem linha NUM, o PT nao achou violacao de setup naquele cenario.
+    if [[ -f $d/global_setup.rpt ]]; then
+      printf ' %s' "$(awk '$1 == "NUM" { n = $2 } END { print (n == "" ? 0 : n) }' "$d/global_setup.rpt")"
+    else printf ' -'; fi
     awk '/^[[:space:]]*(max_capacitance|max_transition)[[:space:]]*$/ { s = $1; next }
          /^[[:space:]]*(max_delay|min_delay|recovery|removal|min_period|min_pulse_width|clock_gating|max_fanout|min_capacitance|min_transition)/ { s = ""; next }
          /VIOLATED/ && s != "" { n[s]++ }
          END { printf " %d %d\n", n["max_capacitance"], n["max_transition"] }' "$d/violations.rpt" 2>/dev/null || echo ' - -'
   done
-  printf 'AREA %s\n' "$(awk '/Total cell area/ { print $NF; exit }' "$area" 2>/dev/null | grep . || echo -)"
+  printf 'AREA %s\n' "$(awk '/Total cell area/ { printf "%.2f", $NF; exit }' "$area" 2>/dev/null | grep . || echo -)"
   printf 'CELULAS %s\n' "$(awk '/Number of cells/ { print $NF; exit }' "$area" 2>/dev/null | grep . || echo -)"
   printf 'POTENCIA %s\n' "$(awk '$1 == "minisoc_top" && NF >= 6 && $2 ~ /e[+-]/ { printf "%.1f", $5/1e3; exit }' "$power" 2>/dev/null | grep . || echo -)"
   printf 'FM %s\n' "$(awk '/Passing compare points/ { n = $1 } END { if (n != "") print n }' "$fm" 2>/dev/null | grep . || echo -)"
@@ -88,20 +93,21 @@ campo() { awk -v k="$2" '$1 == k { print $2; exit }' <<< "$1"; }
 
 printf '\n==================================================\n Semana 8: antes x depois do plano de correcao\n==================================================\n'
 printf 'Antes:  %s\nDepois: %s\n' "$rotulo_antes" "$depois"
-printf '\nFolgas em ns (negativo = viola); viol = endpoints de setup violados.\n'
+printf '\nFolgas em ns (negativo = viola); viol = endpoints de setup violados; - = sem dado.\n'
 printf '\n%-9s | %8s %8s | %8s %8s | %8s %8s | %7s %7s | %6s %6s\n' cenario 'clk' '' 'sys_clk' '' 'reset' '' 'hold' '' 'viol' ''
 printf '%-9s | %8s %8s | %8s %8s | %8s %8s | %7s %7s | %6s %6s\n' '' antes depois antes depois antes depois antes depois antes depois
 falhou=0; total_antes=0; total_depois=0; cap_antes=0; cap_depois=0
 while read -r _ c clk sys rst hold viol cap tran; do
   read -r _ _ clk2 sys2 rst2 hold2 viol2 cap2 tran2 < <(grep "^CEN $c " <<< "$dados_depois" || echo "CEN $c - - - - - - -")
-  fmt() { [[ $1 == - ]] && printf '%s' - || printf '%+.3f' "$1"; }
+  fmt() { [[ $1 == - ]] && printf '%s' - || awk -v x="$1" 'BEGIN { printf "%+.3f", x }'; }
   printf '%-9s | %8s %8s | %8s %8s | %8s %8s | %7s %7s | %6s %6s\n' "$c" \
     "$(fmt "$clk")" "$(fmt "$clk2")" "$(fmt "$sys")" "$(fmt "$sys2")" "$(fmt "$rst")" "$(fmt "$rst2")" \
     "$(fmt "$hold")" "$(fmt "$hold2")" "$viol" "$viol2"
   [[ $viol =~ ^[0-9]+$ ]] && total_antes=$((total_antes + viol))
   [[ $viol2 =~ ^[0-9]+$ ]] && total_depois=$((total_depois + viol2))
-  [[ $cap =~ ^[0-9]+$ ]] && cap_antes=$((cap_antes + cap + tran))
-  [[ $cap2 =~ ^[0-9]+$ ]] && cap_depois=$((cap_depois + cap2 + tran2))
+  [[ $cap =~ ^[0-9]+$ && $((cap + tran)) -gt $cap_antes ]] && cap_antes=$((cap + tran))
+  [[ $cap2 =~ ^[0-9]+$ && $((cap2 + tran2)) -gt $cap_depois ]] && cap_depois=$((cap2 + tran2))
+  [[ $viol2 == - || $cap2 == - ]] && falhou=1
   for x in "$clk2" "$sys2" "$rst2" "$hold2"; do
     [[ $x == - ]] && continue
     awk -v x="$x" 'BEGIN { exit !(x < 0) }' && falhou=1
@@ -111,7 +117,7 @@ done < <(grep '^CEN ' <<< "$dados_antes")
 
 printf '\n%-30s %14s %14s\n' '' antes depois
 printf '%-30s %14s %14s\n' 'Setup violado (soma, 8 cen.)' "$total_antes" "$total_depois"
-if [[ -n $antes ]]; then printf '%-30s %14s %14s\n' 'DRC cap+tran (soma, 8 cen.)' "$cap_antes" "$cap_depois"
+if [[ -n $antes ]]; then printf '%-30s %14s %14s\n' 'DRC cap+tran (pior cenario)' "$cap_antes" "$cap_depois"
 else printf '%-30s %14s %14s\n' 'DRC de capacitancia' '333' "$cap_depois"; fi
 printf '%-30s %14s %14s\n' 'Area (um2)' "$(campo "$dados_antes" AREA)" "$(campo "$dados_depois" AREA)"
 printf '%-30s %14s %14s\n' 'Celulas' "$(campo "$dados_antes" CELULAS)" "$(campo "$dados_depois" CELULAS)"
