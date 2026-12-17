@@ -129,6 +129,7 @@ do ECO.
 | 08/12/2026, RAM mapeada | Síntese e STA de referência; Formality com 36.931 pontos | Anterior às caixas-pretas da RAM |
 | 10/12/2026, Semana 8 | 84.482 µm²; clk e sys_clk em /4 e /8 fecham, /1 e /2 violam; Formality com 4.425 pontos | [Relatório da Semana 8](../docs/reports/semana_08.md) |
 | 14/12/2026, plano de correção | 81.905 µm²; os 8 cenários sem violação; DRC 0; Formality com 4.846 pontos | [Plano de correção](../docs/reports/plano_correcao.md) |
+| 17/12/2026, Semana 9 (D-W09-SYNC) | 81.894 µm²; os 8 cenários sem violação; DRC 0; Formality com 4.848 pontos e 8 não lidos | [Relatório da Semana 9](../docs/reports/semana_09.md) |
 
 ## Histórico open source
 

@@ -9,15 +9,15 @@ próprio SCLK, e a RAM recebe o clock do dono da vez (host de memória ou AES).
 
 ## Estado atual
 
-Em 14/12/2026, no branch `feat/w08-correction-plan`:
+Em 17/12/2026, no branch `feat/w08-correction-plan`:
 
 | Item | Resultado |
 |---|---|
-| Regressão RTL | 12 suítes autochecking passando (Icarus e VCS) |
-| Síntese (DC, SAED32 RVT + LVT) | Sem erros e sem latches; 26.602 células, 81.905 µm² |
+| Regressão RTL | 12 suítes autochecking passando no VCS; no Icarus, as suítes com asserções concorrentes não compilam |
+| Síntese (DC, SAED32 RVT + LVT) | Sem erros e sem latches; 26.589 células, 81.894 µm² |
 | Timing (PT, 8 cenários) | clk a 2 GHz e sys_clk em /1, /2, /4 e /8 sem violação de setup, hold, recovery ou removal; DRC 0 |
-| Potência estimada (DC) | 76,4 mW, atividade padrão, sys_clk em /1 |
-| Equivalência (Formality) | RTL × netlist pós-ECO: 4.846 pontos equivalentes, 0 falhas |
+| Potência estimada (DC) | 76,7 mW, atividade padrão, sys_clk em /1 |
+| Equivalência (Formality) | RTL × netlist pós-ECO: 4.848 pontos equivalentes, 0 falhas, 0 não casados; 8 pontos não lidos justificados |
 | Latência | 195 ciclos de `sys_clk` por bloco; em /1, cerca de 1,31 Gbit/s |
 
 PCBC, CFB e OFB ficam para o RTL v1.1. A PLL é um modelo funcional e a RAM
@@ -38,7 +38,7 @@ caixas-pretas na síntese, na STA e na equivalência.
 | 7 | Síntese genérica do top integrado e restrições | [semana_07](docs/reports/semana_07.md) |
 | 8 | Síntese com DC/SAED32, STA no PrimeTime, baseline de PPA | [semana_08](docs/reports/semana_08.md) |
 | 8 (correção) | Fechamento de timing a 2 GHz nos 8 cenários | [plano_correcao](docs/reports/plano_correcao.md) |
-| 9 | Verificação formal de equivalência (Formality) | Em andamento, entrega em 18/12/2026 |
+| 9 | Verificação formal de equivalência (Formality) | [semana_09](docs/reports/semana_09.md) |
 
 ## Como rodar
 
