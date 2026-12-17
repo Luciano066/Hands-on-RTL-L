@@ -30,17 +30,18 @@ lines=${MINISOC_FM_SUMMARY_LINES:-40}
 titulo() { printf '\n=== %s ===\n' "$1"; }
 
 # One block of the log: from the banner line (asterisks) with the title to
-# the next row of asterisks, at most $lines lines.
+# the next row of asterisks, at most $lines lines (title in any case).
 bloco() {
   awk -v t="$1" -v max="$lines" '
-    /^\*{5,}/ && index($0, t) { p = 1; print; n = 1; next }
+    /^\*{5,}/ && index(toupper($0), toupper(t)) { p = 1; print; n = 1; next }
     p { print; if (/^\*{10,}/ || ++n >= max) exit }
     END { if (!p) print "(sem bloco \"" t "\" no log)" }' "$log"
 }
 
 # Head of a report without the banner (tool, version, date) and blank lines.
 cabeca() {
-  awk -v max="$lines" '!/^\*{10,}/ && !/^(Report|Reference|Implementation|Version|Date) *:/ && NF {
+  # The last line "1" is the return value of the report command.
+  awk -v max="$lines" '!/^\*{10,}/ && !/^(Report|Reference|Implementation|Version|Date) *:/ && !/^1$/ && NF {
     print; if (++n >= max) exit }' "$1"
 }
 
